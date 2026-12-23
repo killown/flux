@@ -54,11 +54,7 @@ Select two or more files and press `F2`. Every new name is previewed before anyt
 - **New Name**, built from the old name, a number and the date.
 - **AI**, which looks at your pictures and documents and suggests names, so `DSC_0412.jpg` can become `Beach at sunset.jpg` and `scan_003.pdf` can become `Electricity bill March 2026.pdf`.
 
-<p align="center">
-  <a href="https://github.com/killown/flux/blob/main/assets/ai_rename.mp4">
-    <img src="https://github.com/killown/flux/raw/main/assets/ai_rename.png" alt="The rename window with file names suggested by a local AI model. Click to watch the video" width="80%">
-  </a>
-</p>
+[Watch the video](https://github.com/killown/flux/blob/main/assets/ai_rename.mp4)
 
 The AI tab is off until you add a service in **Preferences → AI Names**. With [Ollama](https://ollama.com), everything stays on your computer:
 
