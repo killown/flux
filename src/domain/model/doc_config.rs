@@ -6,6 +6,7 @@ use std::fmt::Write as _;
 
 /// Purpose of every key that appears in the serialized default config.
 const FIELD_NOTES: &[(&str, &str)] = &[
+    ("default_column_mode", "Open folders in column view. Takes precedence over `default_list_mode`."),
     ("default_list_mode", "Open folders in list mode instead of grid mode."),
     ("network_bookmarks", "Saved network locations; see [Array tables](#array-tables)."),
     ("sidebar", "Custom sidebar entries; see [Array tables](#array-tables)."),
@@ -26,6 +27,7 @@ const FIELD_NOTES: &[(&str, &str)] = &[
     ("ui.bg_alpha_window", "Tint opacity (0.0 to 1.0) over the main window background image."),
     ("ui.breadcrumb_count", "Maximum number of path segments shown as breadcrumbs in the header bar; only the last ones are kept. 0 shows as many as fit the bar, dropping the oldest parents first."),
     ("ui.breadcrumb_max_chars", "Characters shown in a breadcrumb label before truncation. 0 never truncates."),
+    ("ui.column_width", "Width in pixels a new column opens with in column view. Dragging a column edge updates it."),
     ("ui.content_search_max_file_mb", "Skip files larger than this many MiB during content search. `0` means no cap."),
     ("ui.current_folders_first", "Per-folder override of `folders_first`, keyed by absolute path."),
     ("ui.default_icon_size", "Default pixel size of file and folder icons."),
@@ -51,7 +53,7 @@ const FIELD_NOTES: &[(&str, &str)] = &[
     ("ui.header_show_filter", "Show the filter button in the header bar. `Ctrl+Shift+F` toggles the filter bar while it is hidden."),
     ("ui.header_show_preview", "Show the preview-panel toggle in the header bar."),
     ("ui.header_show_sort", "Show the sort indicator in the header bar."),
-    ("ui.header_show_view", "Show the list/grid toggle in the header bar. `Ctrl+Shift+,` toggles the mode while it is hidden."),
+    ("ui.header_show_view", "Show the grid/list/columns button in the header bar. `Ctrl+Shift+,` switches the mode while it is hidden."),
     ("ui.header_visible", "Show the header bar. Persisted across sessions."),
     ("ui.hidden_extensions", "Extensions to hide from grid labels, for example `[\"desktop\", \"AppImage\"]`."),
     ("ui.lazy_thumbnails", "Generate thumbnails only for items scrolled into view."),

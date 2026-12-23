@@ -71,6 +71,41 @@ pub struct PathSegment {
     pub max_chars: i32,
 }
 
+/// How a folder is laid out.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ViewMode {
+    #[default]
+    Grid,
+    List,
+    Columns,
+}
+
+impl ViewMode {
+    /// The mode the header button and the shortcut switch to next.
+    pub fn next(self) -> Self {
+        match self {
+            Self::Grid => Self::List,
+            Self::List => Self::Columns,
+            Self::Columns => Self::Grid,
+        }
+    }
+
+    /// Key used by the menubar radio action.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Grid => "grid",
+            Self::List => "list",
+            Self::Columns => "columns",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Self> {
+        [Self::Grid, Self::List, Self::Columns]
+            .into_iter()
+            .find(|mode| mode.key() == key)
+    }
+}
+
 /// Available sorting criteria for the file view.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SortBy {

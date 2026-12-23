@@ -137,6 +137,10 @@ impl FluxApp {
             }
             return;
         }
+        if c.is_ascii_alphanumeric() && self.columns_shown() {
+            self.handle_column_type(c);
+            return;
+        }
         sender.input(AppMsg::Search(SearchMsg::SwitchHeader(
             constants::VIEW_SEARCH.to_string(),
         )));

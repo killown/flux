@@ -10,5 +10,5 @@ mod types;
 
 pub use flux_app::FluxApp;
 pub use panels::Panels;
-pub use session::{PreviewState, SearchState, TerminalState};
+pub use session::{PendingPick, PreviewState, SearchState, TerminalState, TypeAhead};
 pub use types::CachedFolder;

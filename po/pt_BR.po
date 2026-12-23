@@ -2957,8 +2957,8 @@ msgid "Default Layout"
 msgstr "Layout padrão"
 
 #: src/ui/settings/page/behavior.rs:78
-msgid "Start with grid view (off) or list view (on)"
-msgstr "Iniciar com visualização em grade (desligado) ou em lista (ligado)"
+msgid "How folders are shown"
+msgstr "Como as pastas são exibidas"
 
 #: src/ui/settings/page/behavior.rs:87
 msgid "Auto List Mode Threshold"
@@ -3337,12 +3337,12 @@ msgid "Show or hide the embedded terminal"
 msgstr "Mostrar ou ocultar o terminal integrado"
 
 #: src/ui/settings/page/shortcuts.rs:502 src/ui/view/component.rs:561
-msgid "Toggle List Mode"
-msgstr "Alternar modo lista"
+msgid "Switch View"
+msgstr "Alternar exibição"
 
 #: src/ui/settings/page/shortcuts.rs:503
-msgid "Switch between grid and list view"
-msgstr "Alternar entre a exibição em grade e em lista"
+msgid "Switch between grid, list and column view"
+msgstr "Alternar entre grade, lista e colunas"
 
 #: src/ui/settings/page/shortcuts.rs:515
 msgid "Toggle Wide Preview"
@@ -4803,6 +4803,9 @@ msgstr "Exibição em grade"
 
 msgid "List View"
 msgstr "Exibição em lista"
+
+msgid "Column View"
+msgstr "Exibição em colunas"
 
 msgid "View Mode"
 msgstr "Modo de exibição"

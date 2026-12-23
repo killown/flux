@@ -11,6 +11,7 @@ Every key is optional. **Default** below is the value used when a key is missing
 
 | Key | Default | Description |
 |---|---|---|
+| `default_column_mode` | `false` | Open folders in column view. Takes precedence over `default_list_mode`. |
 | `default_list_mode` | `false` | Open folders in list mode instead of grid mode. |
 | `network_bookmarks` | `[]` | Saved network locations; see [Array tables](#array-tables). |
 | `sidebar` | `[]` | Custom sidebar entries; see [Array tables](#array-tables). |
@@ -68,6 +69,7 @@ Every key is optional. **Default** below is the value used when a key is missing
 | `bg_alpha_window` | `0.65` | Tint opacity (0.0 to 1.0) over the main window background image. |
 | `breadcrumb_count` | `0` | Maximum number of path segments shown as breadcrumbs in the header bar; only the last ones are kept. 0 shows as many as fit the bar, dropping the oldest parents first. |
 | `breadcrumb_max_chars` | `0` | Characters shown in a breadcrumb label before truncation. 0 never truncates. |
+| `column_width` | `236` | Width in pixels a new column opens with in column view. Dragging a column edge updates it. |
 | `content_search_max_file_mb` | `128` | Skip files larger than this many MiB during content search. `0` means no cap. |
 | `current_folders_first` | `{}` | Per-folder override of `folders_first`, keyed by absolute path. |
 | `default_icon_size` | `0` | Default pixel size of file and folder icons. |
@@ -93,7 +95,7 @@ Every key is optional. **Default** below is the value used when a key is missing
 | `header_show_filter` | `true` | Show the filter button in the header bar. `Ctrl+Shift+F` toggles the filter bar while it is hidden. |
 | `header_show_preview` | `true` | Show the preview-panel toggle in the header bar. |
 | `header_show_sort` | `true` | Show the sort indicator in the header bar. |
-| `header_show_view` | `true` | Show the list/grid toggle in the header bar. `Ctrl+Shift+,` toggles the mode while it is hidden. |
+| `header_show_view` | `true` | Show the grid/list/columns button in the header bar. `Ctrl+Shift+,` switches the mode while it is hidden. |
 | `header_visible` | `true` | Show the header bar. Persisted across sessions. |
 | `hidden_extensions` | `[]` | Extensions to hide from grid labels, for example `["desktop", "AppImage"]`. |
 | `lazy_thumbnails` | `false` | Generate thumbnails only for items scrolled into view. |
@@ -192,6 +194,7 @@ The same defaults as one file, as Flux would serialize it. Keys that are unset, 
 sidebar = []
 network_bookmarks = []
 default_list_mode = false
+default_column_mode = false
 
 [ui]
 diff_editor = "nvim"
@@ -239,6 +242,7 @@ breadcrumb_max_chars = 0
 max_content_search_results = 0
 default_icon_size = 0
 list_icon_size = 24
+column_width = 236
 sidebar_width = 0
 show_xdg_dirs = false
 show_unmounted_volumes = false

@@ -19,7 +19,7 @@ impl FluxApp {
         let mut new_tab = TabState::new(
             tab_id,
             path.clone(),
-            self.is_list_mode,
+            self.view_mode(),
             self.config.ui.default_sort,
         );
 
@@ -28,7 +28,7 @@ impl FluxApp {
         self.wire_tab_signals(&mut new_tab, sender);
 
         let title = new_tab.title.clone();
-        let page = self.tab_view.append(&new_tab.scroller);
+        let page = self.tab_view.append(&new_tab.columns.root);
         page.set_title(&title);
         unsafe {
             page.set_data("flux_tab_id", tab_id);
@@ -59,7 +59,7 @@ impl FluxApp {
             let mut new_tab = TabState::new(
                 tab_id,
                 path.clone(),
-                self.is_list_mode,
+                self.view_mode(),
                 self.config.ui.default_sort,
             );
 
@@ -69,7 +69,7 @@ impl FluxApp {
             self.wire_tab_signals(&mut new_tab, sender);
 
             let title = new_tab.title.clone();
-            let page = self.tab_view.append(&new_tab.scroller);
+            let page = self.tab_view.append(&new_tab.columns.root);
             page.set_title(&title);
             unsafe {
                 page.set_data("flux_tab_id", tab_id);
@@ -119,12 +119,12 @@ impl FluxApp {
                 self.next_tab_id += 1;
                 let tab_id = self.next_tab_id;
                 let mut new_tab =
-                    TabState::new(tab_id, path, self.is_list_mode, self.config.ui.default_sort);
+                    TabState::new(tab_id, path, self.view_mode(), self.config.ui.default_sort);
                 new_tab.is_initialized = false;
                 self.wire_tab_signals(&mut new_tab, sender);
 
                 let title = new_tab.title.clone();
-                let page = self.tab_view.append(&new_tab.scroller);
+                let page = self.tab_view.append(&new_tab.columns.root);
                 page.set_title(&title);
                 unsafe {
                     page.set_data("flux_tab_id", tab_id);
@@ -156,11 +156,13 @@ impl FluxApp {
             prev_tab.sort_by = self.sort_by;
             prev_tab.sort_ascending = self.sort_ascending;
             prev_tab.is_list_mode = self.is_list_mode;
+            prev_tab.is_column_mode = self.is_column_mode;
             prev_tab.selection_status = self.selection_status.clone();
             prev_tab.scroll_offset = prev_tab.scroller.vadjustment().value();
         }
 
         self.active_tab_index = index;
+        self.pending_pick = None;
 
         let (target_path, needs_initial_load, thumbs_ready) = {
             let tab = &mut self.tabs[index];
@@ -175,13 +177,14 @@ impl FluxApp {
             self.sort_by = tab.sort_by;
             self.sort_ascending = tab.sort_ascending;
             self.is_list_mode = tab.is_list_mode;
+            self.is_column_mode = tab.is_column_mode;
             self.selection_status = tab.selection_status.clone();
 
             (tab.current_path.clone(), needs_load, tab.thumbs_ready)
         };
 
         // Global menubar mirrors the active tab.
-        crate::app::menubar::sync_view_mode(self.is_list_mode);
+        crate::app::menubar::sync_view_mode(self.view_mode());
         crate::app::menubar::sync_recent_folders(&self.recent_stack);
 
         // Only update the selected page if it's not already active to avoid recursive notification cycles
@@ -271,13 +274,14 @@ impl FluxApp {
                     self.sort_by = tab.sort_by;
                     self.sort_ascending = tab.sort_ascending;
                     self.is_list_mode = tab.is_list_mode;
+                    self.is_column_mode = tab.is_column_mode;
                     self.selection_status = tab.selection_status.clone();
 
                     (tab.current_path.clone(), needs_load)
                 };
 
                 // Global menubar mirrors the active tab.
-                crate::app::menubar::sync_view_mode(self.is_list_mode);
+                crate::app::menubar::sync_view_mode(self.view_mode());
                 crate::app::menubar::sync_recent_folders(&self.recent_stack);
 
                 self.update_breadcrumbs();

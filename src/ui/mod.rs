@@ -3,6 +3,7 @@
 //! This module groups all GTK/Relm4 widget definitions and view-related
 //! logic to separate the presentation layer from the core application state.
 
+pub mod columns;
 pub mod debug;
 pub mod inputs;
 pub mod keymap;
@@ -34,7 +35,7 @@ pub use help::HelpWindow;
 
 /// Groups UI-specific constants such as default window dimensions or CSS class names.
 pub mod constants {
-    // Defined in `domain` so that `app` and `utils` need not import `ui`; re-exported
+    // Defined in `domain` so that `app` and `utils` need not import `ui`, re-exported
     // here so `ui::constants::*` paths keep working. Not every name is used by `ui` itself.
     #[allow(unused_imports)]
     pub use crate::domain::model::constants::{

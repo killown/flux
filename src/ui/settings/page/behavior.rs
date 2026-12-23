@@ -1,5 +1,5 @@
 use crate::domain::model::{
-    AppMsg, ArchiveMsg, Config, FileOpsMsg, GitMsg, IconsMsg, SettingsMsg, ViewMsg,
+    AppMsg, ArchiveMsg, Config, FileOpsMsg, GitMsg, IconsMsg, SettingsMsg, ViewMode, ViewMsg,
 };
 use crate::i18n::tr;
 use adw::prelude::*;
@@ -75,15 +75,27 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
                         }
                     }
                 },
-                add = &adw::SwitchRow {
+                add = &adw::ActionRow {
                     set_title: &crate::i18n::markup_tr("Default Layout"),
-                    set_subtitle: &crate::i18n::markup_tr("Start with grid view (off) or list view (on)"),
-                    set_active: config.default_list_mode,
-                    connect_active_notify => move |_switch| {
-                        if let Some(s) = crate::infra::SENDER.get() {
-                            let _ = s.send(AppMsg::View(ViewMsg::ToggleListMode));
+                    set_subtitle: &crate::i18n::markup_tr("How folders are shown"),
+                    add_suffix = &gtk::DropDown::from_strings(&[&tr("Grid View"), &tr("List View"), &tr("Column View")]) {
+                        set_valign: gtk::Align::Center,
+                        set_selected: match config.default_view_mode() {
+                            ViewMode::Grid => 0,
+                            ViewMode::List => 1,
+                            ViewMode::Columns => 2,
+                        },
+                        connect_selected_notify => move |drop| {
+                            let mode = match drop.selected() {
+                                1 => ViewMode::List,
+                                2 => ViewMode::Columns,
+                                _ => ViewMode::Grid,
+                            };
+                            if let Some(s) = crate::infra::SENDER.get() {
+                                let _ = s.send(AppMsg::View(ViewMsg::SetViewMode(mode)));
+                            }
                         }
-                    }
+                    },
                 },
                 add = &adw::SpinRow {
                     set_title: &crate::i18n::markup_tr("Auto List Mode Threshold"),

@@ -1,3 +1,4 @@
+use super::SortBy;
 use std::fs::Metadata;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -219,6 +220,26 @@ impl FileLoadContext {
         } else {
             a.cmp(&b)
         }
+    }
+
+    /// The order a folder listing uses. Folder grouping ignores `ascending`.
+    pub fn cmp_listing(
+        &self,
+        other: &Self,
+        sort: SortBy,
+        ascending: bool,
+        folders_first: bool,
+    ) -> std::cmp::Ordering {
+        let by_key = match sort {
+            SortBy::Name => std::cmp::Ordering::Equal,
+            SortBy::Size => self.size().cmp(&other.size()),
+            SortBy::Date => self.mtime().cmp(&other.mtime()),
+            SortBy::Type => self.sort_ext.cmp(&other.sort_ext),
+        }
+        .then_with(|| self.sort_name.cmp(&other.sort_name));
+
+        self.cmp_folder_group(other, folders_first)
+            .then(if ascending { by_key } else { by_key.reverse() })
     }
 
     #[inline]

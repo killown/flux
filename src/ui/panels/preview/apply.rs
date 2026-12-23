@@ -150,12 +150,14 @@ impl PreviewPanelHandle {
                 buf.apply_tag(&self.text_tag, &s, &e);
 
                 if *hex {
-                    self.banner
-                        .set_title(&crate::i18n::markup_tr("Binary file - showing the first bytes as hex."));
+                    self.banner.set_title(&crate::i18n::markup_tr(
+                        "Binary file - showing the first bytes as hex.",
+                    ));
                     self.banner.set_revealed(true);
                 } else if *truncated {
-                    self.banner
-                        .set_title(&crate::i18n::markup_tr("Preview truncated - showing the start of the file."));
+                    self.banner.set_title(&crate::i18n::markup_tr(
+                        "Preview truncated - showing the start of the file.",
+                    ));
                     self.banner.set_revealed(true);
                 } else if let Some(lang) = language {
                     self.banner
@@ -196,8 +198,9 @@ impl PreviewPanelHandle {
                 self.table_view.set_vexpand(true);
                 table::build_columns(&self.table_view, data);
                 if data.truncated {
-                    self.banner
-                        .set_title(&crate::i18n::markup_tr("Table truncated - showing the first rows/columns."));
+                    self.banner.set_title(&crate::i18n::markup_tr(
+                        "Table truncated - showing the first rows/columns.",
+                    ));
                     self.banner.set_revealed(true);
                 }
                 self.stack.set_visible_child_name("table");
@@ -212,8 +215,9 @@ impl PreviewPanelHandle {
                 self.set_mode(Mode::None);
                 self.fill_folder_grid(entries);
                 if *more > 0 {
-                    self.banner
-                        .set_title(&crate::i18n::markup_tr("Folder truncated - showing the first items only."));
+                    self.banner.set_title(&crate::i18n::markup_tr(
+                        "Folder truncated - showing the first items only.",
+                    ));
                     self.banner.set_revealed(true);
                 }
                 self.stack.set_visible_child_name("folder");
@@ -350,7 +354,8 @@ impl PreviewPanelHandle {
                         ));
                         self.audio_btn.set_sensitive(false);
                     } else {
-                        self.audio_status.set_label(&crate::i18n::markup_tr("Ready."));
+                        self.audio_status
+                            .set_label(&crate::i18n::markup_tr("Ready."));
                         self.audio_btn.set_sensitive(true);
                     }
                     self.audio_btn.set_label(&crate::i18n::markup_tr("Play"));
@@ -375,7 +380,8 @@ impl PreviewPanelHandle {
                 if info.extra.is_empty() {
                     self.nopreview
                         .set_icon_name(Some("text-x-generic-symbolic"));
-                    self.nopreview.set_title(&crate::i18n::markup_tr("No preview available"));
+                    self.nopreview
+                        .set_title(&crate::i18n::markup_tr("No preview available"));
                     self.nopreview.set_description(Some(&info.mime));
                     self.stack.set_visible_child_name("nopreview");
                 } else {
@@ -393,7 +399,8 @@ impl PreviewPanelHandle {
                 self.switcher.set_visible(false);
                 self.view_stack.set_visible_child_name("preview");
                 self.nopreview.set_icon_name(Some("dialog-error-symbolic"));
-                self.nopreview.set_title(&crate::i18n::markup_tr("Preview failed"));
+                self.nopreview
+                    .set_title(&crate::i18n::markup_tr("Preview failed"));
                 self.nopreview.set_description(Some(msg));
                 self.stack.set_visible_child_name("nopreview");
             }

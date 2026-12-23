@@ -23,6 +23,8 @@ use std::time::Duration;
 const SLACK: i32 = 2;
 /// Time given to the view to apply a visibility change before measuring again.
 const SETTLE_MS: u64 = 80;
+/// Longest wait for a window that starts maximized to report that state.
+const MAXIMIZE_WAIT_MS: u64 = 300;
 
 /// A part of the window the guard can hide.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -59,6 +61,9 @@ struct Guard {
     hidden: Vec<Hidden>,
     /// Last window size reported by the surface.
     size: (i32, i32),
+    /// True while a window that starts maximized has not reported that state
+    /// yet. The floating size it shows first is not worth reacting to.
+    awaiting_maximize: bool,
     /// True while a visibility change is still being applied by the view.
     settling: bool,
     sender: AsyncComponentSender<FluxApp>,
@@ -146,6 +151,16 @@ fn evaluate(guard: &Rc<RefCell<Guard>>) {
         return;
     };
 
+    // Ignore the floating size a maximized start shows first. The wait ends
+    // when the window reports maximized, or after `MAXIMIZE_WAIT_MS` for a
+    // compositor that never does.
+    if g.awaiting_maximize {
+        if !window.is_maximized() {
+            return;
+        }
+        g.awaiting_maximize = false;
+    }
+
     let room_again = g.hidden.last().is_some_and(|top| {
         let size = match top.axis {
             Axis::Width => w,
@@ -159,13 +174,6 @@ fn evaluate(guard: &Rc<RefCell<Guard>>) {
     } else {
         let min_w = window.measure(gtk::Orientation::Horizontal, -1).0;
         let min_h = window.measure(gtk::Orientation::Vertical, w).0;
-        eprintln!(
-            "[resize-guard] surface={w}x{h} win_min={min_w}x{min_h} sidebar_min={} header_min={} status_min={} hidden={}",
-            min_size(&sidebar, gtk::Orientation::Horizontal),
-            min_size(&header, gtk::Orientation::Horizontal),
-            min_size(&status, gtk::Orientation::Horizontal),
-            g.hidden.len()
-        );
         let by_width = (w <= min_w + SLACK)
             .then(|| widest_part(&g.hidden, &sidebar, &header, &status, &toolbar, &tabs))
             .flatten()
@@ -185,14 +193,6 @@ fn evaluate(guard: &Rc<RefCell<Guard>>) {
                 })
         };
         let next = by_width.or_else(by_height);
-        eprintln!(
-            "[resize-guard] decision={}",
-            next.map_or("none", |n| match n.part {
-                Part::Sidebar => "hide sidebar",
-                Part::Header => "hide header",
-                Part::Statusbar => "hide statusbar",
-            })
-        );
         let Some(next) = next else {
             return;
         };
@@ -231,7 +231,6 @@ fn attach(guard: &Rc<RefCell<Guard>>, win: &adw::Window) {
             return;
         };
         let size = (window.width(), window.height());
-        eprintln!("[resize-guard] frame-clock layout {}x{}", size.0, size.1);
         {
             let mut g = guard.borrow_mut();
             if g.size == size {
@@ -262,9 +261,18 @@ impl FluxApp {
             tabs: model.tab_bar.downgrade(),
             hidden: Vec::new(),
             size: (0, 0),
+            awaiting_maximize: model.config.ui.start_maximized,
             settling: false,
             sender: sender.clone(),
         }));
+
+        if model.config.ui.start_maximized {
+            let again = guard.clone();
+            glib::timeout_add_local_once(Duration::from_millis(MAXIMIZE_WAIT_MS), move || {
+                again.borrow_mut().awaiting_maximize = false;
+                evaluate(&again);
+            });
+        }
 
         if root.is_realized() {
             attach(&guard, root);

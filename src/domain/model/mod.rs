@@ -56,5 +56,7 @@ pub use search::{AdvancedSearchParams, ExtensionMatch};
 pub use session::{ArchiveState, Filters, GitState, QuickState};
 #[allow(unused_imports)]
 pub use types::ConflictResolver;
-pub use types::{AppInit, BackgroundSlot, PathSegment, RightPanelType, SortBy, WindowOptions};
+pub use types::{
+    AppInit, BackgroundSlot, PathSegment, RightPanelType, SortBy, ViewMode, WindowOptions,
+};
 pub use undo::{FileOp, TrashedItem};

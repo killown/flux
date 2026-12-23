@@ -51,6 +51,7 @@ impl FluxApp {
             let max_columns = self.tabs[self.active_tab_index].files.view.max_columns();
             self.search.stash_layout(self.is_list_mode, max_columns);
             self.is_list_mode = true;
+            self.sync_columns();
             let active_view = &self.tabs[self.active_tab_index].files.view;
             active_view.set_min_columns(1);
             active_view.set_max_columns(1);

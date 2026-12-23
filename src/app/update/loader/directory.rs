@@ -84,34 +84,11 @@ impl FluxApp {
         }
 
         // Per-folder view state.
-        let mut folders_first = self
-            .config
-            .ui
-            .current_folders_first
-            .get(&path_str)
-            .copied()
-            .unwrap_or(self.config.ui.folders_first);
-
-        if let Ok(Some((sort, rev, size, ff))) = self.state_db.get_view(&path) {
-            self.sort_by = match sort.as_str() {
-                "Date" => SortBy::Date,
-                "Size" => SortBy::Size,
-                "Type" => SortBy::Type,
-                _ => SortBy::Name,
-            };
-            self.sort_ascending = !rev;
-            self.current_icon_size = size as i32;
-
-            // If current_folders_first has an explicit override, prioritize it,
-            // otherwise use the state_db value.
-            if !self.config.ui.current_folders_first.contains_key(&path_str) {
-                folders_first = ff;
-            }
-        } else {
-            self.sort_by = self.config.ui.default_sort;
-            self.sort_ascending = true;
-            self.current_icon_size = self.config.ui.default_icon_size;
-        }
+        let order = self.folder_order(&path);
+        let folders_first = order.folders_first;
+        self.sort_by = order.sort;
+        self.sort_ascending = order.ascending;
+        self.current_icon_size = order.icon_size;
 
         if let Some(old_mon) = self.directory_monitor.take() {
             old_mon.cancel();
@@ -237,29 +214,7 @@ impl FluxApp {
                     loader_pool().install(|| {
                         crate::hit!("load_path:cache_hit:after_sort");
                         cached_items.par_sort_unstable_by(move |a, b| {
-                            let group = a.cmp_folder_group(b, folders_first);
-                            if group != std::cmp::Ordering::Equal {
-                                return group;
-                            }
-
-                            let primary_order = match sort_strategy {
-                                SortBy::Name => a.sort_name.cmp(&b.sort_name),
-                                SortBy::Size => a.size().cmp(&b.size()),
-                                SortBy::Date => a.mtime().cmp(&b.mtime()),
-                                SortBy::Type => a.sort_ext.cmp(&b.sort_ext),
-                            };
-
-                            let tie_breaker = if primary_order == std::cmp::Ordering::Equal {
-                                a.sort_name.cmp(&b.sort_name)
-                            } else {
-                                primary_order
-                            };
-
-                            if sort_ascending {
-                                tie_breaker
-                            } else {
-                                tie_breaker.reverse()
-                            }
+                            a.cmp_listing(b, sort_strategy, sort_ascending, folders_first)
                         })
                     });
 
@@ -563,29 +518,7 @@ impl FluxApp {
             // Sort - run inside the capped pool so no new threads are spawned
             loader_pool().install(|| {
                 items.par_sort_unstable_by(move |a, b| {
-                    let group = a.cmp_folder_group(b, folders_first);
-                    if group != std::cmp::Ordering::Equal {
-                        return group;
-                    }
-
-                    let primary_order = match sort_strategy {
-                        SortBy::Name => a.sort_name.cmp(&b.sort_name),
-                        SortBy::Size => a.size().cmp(&b.size()),
-                        SortBy::Date => a.mtime().cmp(&b.mtime()),
-                        SortBy::Type => a.sort_ext.cmp(&b.sort_ext),
-                    };
-
-                    let tie_breaker = if primary_order == std::cmp::Ordering::Equal {
-                        a.sort_name.cmp(&b.sort_name)
-                    } else {
-                        primary_order
-                    };
-
-                    if sort_ascending {
-                        tie_breaker
-                    } else {
-                        tie_breaker.reverse()
-                    }
+                    a.cmp_listing(b, sort_strategy, sort_ascending, folders_first)
                 });
             });
 
@@ -621,6 +554,44 @@ impl FluxApp {
             }));
             spawn_zip_lock_probe(zip_probe, current_session, sender_clone);
         });
+    }
+}
+
+/// How one folder is sorted, and the icon size saved for it.
+pub(crate) struct FolderOrder {
+    pub sort: SortBy,
+    pub ascending: bool,
+    pub folders_first: bool,
+    pub icon_size: i32,
+}
+
+impl FluxApp {
+    /// The saved view of `path`, or the defaults when it has none.
+    pub(crate) fn folder_order(&self, path: &std::path::Path) -> FolderOrder {
+        let ui = &self.config.ui;
+        let pinned = ui
+            .current_folders_first
+            .get(path.to_string_lossy().as_ref())
+            .copied();
+        match self.state_db.get_view(path) {
+            Ok(Some((sort, reverse, size, folders_first))) => FolderOrder {
+                sort: match sort.as_str() {
+                    "Date" => SortBy::Date,
+                    "Size" => SortBy::Size,
+                    "Type" => SortBy::Type,
+                    _ => SortBy::Name,
+                },
+                ascending: !reverse,
+                folders_first: pinned.unwrap_or(folders_first),
+                icon_size: size as i32,
+            },
+            _ => FolderOrder {
+                sort: ui.default_sort,
+                ascending: true,
+                folders_first: pinned.unwrap_or(ui.folders_first),
+                icon_size: ui.default_icon_size,
+            },
+        }
     }
 }
 

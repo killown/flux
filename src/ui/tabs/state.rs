@@ -1,4 +1,5 @@
-use crate::domain::model::SortBy;
+use crate::domain::model::{SortBy, ViewMode};
+use crate::ui::columns::ColumnStrip;
 use crate::ui::FileItem;
 use gtk::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
@@ -18,6 +19,7 @@ pub struct TabState {
     pub forward_stack: Vec<PathBuf>,
     pub recent_stack: VecDeque<PathBuf>,
     pub is_list_mode: bool,
+    pub is_column_mode: bool,
     pub sort_by: SortBy,
     pub sort_ascending: bool,
     pub filter: String,
@@ -26,6 +28,8 @@ pub struct TabState {
     pub scroll_offset: f64,
     pub files: TypedGridView<FileItem, gtk::MultiSelection>,
     pub scroller: gtk::ScrolledWindow,
+    /// The tab page, holds `scroller`.
+    pub columns: ColumnStrip,
     #[allow(dead_code)]
     pub load_id: Arc<AtomicU64>,
     pub pending_thumbnails: HashSet<u32>,
@@ -34,8 +38,9 @@ pub struct TabState {
 }
 
 impl TabState {
-    pub fn new(id: u64, initial_path: PathBuf, is_list_mode: bool, sort_by: SortBy) -> Self {
+    pub fn new(id: u64, initial_path: PathBuf, mode: ViewMode, sort_by: SortBy) -> Self {
         crate::hit!("new");
+        let is_list_mode = mode != ViewMode::Grid;
         let title = initial_path
             .file_name()
             .map(|n| n.to_string_lossy().to_string())
@@ -71,6 +76,7 @@ impl TabState {
             forward_stack: Vec::new(),
             recent_stack: VecDeque::with_capacity(30),
             is_list_mode,
+            is_column_mode: mode == ViewMode::Columns,
             sort_by,
             sort_ascending: true,
             filter: String::new(),
@@ -78,6 +84,7 @@ impl TabState {
             is_initialized: false,
             scroll_offset: 0.0,
             files,
+            columns: ColumnStrip::new(&scroller),
             scroller,
             load_id: Arc::new(AtomicU64::new(1)),
             pending_thumbnails: HashSet::new(),

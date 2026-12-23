@@ -9,6 +9,7 @@ reference page that documents the details.
 - [Archives](#archives)
 - [Network locations](#network-locations)
 - [Search](#search)
+- [Column view](#column-view)
 - [Preview](#preview)
 - [Panels](#panels)
 - [Terminal](#terminal)
@@ -124,6 +125,19 @@ Four search surfaces, all documented in [search](search.md):
 
 An optional SQLite FTS5 index makes filename search near-instantaneous.
 The index is off by default and can be enabled in Settings.
+
+## Column view
+
+- **Side by side folders.** The parents of the current folder stay on the
+  left, the selected folder opens on the right. Inside your home folder the
+  first column is home, elsewhere it is `/`.
+- **File details.** Selecting a file shows a small preview, its type, size
+  and date in the last column. It steps aside while the preview panel is open.
+- **Keyboard.** `←` and `→` move between columns, `↑` and `↓` inside one.
+  Typing letters jumps to a name; use `Ctrl+F` to search.
+- **Resize.** Drag the edge of a column. New columns open with the last width.
+- **Drag and drop.** Drop files on any visible column, or on a folder in it.
+- Search results, archives, trash and network locations show as a plain list.
 
 ## Preview
 

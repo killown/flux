@@ -1,6 +1,8 @@
 //! The `FluxApp` Relm4 component state: every top-level field the update routers mutate.
 
-use super::{CachedFolder, Panels, PreviewState, SearchState, TerminalState};
+use super::{
+    CachedFolder, Panels, PendingPick, PreviewState, SearchState, TerminalState, TypeAhead,
+};
 use crate::domain::model::{
     AltCycle, ArchiveState, Config, CustomAction, Filters, GitState, NavigateMode, PathSegment,
     QuickState, SortBy,
@@ -141,6 +143,12 @@ pub struct FluxApp {
     /// When true the file grid renders items as compact horizontal rows
     /// (small icon + filename) instead of the default vertical card layout.
     pub is_list_mode: bool,
+    /// Column view. List mode is on as well while this is set.
+    pub is_column_mode: bool,
+    /// Item to select once the folder it lives in has loaded (column view).
+    pub pending_pick: Option<PendingPick>,
+    /// Letters typed so far to jump to a name (column view).
+    pub type_ahead: Option<TypeAhead>,
     /// Current active header bar state (e.g., "path", "search", "entry").
     pub header_view: String,
     /// Reactive string containing selection counts and sizes for the status bar.

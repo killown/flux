@@ -90,7 +90,7 @@ fn multi_drag_paths(widget: &gtk::Widget) -> Option<Vec<PathBuf>> {
 /// Drag payload for several files: a `FileList` for in-app drop targets and a
 /// CRLF-separated `text/uri-list` (same body as `handle_clipboard_action`) for
 /// other windows and applications.
-fn multi_drag_provider(paths: &[PathBuf]) -> gdk::ContentProvider {
+pub(crate) fn multi_drag_provider(paths: &[PathBuf]) -> gdk::ContentProvider {
     crate::hit!("multi_drag_provider");
     let files: Vec<gtk::gio::File> = paths.iter().map(gtk::gio::File::for_path).collect();
 
@@ -566,8 +566,8 @@ impl FileItem {
                                         .map(|p| p.as_ref().clone())
                                 };
 
-                                if let Some(popover_parent) = widget.ancestor(gtk::GridView::static_type()) {
-                                    let (rel_x, rel_y) = crate::utils::helpers::translate_point(&widget, &popover_parent, x, y).unwrap_or((x, y));
+                                if widget.ancestor(gtk::GridView::static_type()).is_some() {
+                                    let (rel_x, rel_y) = crate::utils::helpers::to_popover_space(&widget, x, y);
                                     gesture.set_state(gtk::EventSequenceState::Claimed);
                                     s.send(crate::domain::model::AppMsg::Actions(crate::domain::model::ActionsMsg::PrepareContextMenu(rel_x, rel_y, path_opt))).ok();
                                 }
@@ -592,8 +592,8 @@ impl FileItem {
                                             .map(|p| p.as_ref().clone())
                                     };
 
-                                    if let Some(popover_parent) = widget.ancestor(gtk::GridView::static_type()) {
-                                        let (rel_x, rel_y) = crate::utils::helpers::translate_point(&widget, &popover_parent, x, y).unwrap_or((x, y));
+                                    if widget.ancestor(gtk::GridView::static_type()).is_some() {
+                                        let (rel_x, rel_y) = crate::utils::helpers::to_popover_space(&widget, x, y);
                                         s.send(crate::domain::model::AppMsg::Actions(crate::domain::model::ActionsMsg::PrepareContextMenu(rel_x, rel_y, path_opt))).ok();
                                     }
                                 }

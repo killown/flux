@@ -7,6 +7,8 @@ mod navigation;
 mod shortcuts;
 mod util;
 
+pub(crate) use util::find_flux_path_ancestor;
+
 use crate::app::state::FluxApp;
 use crate::ui::keymap::KeyMap;
 use gtk::prelude::*;

@@ -1,7 +1,9 @@
+mod column;
 mod icons;
 mod media;
 mod pool;
 
+pub use column::{list_column, ColumnEntry, ColumnOptions};
 pub use icons::{
     get_custom_extension_icon_path, get_extension_icon_path, invalidate_extension_icon_cache,
 };

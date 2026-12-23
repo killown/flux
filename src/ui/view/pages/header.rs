@@ -114,8 +114,7 @@ pub(in crate::ui::view) fn build_list_toggle(
     sender: &AsyncComponentSender<FluxApp>,
 ) -> gtk::ToggleButton {
     let button = gtk::ToggleButton::new();
-    button.set_icon_name("view-list-symbolic");
-    button.set_tooltip_text(Some(&crate::i18n::markup_tr("Toggle List Mode")));
+    button.set_tooltip_text(Some(&crate::i18n::markup_tr("Switch View")));
     button.add_css_class("flat");
     pointer_cursor(&button);
     let s = sender.clone();

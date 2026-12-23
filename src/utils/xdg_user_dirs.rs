@@ -14,7 +14,7 @@ pub struct UserDir {
 }
 
 /// Parses `XDG_<KEY>_DIR="<value>"` lines. `$HOME/...` and `/...` values are
-/// resolved; comments and anything else are skipped. Paths are not checked on disk.
+/// resolved, comments and anything else are skipped. Paths are not checked on disk.
 pub fn parse_user_dirs(text: &str, home: &Path) -> Vec<UserDir> {
     text.lines()
         .filter_map(|line| {
@@ -60,7 +60,7 @@ pub fn user_dirs(home: &Path) -> Vec<UserDir> {
         ("MUSIC", dirs::audio_dir()),
         ("PICTURES", dirs::picture_dir()),
         ("VIDEOS", dirs::video_dir()),
-        // `dirs` has no projects directory; use the xdg-user-dirs default.
+        // `dirs` has no projects directory, use the xdg-user-dirs default.
         ("PROJECTS", Some(home.join("Projects"))),
     ]
     .into_iter()

@@ -252,6 +252,7 @@ path = "actions://"
                     show_empty_dir_emblem: false,
                     default_icon_size: 128,
                     list_icon_size: 24,
+                    column_width: 236,
                     startup_window_width: crate::domain::model::constants::DEFAULT_WIDTH,
                     startup_window_height: crate::domain::model::constants::DEFAULT_HEIGHT,
                     single_click: false,
@@ -304,6 +305,7 @@ path = "actions://"
                 shortcuts: crate::domain::model::ShortcutsConfig::default(),
                 network_bookmarks: vec![],
                 default_list_mode: false,
+                default_column_mode: false,
             }
         }
     };

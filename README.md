@@ -39,7 +39,9 @@ Cold start on a Ryzen 5 5600X, mean of 10 runs:
 
 Press `F1` inside Flux for the full list of shortcuts.
 
-## Grid mode vs list mode
+## Grid, list and columns
+
+The view button in the header, or `Ctrl+Shift+,`, switches between the three. Columns work like in the macOS Finder: each folder you select opens in a new column on the right, and its parents stay visible on the left.
 
 Flux switches to list mode automatically for folders with more items than the **Auto List Mode Threshold** (default 300), which keeps it responsive with several thousand items. Change it in **Settings → Behavior**, or set it to `0` to always use the mode chosen in the header.
 

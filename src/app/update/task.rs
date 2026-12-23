@@ -198,6 +198,12 @@ impl FluxApp {
         }
 
         self.is_loading = true;
+        // Losing the selection would close the columns to its right.
+        if self.columns_shown() && self.pending_pick.is_none() {
+            self.pending_pick = self
+                .get_selected_path()
+                .map(|path| crate::app::state::PendingPick::new(Some(path), false));
+        }
 
         if crate::infra::network::is_network_uri(&p) {
             self.load_network(&path_str, None, sender.clone());

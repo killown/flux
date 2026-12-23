@@ -42,6 +42,9 @@ thread_local! {
     /// size, so they never show the size from before the zoom while the model
     /// is only partly updated.
     static LIVE_GRID_ICON_SIZE: Cell<i32> = const { Cell::new(0) };
+
+    /// List rows are drawn for a narrow column: an arrow on folders, no size and date.
+    static COLUMN_ROWS: Cell<bool> = const { Cell::new(false) };
 }
 
 /// Detaches a per-widget CSS provider.
@@ -173,6 +176,10 @@ impl FileItem {
 }
 
 impl FileItem {
+    pub fn set_column_rows(on: bool) {
+        COLUMN_ROWS.with(|rows| rows.set(on));
+    }
+
     /// Sets, or with `None` clears, the grid icon size that cells bind with while a
     /// zoom burst is pending. See [`Self::resize_in_place`].
     pub fn set_live_grid_icon_size(size: Option<i32>) {

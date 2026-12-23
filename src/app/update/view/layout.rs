@@ -1,6 +1,6 @@
 use crate::app::state::FluxApp;
 use crate::domain::model::constants;
-use crate::domain::model::{AppMsg, NavigationMsg, SortBy, ThumbnailsMsg, ViewMsg};
+use crate::domain::model::{AppMsg, NavigationMsg, SortBy, ThumbnailsMsg, ViewMode, ViewMsg};
 use crate::ui::FileItem;
 use crate::utils;
 use gtk::prelude::{Cast, ObjectExt, SelectionModelExt, WidgetExt};
@@ -57,6 +57,11 @@ fn schedule_zoom_work() {
 /// in place, which is instant and keeps the selection and the scroll position.
 const RELOAD_ON_TOGGLE_MIN_ITEMS: u32 = 100;
 
+/// The live cell that shows `path`.
+pub(super) fn cell_for(view: &gtk::GridView, path: &std::path::Path) -> Option<gtk::Overlay> {
+    bound_cells(view).remove(path).map(|cell| cell.root)
+}
+
 /// A live grid cell: its root widget and the model position `bind` published.
 struct BoundCell {
     root: gtk::Overlay,
@@ -103,15 +108,18 @@ impl FluxApp {
                 .is_some_and(|tab| tab.files.len() >= RELOAD_ON_TOGGLE_MIN_ITEMS)
     }
 
-    /// Toggles between grid card layout and compact list view.
+    /// Switches the active tab between grid, list and columns.
     ///
     /// A small folder is converted in place: the folder is not read again and
     /// the model is not rebuilt, see [`Self::apply_view_mode`]. A big folder is
     /// loaded again with the new mode already set, so the items are added in
     /// batches to an empty model, see [`RELOAD_ON_TOGGLE_MIN_ITEMS`]. That
     /// reload clears the selection and scrolls back to the top.
-    pub fn handle_toggle_list_mode(&mut self, sender: &AsyncComponentSender<Self>) {
-        crate::hit!("handle_toggle_list_mode");
+    pub fn handle_set_view_mode(&mut self, mode: ViewMode, sender: &AsyncComponentSender<Self>) {
+        crate::hit!("handle_set_view_mode");
+        if mode == self.view_mode() {
+            return;
+        }
         // The shortcut can fire from any focus (sidebar, panel, terminal).
         // Pull focus back to the main grid first, then switch. Skipped while
         // the full-window terminal is up, since the grid is hidden then.
@@ -121,10 +129,13 @@ impl FluxApp {
             }
         }
 
-        self.is_list_mode = !self.is_list_mode;
+        let was_list = self.is_list_mode;
+        self.is_list_mode = mode != ViewMode::Grid;
+        self.is_column_mode = mode == ViewMode::Columns;
         self.search.saved_list_mode = self.is_list_mode;
         self.config.default_list_mode = self.is_list_mode;
-        crate::app::menubar::sync_view_mode(self.is_list_mode);
+        self.config.default_column_mode = self.is_column_mode;
+        crate::app::menubar::sync_view_mode(mode);
         // The write is disk I/O, so it runs on the blocking pool. It is quiet
         // because the config watcher would otherwise answer it with a CSS reload
         // and a rescan of the open folder, which freezes a large folder on a
@@ -132,10 +143,19 @@ impl FluxApp {
         let config = self.config.clone();
         relm4::spawn_blocking(move || utils::save_config_quiet(&config));
 
+        self.sync_columns();
         let is_list = self.is_list_mode;
 
+        // Columns use the list rows, only the live ones have to be drawn again.
+        if is_list == was_list {
+            self.apply_view_mode(true);
+            self.sync_column_child();
+            self.refresh_wide_preview_layout();
+            return;
+        }
+
         if self.reload_on_view_toggle() {
-            crate::hit!("handle_toggle_list_mode:reload");
+            crate::hit!("handle_set_view_mode:reload");
             // The loader sets the columns itself, once the old items are gone.
             // Setting them here would make GTK lay out the whole old model first.
             self.search.saved_max_columns = if is_list { 1 } else { 20 };
@@ -160,8 +180,9 @@ impl FluxApp {
         active_tab.files.view.set_max_columns(max_columns);
         self.search.saved_max_columns = max_columns;
 
-        self.apply_view_mode();
+        self.apply_view_mode(false);
         self.sync_list_mode();
+        self.sync_column_child();
         self.refresh_wide_preview_layout();
 
         if self.config.ui.lazy_thumbnails {
@@ -188,7 +209,8 @@ impl FluxApp {
     /// Replacing an item drops its selection, so the selection of the replaced
     /// items is put back afterwards. When no live cell is found the walk is
     /// assumed to have failed and every item is replaced, as before.
-    fn apply_view_mode(&mut self) {
+    /// `redraw` also replaces live items that are already in the right mode.
+    fn apply_view_mode(&mut self, redraw: bool) {
         crate::hit!("apply_view_mode");
         let is_list = self.is_list_mode;
         let size = if is_list {
@@ -214,7 +236,7 @@ impl FluxApp {
         for i in 0..tab.files.len() {
             let stale = tab.files.get(i).and_then(|wrapper| {
                 let mut item = wrapper.borrow_mut();
-                if item.is_list_mode == is_list && item.icon_size == size {
+                if !redraw && item.is_list_mode == is_list && item.icon_size == size {
                     return None;
                 }
                 item.is_list_mode = is_list;
@@ -354,6 +376,9 @@ impl FluxApp {
     pub fn handle_zoom_apply(&mut self) {
         crate::hit!("handle_zoom_apply");
         self.sync_icon_sizes(false);
+        if self.columns_shown() {
+            self.sync_columns();
+        }
     }
 
     /// Sets the icon size of the active tab's items to the current size.

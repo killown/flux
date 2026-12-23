@@ -1,5 +1,7 @@
 use crate::app::state::{FluxApp, Panels, PreviewState, SearchState, TerminalState};
-use crate::domain::model::{AppMsg, ArchiveState, Filters, GitState, NavigationMsg, QuickState};
+use crate::domain::model::{
+    AppMsg, ArchiveState, Filters, GitState, NavigationMsg, QuickState, ViewMode,
+};
 use crate::i18n::tr;
 use crate::ui::constants;
 use adw::prelude::*;
@@ -191,7 +193,10 @@ impl FluxApp {
             config: config.clone(),
             _volume_monitor: volume_monitor,
             filter: String::new(),
-            is_list_mode: config.default_list_mode,
+            is_list_mode: config.default_view_mode() != ViewMode::Grid,
+            is_column_mode: config.default_column_mode,
+            pending_pick: None,
+            type_ahead: None,
             header_view: constants::VIEW_PATH.to_string(),
             recent_stack: std::collections::VecDeque::with_capacity(
                 constants::RECENT_STACK_CAPACITY,

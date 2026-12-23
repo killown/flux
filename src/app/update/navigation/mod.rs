@@ -20,6 +20,12 @@ pub(super) fn handle(
             app.stop_video_preview();
             app.handle_navigate(path, sender);
         }
+        AppMsg::Navigation(NavigationMsg::ColumnPick { dir, item, menu }) => {
+            app.handle_column_pick(dir, item, menu, sender)
+        }
+        AppMsg::Navigation(NavigationMsg::ColumnStep(delta)) => {
+            app.handle_column_step(delta, sender)
+        }
         AppMsg::Navigation(NavigationMsg::GoBack) => {
             app.stop_video_preview();
             app.handle_go_back(sender);

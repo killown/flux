@@ -540,8 +540,14 @@ impl SimpleAsyncComponent for FluxApp {
                             }
                         },
 
-                        /// Toggle between grid card layout and compact list layout.
+                        /// Switches between grid, list and columns.
                         pack_end = &build_list_toggle(&sender) -> gtk::ToggleButton {
+                            #[watch]
+                            set_icon_name: if model.is_column_mode {
+                                "view-dual-symbolic"
+                            } else {
+                                "view-list-symbolic"
+                            },
                             #[watch]
                             set_active: model.is_list_mode,
                             #[watch]

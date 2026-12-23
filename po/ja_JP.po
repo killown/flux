@@ -2749,8 +2749,8 @@ msgid "Default Layout"
 msgstr "既定のレイアウト"
 
 #: src/ui/settings/page/behavior.rs:78
-msgid "Start with grid view (off) or list view (on)"
-msgstr "グリッド表示で開始する (オフ)、一覧表示で開始する (オン)"
+msgid "How folders are shown"
+msgstr "フォルダーの表示方法"
 
 #: src/ui/settings/page/behavior.rs:87
 msgid "Auto List Mode Threshold"
@@ -3129,12 +3129,12 @@ msgid "Show or hide the embedded terminal"
 msgstr "埋め込み端末を表示または非表示にします"
 
 #: src/ui/settings/page/shortcuts.rs:502 src/ui/view/component.rs:561
-msgid "Toggle List Mode"
-msgstr "リストモードの切り替え"
+msgid "Switch View"
+msgstr "表示を切り替え"
 
 #: src/ui/settings/page/shortcuts.rs:503
-msgid "Switch between grid and list view"
-msgstr "グリッド表示とリスト表示を切り替えます"
+msgid "Switch between grid, list and column view"
+msgstr "グリッド、リスト、カラム表示を切り替え"
 
 #: src/ui/settings/page/shortcuts.rs:515
 msgid "Toggle Wide Preview"
@@ -4644,6 +4644,9 @@ msgstr "グリッド表示"
 
 msgid "List View"
 msgstr "リスト表示"
+
+msgid "Column View"
+msgstr "カラム表示"
 
 msgid "View Mode"
 msgstr "表示モード"

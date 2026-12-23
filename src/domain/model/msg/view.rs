@@ -1,6 +1,6 @@
 //! Selection, sorting, zoom and view toggles.
 
-use crate::domain::model::SortBy;
+use crate::domain::model::{SortBy, ViewMode};
 use std::path::PathBuf;
 
 #[derive(Debug, Clone)]
@@ -34,8 +34,12 @@ pub enum ViewMsg {
     ToggleSingleClick,
     /// Toggle visibility of dotfiles and hidden items.
     ToggleHidden,
-    /// Switch between grid card layout and compact list layout.
+    /// Switch to the next layout: grid, list, columns.
     ToggleListMode,
+    /// Switch to a specific layout.
+    SetViewMode(ViewMode),
+    /// A column edge was dragged to this width.
+    ColumnResized(i32),
     /// Rotate through available sorting methods.
     CycleSort,
     /// Toggle between "Folders First" and mixed sorting.

@@ -28,6 +28,7 @@ impl FluxApp {
         crate::hit!("handle_folder_loaded_chunk");
         if self.load_id.load(Ordering::SeqCst) == load_id {
             self.append_context_batch(chunk, load_id, is_cached, sender);
+            self.resolve_pending_pick(false);
         }
     }
 
@@ -35,6 +36,7 @@ impl FluxApp {
         crate::hit!("handle_folder_loaded_finish");
         if self.load_id.load(Ordering::SeqCst) == load_id {
             self.is_loading = false;
+            self.resolve_pending_pick(true);
             self.sync_save_search_tag_button();
         }
     }
@@ -287,7 +289,7 @@ impl FluxApp {
         // in list mode regardless of the current session mode.
         if list_mode != self.is_list_mode {
             self.is_list_mode = list_mode;
-            crate::app::menubar::sync_view_mode(list_mode);
+            crate::app::menubar::sync_view_mode(self.view_mode());
         }
 
         // WARNING: changing this could cause some bugs:
@@ -344,6 +346,7 @@ impl FluxApp {
         // and cleans up widget associations, qdata, and MultiSelection state.
         // WARNING: this is necessary for folder cache, if no clear here, it will start mixing files
         // from different folders and cause all sorts of problems.
+        self.remember_column();
         self.tabs[self.active_tab_index].files.clear();
 
         let tab = &mut self.tabs[self.active_tab_index];
@@ -408,7 +411,8 @@ impl FluxApp {
 
         let batch_size = self.config.ui.loader_batch_size.max(10);
 
-        if items.len() <= batch_size {
+        let single_batch = items.len() <= batch_size;
+        if single_batch {
             self.append_context_batch(items, load_id, is_cached, sender);
         } else {
             let mut remaining = items;
@@ -510,5 +514,8 @@ impl FluxApp {
 
         // Navigate mode: land on the first item so the arrow keys work at once.
         self.select_first_for_navigate();
+
+        self.resolve_pending_pick(single_batch);
+        self.sync_column_child();
     }
 }

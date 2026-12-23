@@ -10,7 +10,7 @@
 
 use crate::domain::model::{
     AppMsg, AppSidebarMsg, FileOpsMsg, NavigationMsg, PreviewMsg, SearchMsg, ShortcutsConfig,
-    ViewMsg,
+    ViewMode, ViewMsg,
 };
 use crate::i18n::tr;
 use crate::ui::keymap::{constants, parse_accel_opt};
@@ -385,6 +385,7 @@ pub fn build_menubar_model(cfg: &ShortcutsConfig) -> gio::Menu {
     let modes = gio::Menu::new();
     modes.append_item(&radio_item("Grid View", "grid"));
     modes.append_item(&radio_item("List View", "list"));
+    modes.append_item(&radio_item("Column View", "columns"));
     view.append_section(Some(&tr("View Mode")), &modes);
     view.append_section(None, &section_of(VIEW_ITEMS_B, cfg));
     bar.append_submenu(Some(&tr("View")), &view);
@@ -448,22 +449,19 @@ pub fn register_actions(map: &impl IsA<gio::ActionMap>) {
     });
     map.add_action(&jump);
 
-    // View Mode radio. Only `ToggleListMode` exists, so activation toggles
-    // when the requested mode differs from the current one.
-    let list = crate::utils::load_config().default_list_mode;
+    let current = crate::utils::load_config().default_view_mode();
     let mode = gio::SimpleAction::new_stateful(
         VIEW_MODE,
         Some(gtk::glib::VariantTy::STRING),
-        &mode_key(list).to_variant(),
+        &current.key().to_variant(),
     );
     mode.connect_activate(|action, param| {
         let Some(want) = param.and_then(|p| p.str().map(str::to_owned)) else {
             return;
         };
-        let current = action.state().and_then(|s| s.str().map(str::to_owned));
-        if current.as_deref() != Some(want.as_str()) {
+        if let Some(mode) = ViewMode::from_key(&want) {
             action.set_state(&want.to_variant());
-            send(AppMsg::View(ViewMsg::ToggleListMode));
+            send(AppMsg::View(ViewMsg::SetViewMode(mode)));
         }
     });
     map.add_action(&mode);
@@ -472,14 +470,6 @@ pub fn register_actions(map: &impl IsA<gio::ActionMap>) {
 
 fn glib_u32_ty() -> &'static gtk::glib::VariantTy {
     gtk::glib::VariantTy::UINT32
-}
-
-fn mode_key(list: bool) -> &'static str {
-    if list {
-        "list"
-    } else {
-        "grid"
-    }
 }
 
 /// Builds the menubar, registers its actions and calls `set_menubar`.
@@ -518,12 +508,12 @@ pub fn sync_menubar_state(selection_count: usize) {
     });
 }
 
-/// Mirrors `FluxApp::is_list_mode` into the View Mode radio, without
-/// re-emitting a toggle. Call wherever the mode changes.
-pub fn sync_view_mode(is_list: bool) {
+/// Mirrors the active tab's mode into the View Mode radio, without
+/// re-emitting a switch. Call wherever the mode changes.
+pub fn sync_view_mode(mode: ViewMode) {
     VIEW_MODE_ACTION.with(|a| {
         if let Some(a) = a.borrow().as_ref() {
-            a.set_state(&mode_key(is_list).to_variant());
+            a.set_state(&mode.key().to_variant());
         }
     });
 }

@@ -22,6 +22,8 @@ impl FluxApp {
             cancellable.cancel();
         }
         self.search.content_searching = false;
+        self.pending_pick = None;
+        self.remember_column();
         self.load_id.fetch_add(1, Ordering::SeqCst);
         self.pending_thumbnails.clear();
         self.filter.clear();

@@ -162,6 +162,8 @@ pub struct UIConfig {
     pub default_icon_size: i32,
     /// Default pixel size for icons when the view is in list mode.
     pub list_icon_size: i32,
+    /// Width a new column opens with in column view.
+    pub column_width: i32,
     /// Width of the left navigation sidebar in pixels.
     pub sidebar_width: i32,
     /// Whether to display standard XDG user directories like Documents and Downloads.
@@ -304,6 +306,7 @@ impl Default for UIConfig {
             file_icons: HashMap::new(),
             default_icon_size: 0,
             list_icon_size: 24,
+            column_width: 236,
             sidebar_width: 0,
             show_xdg_dirs: false,
             show_unmounted_volumes: false,

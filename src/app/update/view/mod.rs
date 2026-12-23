@@ -6,6 +6,7 @@ use crate::domain::model::{
 };
 use relm4::prelude::*;
 
+mod columns;
 mod layout;
 pub(crate) mod prefetch;
 pub(crate) mod preview;
@@ -24,6 +25,7 @@ pub(super) fn handle(
     match msg {
         AppMsg::View(ViewMsg::SelectionChanged { tab_id }) => {
             app.handle_selection_changed(tab_id, sender);
+            app.sync_column_child();
             // Keep the contextual-actions panel in sync with the selection while open.
             if app.panels.actions.visible {
                 app.request_actions_panel_load(sender);
@@ -37,7 +39,11 @@ pub(super) fn handle(
         AppMsg::View(ViewMsg::QuerySelection { reply }) => {
             let _ = reply.send(app.get_selection());
         }
-        AppMsg::View(ViewMsg::ToggleListMode) => app.handle_toggle_list_mode(sender),
+        AppMsg::View(ViewMsg::ToggleListMode) => {
+            app.handle_set_view_mode(app.view_mode().next(), sender)
+        }
+        AppMsg::View(ViewMsg::SetViewMode(mode)) => app.handle_set_view_mode(mode, sender),
+        AppMsg::View(ViewMsg::ColumnResized(width)) => app.handle_column_resized(width),
         AppMsg::Search(SearchMsg::ToggleFilterBar) => {
             if app.header_view == constants::VIEW_FILTER {
                 app.handle_clear_extension_filter(sender);
@@ -73,7 +79,10 @@ pub(super) fn handle(
         AppMsg::View(ViewMsg::ZoomApply) => app.handle_zoom_apply(),
         AppMsg::View(ViewMsg::ZoomPersist) => app.handle_zoom_persist(),
         AppMsg::Search(SearchMsg::SwitchHeader(view_name)) => app.handle_switch_header(view_name),
-        AppMsg::Preview(PreviewMsg::TogglePreview) => app.handle_toggle_preview(sender),
+        AppMsg::Preview(PreviewMsg::TogglePreview) => {
+            app.handle_toggle_preview(sender);
+            app.sync_column_child();
+        }
         AppMsg::Preview(PreviewMsg::PreviewLoad { path, session }) => {
             app.handle_preview_load(path, session)
         }

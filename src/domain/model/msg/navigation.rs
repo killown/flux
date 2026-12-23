@@ -41,6 +41,15 @@ pub enum NavigationMsg {
     /// Result of `handle_clear_recents`: `Ok(())` means the XBEL file was
     /// rewritten, `Err` carries the I/O error message.
     ClearRecentsFinished(Result<(), String>),
+    /// Column view: makes `dir` the active column with `item` selected.
+    /// `menu` opens the context menu on the item afterwards.
+    ColumnPick {
+        dir: PathBuf,
+        item: Option<PathBuf>,
+        menu: bool,
+    },
+    /// Column view: Left (`-1`) or Right (`1`) was pressed.
+    ColumnStep(i32),
     /// Update the current path and refresh the file list.
     Navigate(PathBuf),
     /// Navigate to a specific index in the recent folders stack.

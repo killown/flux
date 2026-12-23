@@ -130,7 +130,11 @@ fn bind_info_label(item: &FileItem, widgets: &FileWidgets) {
     widgets.info_label.set_xalign(1.0);
     widgets.info_label.set_hexpand(false);
 
-    if let Some(ref snippet) = item.search_snippet {
+    if super::COLUMN_ROWS.with(std::cell::Cell::get) {
+        widgets.info_label.set_label("›");
+        widgets.info_label.set_tooltip_text(None::<&str>);
+        widgets.info_label.set_visible(item.is_dir);
+    } else if let Some(ref snippet) = item.search_snippet {
         // Search snippet is per-item and can't be pre-formatted
         // (content depends on the match offset), so it stays here.
         // `format!` here is cheap and rare (only content-search results).

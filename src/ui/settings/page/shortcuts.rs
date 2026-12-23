@@ -498,8 +498,8 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
                     ),
                 },
                 add = &adw::ActionRow {
-                    set_title: &crate::i18n::markup_tr("Toggle List Mode"),
-                    set_subtitle: &crate::i18n::markup_tr("Switch between grid and list view"),
+                    set_title: &crate::i18n::markup_tr("Switch View"),
+                    set_subtitle: &crate::i18n::markup_tr("Switch between grid, list and column view"),
                     add_suffix = &ShortcutPicker::new(
                         config.shortcuts.toggle_list_mode.clone(),
                         constants::TOGGLE_LIST_MODE,

@@ -111,6 +111,20 @@ impl FluxApp {
             return glib::Propagation::Proceed;
         }
 
+        let step = match keyval {
+            gdk::Key::Left | gdk::Key::KP_Left => -1,
+            gdk::Key::Right | gdk::Key::KP_Right => 1,
+            _ => 0,
+        };
+        let focus = ctrl.widget().and_then(|w| w.root()).and_then(|r| r.focus());
+        if step != 0
+            && modifiers.is_empty()
+            && focus.is_some_and(|f| crate::ui::columns::inside_columns(&f))
+        {
+            sender.input(AppMsg::Navigation(NavigationMsg::ColumnStep(step)));
+            return glib::Propagation::Stop;
+        }
+
         if keyval == gdk::Key::Insert && modifiers == gdk::ModifierType::CONTROL_MASK {
             sender.input(AppMsg::Navigation(NavigationMsg::ToggleNavigateMode));
             return glib::Propagation::Stop;

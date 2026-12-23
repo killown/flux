@@ -87,15 +87,20 @@ impl ShortcutPicker {
                 disable_button.set_active(disabled);
                 if disabled {
                     disable_button.set_label(&crate::i18n::markup_tr("Restore"));
-                    disable_button.set_tooltip_text(Some(&crate::i18n::markup_tr("Restore the default shortcut")));
+                    disable_button.set_tooltip_text(Some(&crate::i18n::markup_tr(
+                        "Restore the default shortcut",
+                    )));
                 } else {
                     disable_button.set_label(&crate::i18n::markup_tr("Disable"));
-                    disable_button.set_tooltip_text(Some(&crate::i18n::markup_tr("Disable this shortcut")));
+                    disable_button
+                        .set_tooltip_text(Some(&crate::i18n::markup_tr("Disable this shortcut")));
                 }
 
                 if capturing.get() {
                     button.set_label(&crate::i18n::markup_tr("Press a key…"));
-                    button.set_tooltip_text(Some(&crate::i18n::markup_tr("Press Esc to cancel, or Delete to clear")));
+                    button.set_tooltip_text(Some(&crate::i18n::markup_tr(
+                        "Press Esc to cancel, or Delete to clear",
+                    )));
                     return;
                 }
 

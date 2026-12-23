@@ -81,6 +81,24 @@ pub(super) fn launch_main_app(
      Remove .flags(gio::ApplicationFlags::NON_UNIQUE) from the adw::Application::builder() call.\n"
     );
 
+    // relm4 shows the window while `init` is still awaiting, so applying the
+    // size and maximize state inside `init` races with the first frame. Doing
+    // it when the window joins the application sends the maximize request
+    // before the window is first shown.
+    // Only the first window is the main one, later dialogs must not maximize.
+    let geometry_applied = std::cell::Cell::new(false);
+    base_app.connect_window_added(move |_, window| {
+        if geometry_applied.replace(true) {
+            return;
+        }
+        crate::hit!("launch_main_app:window_added");
+        let ui = crate::utils::load_config().ui;
+        window.set_default_size(ui.startup_window_width, ui.startup_window_height);
+        if ui.start_maximized {
+            window.maximize();
+        }
+    });
+
     {
         crate::hit!("launch_main_app:setup_shortcuts");
         setup_shortcuts(&base_app);

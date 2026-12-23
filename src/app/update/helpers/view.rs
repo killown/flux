@@ -64,6 +64,7 @@ impl FluxApp {
         crate::hit!("update_breadcrumbs");
         // Publish the directory for `flux_cwd` / `$FCWD` / `flux_goto`.
         crate::infra::terminal::write_cwd_cache(&self.current_path);
+        self.sync_columns();
 
         let max_chars = self.config.ui.breadcrumb_max_chars;
         let mut guard = self.breadcrumbs.guard();

@@ -50,6 +50,7 @@ pub(super) fn start_content_search(
     let max_columns = app.tabs[app.active_tab_index].files.view.max_columns();
     app.search.stash_layout(app.is_list_mode, max_columns);
     app.is_list_mode = true;
+    app.sync_columns();
     let active_view = &app.tabs[app.active_tab_index].files.view;
     active_view.set_min_columns(1);
     active_view.set_max_columns(1);

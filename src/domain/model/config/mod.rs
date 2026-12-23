@@ -30,4 +30,18 @@ pub struct Config {
     pub network_bookmarks: Vec<crate::domain::model::NetworkBookmark>,
     #[serde(default)]
     pub default_list_mode: bool,
+    #[serde(default)]
+    pub default_column_mode: bool,
+}
+
+impl Config {
+    pub fn default_view_mode(&self) -> super::ViewMode {
+        if self.default_column_mode {
+            super::ViewMode::Columns
+        } else if self.default_list_mode {
+            super::ViewMode::List
+        } else {
+            super::ViewMode::Grid
+        }
+    }
 }

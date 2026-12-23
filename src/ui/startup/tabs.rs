@@ -24,7 +24,7 @@ impl FluxApp {
         let mut initial_tab = crate::ui::TabState::new(
             1,
             start_path.clone(),
-            config.default_list_mode,
+            config.default_view_mode(),
             config.ui.default_sort,
         );
         initial_tab.is_initialized = true;
@@ -62,7 +62,7 @@ impl FluxApp {
 
         Self::connect_tab_scroller(&initial_tab.scroller, sender);
 
-        let initial_page = tab_view.append(&initial_tab.scroller);
+        let initial_page = tab_view.append(&initial_tab.columns.root);
         initial_page.set_title(&initial_tab.title);
         unsafe {
             initial_page.set_data("flux_tab_id", tab_id);

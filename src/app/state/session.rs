@@ -86,3 +86,39 @@ pub struct TerminalState {
     /// Independent from `spawned` (bottom pane) and the sidebar panel.
     pub fullscreen_spawned: bool,
 }
+
+/// A selection that waits for its folder to load.
+#[derive(Debug)]
+pub struct PendingPick {
+    pub item: Option<PathBuf>,
+    /// Take whatever comes first instead of `item`.
+    pub first: bool,
+    /// Open the context menu on it.
+    pub menu: bool,
+    /// Items already checked in earlier batches.
+    pub scanned: u32,
+}
+
+impl PendingPick {
+    pub fn new(item: Option<PathBuf>, menu: bool) -> Self {
+        Self {
+            item,
+            first: false,
+            menu,
+            scanned: 0,
+        }
+    }
+
+    pub fn first() -> Self {
+        Self {
+            first: true,
+            ..Self::new(None, false)
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct TypeAhead {
+    pub typed: String,
+    pub at: std::time::Instant,
+}
