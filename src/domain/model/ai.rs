@@ -136,9 +136,28 @@ pub fn name_from_answer(answer: &str, style: NameStyle) -> Option<String> {
         Some((name, end)) if is_known_extension(end) => name,
         _ => line,
     };
+    styled(line, style, MAX_WORDS)
+}
+
+/// "Artist - Title", or the title alone. `None` without a title.
+pub fn name_from_tags(artist: &str, title: &str, style: NameStyle) -> Option<String> {
+    let title = styled(title, style, usize::MAX)?;
+    let Some(artist) = styled(artist, style, usize::MAX) else {
+        return Some(title);
+    };
+    let separator = match style {
+        NameStyle::Words => " - ",
+        NameStyle::Dashes => "-",
+        NameStyle::Underscores => "_",
+    };
+    Some(format!("{artist}{separator}{title}"))
+}
+
+/// Drops what does not belong in a file name.
+fn styled(line: &str, style: NameStyle, max_words: usize) -> Option<String> {
     let words = |separators: fn(char) -> bool| -> Vec<&str> {
         let words = line.split(separators).filter(|word| !word.is_empty());
-        words.take(MAX_WORDS).collect()
+        words.take(max_words).collect()
     };
     let name = match style {
         NameStyle::Words => {
@@ -208,6 +227,22 @@ mod tests {
         assert_eq!(name("Invoice 7.pdf").as_deref(), Some("Invoice 7"));
         let dashes = name_from_answer("Pôr do Sol, praia!", NameStyle::Dashes);
         assert_eq!(dashes.as_deref(), Some("pôr-do-sol-praia"));
+    }
+
+    #[test]
+    fn songs() {
+        let name = |artist, title, style| name_from_tags(artist, title, style);
+        let words = |artist, title| name(artist, title, NameStyle::Words);
+        assert_eq!(
+            words("AC/DC", "Who Made Who?").unwrap(),
+            "AC DC - Who Made Who"
+        );
+        assert_eq!(words(" ", "Intro").unwrap(), "Intro");
+        assert_eq!(words("Ana", " "), None);
+        let dashes = name("Ana B", "Don't Go", NameStyle::Dashes);
+        assert_eq!(dashes.unwrap(), "ana-b-don-t-go");
+        let long = words(&"a".repeat(200), &"b".repeat(200)).unwrap();
+        assert!(long.len() < 200);
     }
 
     #[test]

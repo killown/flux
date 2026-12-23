@@ -16,6 +16,7 @@ pub mod luks;
 pub mod mounts;
 pub mod network;
 pub mod search;
+pub mod song;
 pub mod tasks;
 pub mod terminal;
 pub mod thumbnails;

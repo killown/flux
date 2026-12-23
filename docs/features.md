@@ -85,8 +85,9 @@ reference page that documents the details.
   until you press **Rename**. Pictures are sent as a reduced copy without
   metadata, videos as four frames (needs `ffmpeg`), documents as the first
   4000 characters of their text, and scanned PDFs as a picture of the first
-  page. Hidden files are left out. API keys are kept in the system keyring.
-  Needs `curl`. Off until a server is added.
+  page. Songs become `Artist - Title` from their own tags, without the
+  model. Hidden files are left out. API keys are kept in the system
+  keyring. Needs `curl`. Off until a server is added.
 - **Trash and restore.** `Delete` sends the selection to the system trash.
   `Ctrl+Z` restores exactly the entry the deletion created, so
   delete-recreate-delete sequences undo in the right order.

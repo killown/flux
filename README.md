@@ -52,7 +52,7 @@ Select two or more files and press `F2`. Every new name is previewed before anyt
 
 - **Find and Replace**, with plain text or a regular expression.
 - **New Name**, built from the old name, a number and the date.
-- **AI**, which looks at your pictures, videos and documents and suggests names, so `DSC_0412.jpg` can become `Beach at sunset.jpg` and `scan_003.pdf` can become `Electricity bill March 2026.pdf`.
+- **AI**, which looks at your pictures, videos and documents and suggests names, so `DSC_0412.jpg` can become `Beach at sunset.jpg` and `scan_003.pdf` can become `Electricity bill March 2026.pdf`. Songs get `Artist - Title` from their own tags, without the model.
 
 https://github.com/user-attachments/assets/c6d56684-f48f-4210-8905-46285e3640dd
 

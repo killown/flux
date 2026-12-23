@@ -4885,8 +4885,8 @@ msgstr "名前を提案"
 msgid "Suggest Again"
 msgstr "もう一度提案"
 
-msgid "Names can only be suggested for pictures, videos and documents"
-msgstr "名前を提案できるのは画像、動画、文書だけです"
+msgid "Names can only be suggested for pictures, videos, songs and documents"
+msgstr "名前を提案できるのは画像、動画、曲、文書だけです"
 
 msgid "Choose a model for this service in Preferences"
 msgstr "設定でこのサービスのモデルを選択してください"
@@ -4996,6 +4996,13 @@ msgstr "ffmpeg がインストールされていません"
 msgid "The beginning of 1 document will be sent to {host}."
 msgid_plural "The beginning of {} documents will be sent to {host}."
 msgstr[0] "{} 個の文書の冒頭部分を {host} に送信します。"
+
+msgid "1 song gets its name from its own tags."
+msgid_plural "{} songs get their names from their own tags."
+msgstr[0] "{} 曲の名前はファイル内のタグから付けます。"
+
+msgid "The song has no title in its tags"
+msgstr "曲のタグにタイトルがありません"
 
 msgid "1 other file keeps its name."
 msgid_plural "{} other files keep their names."

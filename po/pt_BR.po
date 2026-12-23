@@ -5046,8 +5046,8 @@ msgstr "Sugerir nomes"
 msgid "Suggest Again"
 msgstr "Sugerir de novo"
 
-msgid "Names can only be suggested for pictures, videos and documents"
-msgstr "Só dá para sugerir nomes para imagens, vídeos e documentos"
+msgid "Names can only be suggested for pictures, videos, songs and documents"
+msgstr "Só dá para sugerir nomes para imagens, vídeos, músicas e documentos"
 
 msgid "Choose a model for this service in Preferences"
 msgstr "Escolha um modelo para este serviço nas Preferências"
@@ -5161,6 +5161,14 @@ msgid "The beginning of 1 document will be sent to {host}."
 msgid_plural "The beginning of {} documents will be sent to {host}."
 msgstr[0] "O começo de 1 documento será enviado para {host}."
 msgstr[1] "O começo de {} documentos será enviado para {host}."
+
+msgid "1 song gets its name from its own tags."
+msgid_plural "{} songs get their names from their own tags."
+msgstr[0] "1 música recebe o nome das próprias tags."
+msgstr[1] "{} músicas recebem o nome das próprias tags."
+
+msgid "The song has no title in its tags"
+msgstr "A música não tem título nas tags"
 
 msgid "1 other file keeps its name."
 msgid_plural "{} other files keep their names."

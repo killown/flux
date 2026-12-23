@@ -19,7 +19,12 @@ const MAX_FAILURES: usize = 3;
 const PARALLEL_REQUESTS: usize = 3;
 
 type Task = tokio::task::JoinHandle<()>;
-type Answer = (usize, Result<String, String>);
+
+struct Answer {
+    index: usize,
+    from_model: bool,
+    name: Result<String, String>,
+}
 
 pub struct AiTab {
     pub root: gtk::Box,
@@ -27,10 +32,12 @@ pub struct AiTab {
     service: adw::ComboRow,
     button: gtk::Button,
     notice: gtk::Label,
-    /// Position and path of every file that can get a name.
+    /// Position and path of every file the model can name.
     files: Vec<(usize, PathBuf)>,
     pictures: usize,
     videos: usize,
+    /// Named from their tags, without the model.
+    songs: Vec<(usize, PathBuf)>,
     others: usize,
     names: RefCell<Vec<Option<String>>>,
     task: RefCell<Option<Task>>,
@@ -48,9 +55,13 @@ impl Drop for AiTab {
 
 impl AiTab {
     pub fn build(config: AiConfig, items: &[RenameItem]) -> Rc<Self> {
-        let mut files = Vec::new();
+        let (mut files, mut songs) = (Vec::new(), Vec::new());
         let (mut pictures, mut videos) = (0, 0);
         for (i, item) in items.iter().enumerate().filter(|(_, item)| !item.is_dir) {
+            if crate::infra::song::is_song(&item.path) {
+                songs.push((i, item.path.clone()));
+                continue;
+            }
             let (is_picture, is_video) = crate::utils::media::is_visual_media(&item.path);
             if is_picture || is_video || crate::infra::excerpt::is_document(&item.path) {
                 pictures += usize::from(is_picture);
@@ -88,10 +99,11 @@ impl AiTab {
             service,
             button,
             notice,
-            others: items.len() - files.len(),
+            others: items.len() - files.len() - songs.len(),
             files,
             pictures,
             videos,
+            songs,
             names: RefCell::new(vec![None; items.len()]),
             task: RefCell::default(),
             failures: Cell::new(0),
@@ -181,25 +193,34 @@ impl AiTab {
 
         let config = self.config.borrow().clone();
         let (answers, mut received) = mpsc::unbounded::<Answer>();
-        let task = relm4::spawn(ask_for_names(config, service, self.files.clone(), answers));
+        let task = relm4::spawn(find_names(
+            config,
+            service,
+            self.songs.clone(),
+            self.files.clone(),
+            answers,
+        ));
         self.task.replace(Some(task));
 
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             let (mut done, mut last_error) = (0, None);
-            while let Some((index, answer)) = received.next().await {
+            let (mut asked, mut refused) = (0, 0);
+            while let Some(answer) = received.next().await {
                 let Some(tab) = weak.upgrade() else {
                     return;
                 };
                 done += 1;
-                match answer {
-                    Ok(name) => tab.names.borrow_mut()[index] = Some(name),
+                asked += usize::from(answer.from_model);
+                match answer.name {
+                    Ok(name) => tab.names.borrow_mut()[answer.index] = Some(name),
                     Err(error) => {
                         tab.failures.set(tab.failures.get() + 1);
+                        refused += usize::from(answer.from_model);
                         last_error = Some(error);
                     }
                 }
-                if tab.failures.get() == done && done >= MAX_FAILURES {
+                if refused == asked && asked >= MAX_FAILURES {
                     break;
                 }
                 tab.show_progress(done);
@@ -229,11 +250,10 @@ impl AiTab {
         let Some(service) = self.selected() else {
             return;
         };
-        let count = self.files.len();
         let mut problem = true;
-        let text = if count == 0 {
-            tr("Names can only be suggested for pictures, videos and documents")
-        } else if service.model.trim().is_empty() {
+        let text = if self.files.is_empty() && self.songs.is_empty() {
+            tr("Names can only be suggested for pictures, videos, songs and documents")
+        } else if !self.files.is_empty() && service.model.trim().is_empty() {
             tr("Choose a model for this service in Preferences")
         } else {
             problem = false;
@@ -249,7 +269,9 @@ impl AiTab {
             ntr(one, many, count as u64).replace("{}", &count.to_string())
         };
         let mut lines = Vec::new();
-        if service.is_local() {
+        if self.files.is_empty() {
+            // Nothing leaves Flux.
+        } else if service.is_local() {
             lines.push(count_text(
                 "1 file goes to the model on this computer.",
                 "{} files go to the model on this computer.",
@@ -285,8 +307,15 @@ impl AiTab {
         } else {
             service.host().to_string()
         };
-        if !service.is_on_loopback() && !service.is_encrypted() {
+        if !self.files.is_empty() && !service.is_on_loopback() && !service.is_encrypted() {
             lines.push(tr("The connection is not encrypted."));
+        }
+        if !self.songs.is_empty() {
+            lines.push(count_text(
+                "1 song gets its name from its own tags.",
+                "{} songs get their names from their own tags.",
+                self.songs.len(),
+            ));
         }
         if self.others > 0 {
             lines.push(count_text(
@@ -301,7 +330,10 @@ impl AiTab {
     fn show_progress(&self, done: usize) {
         let text = tr("Looked at {done} of {total} files…")
             .replace("{done}", &done.to_string())
-            .replace("{total}", &self.files.len().to_string());
+            .replace(
+                "{total}",
+                &(self.files.len() + self.songs.len()).to_string(),
+            );
         self.show_notice(&text, false);
     }
 
@@ -348,6 +380,25 @@ fn service_label(service: &AiService) -> &str {
     }
 }
 
+async fn find_names(
+    config: AiConfig,
+    service: AiService,
+    songs: Vec<(usize, PathBuf)>,
+    files: Vec<(usize, PathBuf)>,
+    answers: mpsc::UnboundedSender<Answer>,
+) {
+    for (index, path) in songs {
+        let _ = answers.unbounded_send(Answer {
+            index,
+            from_model: false,
+            name: crate::infra::song::name_from_file(path, config.style).await,
+        });
+    }
+    if !files.is_empty() {
+        ask_for_names(config, service, files, answers).await;
+    }
+}
+
 async fn ask_for_names(
     config: AiConfig,
     service: AiService,
@@ -359,7 +410,11 @@ async fn ask_for_names(
             Ok(key) => key,
             Err(error) => {
                 for (index, _) in files {
-                    let _ = answers.unbounded_send((index, Err(error.clone())));
+                    let _ = answers.unbounded_send(Answer {
+                        index,
+                        from_model: true,
+                        name: Err(error.clone()),
+                    });
                 }
                 return;
             }
@@ -376,7 +431,11 @@ async fn ask_for_names(
     let mut names = futures::stream::iter(files)
         .map(|(index, path)| async move {
             let name = crate::infra::ai::suggest_name(config, service, key, path).await;
-            (index, name)
+            Answer {
+                index,
+                from_model: true,
+                name,
+            }
         })
         .buffer_unordered(parallel);
     while let Some(answer) = names.next().await {
