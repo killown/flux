@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
   <gresource prefix="/org/gtk/libgtk/icons">
+    <file alias="scalable/actions/flux-ai-symbolic.svg">icons/tabler/sparkles.svg</file>
     <file alias="scalable/actions/flux-application-default-icon-symbolic.svg">icons/tabler/apps.svg</file>
     <file alias="scalable/actions/flux-application-pdf-symbolic.svg">icons/tabler/file-type-pdf.svg</file>
     <file alias="scalable/actions/flux-application-x-executable-symbolic.svg">icons/tabler/rocket.svg</file>

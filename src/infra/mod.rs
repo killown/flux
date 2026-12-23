@@ -1,6 +1,7 @@
 use crate::domain::model::AppMsg;
 use std::sync::OnceLock;
 
+pub mod ai;
 pub mod archive;
 pub mod bulk_rename;
 pub mod db;

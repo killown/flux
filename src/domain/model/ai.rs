@@ -1,0 +1,194 @@
+//! Asking a model for a file name, and making a usable name out of the answer.
+
+use super::{AiConfig, AiService, NameStyle};
+use serde_json::{json, Value};
+
+const MAX_WORDS: usize = 10;
+const MAX_CHARS: usize = 80;
+
+impl AiService {
+    pub fn endpoint(&self, path: &str) -> String {
+        format!("{}/{path}", self.url.trim().trim_end_matches('/'))
+    }
+
+    /// Host and port, to show where files go.
+    pub fn host(&self) -> &str {
+        let url = self.url.trim();
+        let rest = url.split_once("://").map_or(url, |(_, rest)| rest);
+        let host = rest.split(['/', '?', '#']).next().unwrap_or(rest);
+        host.rsplit('@').next().unwrap_or(host)
+    }
+
+    pub fn is_encrypted(&self) -> bool {
+        self.url.trim().to_ascii_lowercase().starts_with("https://")
+    }
+
+    /// Whether files stay on this computer.
+    pub fn is_local(&self) -> bool {
+        // A local server can pass the work on to a hosted model.
+        !self.model.to_lowercase().ends_with("cloud") && self.is_on_loopback()
+    }
+
+    pub fn is_on_loopback(&self) -> bool {
+        let host = self.host();
+        let name = match host.strip_prefix('[') {
+            Some(rest) => rest.split(']').next().unwrap_or(rest),
+            None => host.split(':').next().unwrap_or(host),
+        };
+        name.eq_ignore_ascii_case("localhost")
+            || name
+                .parse::<std::net::IpAddr>()
+                .is_ok_and(|ip| ip.is_loopback())
+    }
+}
+
+/// The request for the name of one picture. `jpeg` is base64.
+pub fn picture_request(config: &AiConfig, model: &str, jpeg: &str) -> Value {
+    let language = match config.language.trim() {
+        "" => "English",
+        language => language,
+    };
+    let mut text = format!(
+        "Suggest a file name for this picture. Use two to six plain words that say what it \
+         shows. If it is a screenshot or a document, name what it is about. Write the name in \
+         {language}. Answer with the name only, without an extension."
+    );
+    let instruction = config.instruction.trim();
+    if !instruction.is_empty() {
+        text.push(' ');
+        text.push_str(instruction);
+    }
+    json!({
+        "model": model,
+        "stream": false,
+        "messages": [{
+            "role": "user",
+            "content": [
+                { "type": "text", "text": text },
+                {
+                    "type": "image_url",
+                    "image_url": { "url": format!("data:image/jpeg;base64,{jpeg}") },
+                },
+            ],
+        }],
+    })
+}
+
+/// The text of a chat answer.
+pub fn answer_text(response: &Value) -> Option<&str> {
+    response["choices"][0]["message"]["content"].as_str()
+}
+
+/// The model names of a `/models` answer.
+pub fn model_names(response: &Value) -> Vec<String> {
+    let models = response["data"].as_array().into_iter().flatten();
+    let mut names: Vec<String> = models
+        .filter_map(|model| Some(model["id"].as_str()?.to_string()))
+        .collect();
+    names.sort();
+    names
+}
+
+/// The message of an error answer. Servers put it in different places.
+pub fn error_text(response: &Value) -> Option<&str> {
+    let error = &response["error"];
+    error["message"].as_str().or(error.as_str())
+}
+
+/// Turns what the model said into a name without extension. `None` when nothing is left.
+pub fn name_from_answer(answer: &str, style: NameStyle) -> Option<String> {
+    let answer = answer.rsplit("</think>").next().unwrap_or(answer);
+    let line = answer.lines().map(str::trim).find(|l| !l.is_empty())?;
+    let line = match line.split_once(':') {
+        Some((label, rest)) if label.to_lowercase().ends_with("name") => rest,
+        _ => line,
+    };
+    let line = line.trim_matches(|c: char| !c.is_alphanumeric() && !matches!(c, '(' | ')'));
+    let line = match line.rsplit_once('.') {
+        Some((name, end)) if is_picture_extension(end) => name,
+        _ => line,
+    };
+    let words = |separators: fn(char) -> bool| -> Vec<&str> {
+        let words = line.split(separators).filter(|word| !word.is_empty());
+        words.take(MAX_WORDS).collect()
+    };
+    let name = match style {
+        NameStyle::Words => {
+            words(|c| c.is_whitespace() || c.is_control() || "/\\:*?\"<>|_`".contains(c)).join(" ")
+        }
+        NameStyle::Dashes => words(|c| !c.is_alphanumeric()).join("-").to_lowercase(),
+        NameStyle::Underscores => words(|c| !c.is_alphanumeric()).join("_").to_lowercase(),
+    };
+    let name: String = name.chars().take(MAX_CHARS).collect();
+    let name = name.trim_matches([' ', '.', '-', '_']);
+    (!name.is_empty()).then(|| name.to_string())
+}
+
+fn is_picture_extension(text: &str) -> bool {
+    let known = ["jpg", "jpeg", "png", "webp", "gif", "avif", "heic", "tiff"];
+    known.iter().any(|known| text.eq_ignore_ascii_case(known))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn service(url: &str, model: &str) -> AiService {
+        AiService {
+            url: url.into(),
+            model: model.into(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn where_files_go() {
+        let local = |url: &str| service(url, "llava").is_local();
+        assert!(local("http://localhost:11434/v1") && local("http://127.0.0.1/v1"));
+        assert!(local("http://[::1]:80/v1"));
+        assert!(!local("http://localhost.example.com/v1") && !local("http://192.168.0.2/v1"));
+        assert!(!local("https://localhost@example.com/v1"));
+        assert!(!service("http://localhost:11434/v1", "qwen:235b-cloud").is_local());
+        assert_eq!(service("https://a.b:8/v1/", "").host(), "a.b:8");
+        assert_eq!(
+            service("https://a.b/v1/", "").endpoint("models"),
+            "https://a.b/v1/models"
+        );
+    }
+
+    #[test]
+    fn answers_become_names() {
+        let name = |answer| name_from_answer(answer, NameStyle::Words);
+        assert_eq!(
+            name("\"Beach at sunset.jpg\"\n").as_deref(),
+            Some("Beach at sunset")
+        );
+        assert_eq!(
+            name("<think>a\nb</think>\n**Red car**").as_deref(),
+            Some("Red car")
+        );
+        assert_eq!(name("File name: a/b\\c").as_deref(), Some("a b c"));
+        assert_eq!(
+            name("Version 2.0 notes").as_deref(),
+            Some("Version 2.0 notes")
+        );
+        assert_eq!(name("../../etc").as_deref(), Some("etc"));
+        assert_eq!(name(" \n ``` "), None);
+        let dashes = name_from_answer("Pôr do Sol, praia!", NameStyle::Dashes);
+        assert_eq!(dashes.as_deref(), Some("pôr-do-sol-praia"));
+    }
+
+    #[test]
+    fn servers_answer_in_different_ways() {
+        assert_eq!(error_text(&json!({"error": "no"})), Some("no"));
+        assert_eq!(
+            error_text(&json!({"error": {"message": "bad key"}})),
+            Some("bad key")
+        );
+        assert_eq!(
+            model_names(&json!({"data": [{"id": "b"}, {"id": "a"}]})),
+            ["a", "b"]
+        );
+        assert!(model_names(&json!({})).is_empty());
+    }
+}

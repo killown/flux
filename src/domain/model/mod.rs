@@ -4,6 +4,7 @@
 //! The `FluxApp` state that holds widgets and service handles lives in
 //! `app::state`.
 
+pub mod ai;
 mod archive;
 pub mod bulk_rename;
 mod cancel;
@@ -33,8 +34,8 @@ pub use cancel::CancelHandle;
 #[allow(unused_imports)]
 pub use config::ContextAction;
 pub use config::{
-    Config, CustomAction, CustomPlace, DeviceRename, MenuEntry, ShortcutsConfig, TerminalConfig,
-    TerminalPosition, ThumbnailTypes, UIConfig,
+    AiConfig, AiService, Config, CustomAction, CustomPlace, DeviceRename, MenuEntry, NameStyle,
+    ShortcutsConfig, TerminalConfig, TerminalPosition, ThumbnailTypes, UIConfig,
 };
 pub use conflict::{ConflictChoice, ConflictContext, ConflictPolicy};
 pub use defaults::MAX_CONTENT_SEARCH_RESULTS;

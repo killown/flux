@@ -77,6 +77,12 @@ reference page that documents the details.
   name, a number and the date of the file. Extensions stay as they are,
   existing files are never replaced, and one `Ctrl+Z` takes the whole batch
   back.
+- **Names from a model.** Preferences → **AI Names** adds a model server,
+  either on this computer (Ollama, LM Studio) or online. The rename window
+  then gets an **AI** tab that suggests names for pictures. It says where
+  the pictures go before anything is sent, sends a reduced copy without
+  metadata, and renames nothing until you press **Rename**. API keys are
+  kept in the system keyring. Needs `curl`. Off until a server is added.
 - **Trash and restore.** `Delete` sends the selection to the system trash.
   `Ctrl+Z` restores exactly the entry the deletion created, so
   delete-recreate-delete sequences undo in the right order.

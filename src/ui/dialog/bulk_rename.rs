@@ -1,11 +1,12 @@
 //! Renames all selected files together, with a preview of every new name.
 
+use super::rename_ai::AiTab;
 use crate::domain::model::bulk_rename::{plan_names, NameProblem, RenamePlan, DATE_FORMATS};
-use crate::domain::model::{RenameItem, RenameRule};
+use crate::domain::model::{AiConfig, RenameItem, RenameRule};
 use crate::i18n::{markup_tr, ntr, tr};
 use adw::prelude::*;
 use gtk::{gio, glib};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -21,6 +22,7 @@ struct Form {
     start: adw::SpinRow,
     digits: adw::SpinRow,
     date: adw::ComboRow,
+    ai: Option<Rc<AiTab>>,
 }
 
 struct Preview {
@@ -30,15 +32,22 @@ struct Preview {
     rows: gio::ListStore,
     status: gtk::Label,
     rename: gtk::Button,
+    /// The names can be typed over.
+    editable: Rc<Cell<bool>>,
 }
 
 pub fn show_bulk_rename_dialog(
     parent: Option<&gtk::Window>,
     items: Vec<RenameItem>,
+    ai: AiConfig,
     on_rename: impl Fn(Vec<(PathBuf, PathBuf)>) + 'static,
 ) {
     crate::hit!("show_bulk_rename_dialog");
-    let form = Rc::new(Form::build());
+    // The tab stays away until there is a service to ask.
+    let ai = (!ai.services.is_empty()).then(|| AiTab::build(ai, &items));
+    let form = Rc::new(Form::build(ai));
+    let editable = Rc::new(Cell::new(false));
+    let edited: OnEdit = Rc::default();
     let rows = gio::ListStore::new::<glib::BoxedAnyObject>();
 
     let cancel = gtk::Button::with_label(&tr("Cancel"));
@@ -64,7 +73,7 @@ pub fn show_bulk_rename_dialog(
         .css_classes(["dim-label"])
         .build();
     let list = gtk::ScrolledWindow::builder()
-        .child(&preview_list(&rows))
+        .child(&preview_list(&rows, &editable, &edited))
         .hscrollbar_policy(gtk::PolicyType::Never)
         .vexpand(true)
         .css_classes(["flux-rename-list"])
@@ -100,16 +109,29 @@ pub fn show_bulk_rename_dialog(
         rows,
         status,
         rename: rename.clone(),
+        editable,
     });
-    preview.update(&form.rule());
+    preview.update(&form);
     form.connect_changed({
         let (form, preview) = (Rc::downgrade(&form), preview.clone());
         move || {
             if let Some(form) = form.upgrade() {
-                preview.update(&form.rule());
+                preview.update(&form);
             }
         }
     });
+    edited.replace(Some(Box::new({
+        let (form, preview) = (Rc::downgrade(&form), Rc::downgrade(&preview));
+        move |index, text| {
+            let (Some(form), Some(preview)) = (form.upgrade(), preview.upgrade()) else {
+                return;
+            };
+            if let (Some(ai), Some(item)) = (&form.ai, preview.items.get(index)) {
+                ai.set_name(index, item, text);
+                preview.update(&form);
+            }
+        }
+    })));
 
     cancel.connect_clicked({
         let dialog = dialog.downgrade();
@@ -128,15 +150,16 @@ pub fn show_bulk_rename_dialog(
             }
         }
     });
-    // The form lives as long as the window.
+    // The form lives as long as the window. Without it a running request stops.
+    let form = RefCell::new(Some(form));
     dialog.connect_closed(move |_| {
-        let _ = &form;
+        form.take();
     });
     dialog.present(parent);
 }
 
 impl Form {
-    fn build() -> Self {
+    fn build(ai: Option<Rc<AiTab>>) -> Self {
         let entry = |title: &str| {
             adw::EntryRow::builder()
                 .title(markup_tr(title))
@@ -200,6 +223,9 @@ impl Form {
             &tr("New Name"),
             "flux-document-edit-symbolic",
         );
+        if let Some(ai) = &ai {
+            stack.add_titled_with_icon(&ai.root, Some("ai"), &tr("AI"), "flux-ai-symbolic");
+        }
         Self {
             stack,
             find,
@@ -210,10 +236,20 @@ impl Form {
             start,
             digits,
             date,
+            ai,
         }
     }
 
+    /// The AI tab, while it is the visible one.
+    fn visible_ai(&self) -> Option<&Rc<AiTab>> {
+        let visible = self.stack.visible_child_name()?;
+        self.ai.as_ref().filter(|_| visible == "ai")
+    }
+
     fn rule(&self) -> RenameRule {
+        if let Some(ai) = self.visible_ai() {
+            return ai.rule();
+        }
         if self.stack.visible_child_name().as_deref() == Some("template") {
             RenameRule::Template {
                 text: self.template.text().into(),
@@ -246,6 +282,9 @@ impl Form {
         }
         let on_date = changed.clone();
         self.date.connect_selected_notify(move |_| on_date());
+        if let Some(ai) = &self.ai {
+            ai.connect_changed(changed.clone());
+        }
         self.stack
             .connect_visible_child_name_notify(move |_| changed());
     }
@@ -272,8 +311,10 @@ fn field_button(entry: &adw::EntryRow, field: &'static str, label: &str) -> gtk:
 }
 
 impl Preview {
-    fn update(&self, rule: &RenameRule) {
-        let plans = match plan_names(&self.items, rule, &self.taken) {
+    fn update(&self, form: &Form) {
+        let editable = form.visible_ai().is_some();
+        let busy = form.visible_ai().is_some_and(|ai| ai.is_running());
+        let plans = match plan_names(&self.items, &form.rule(), &self.taken) {
             Ok(plans) => plans,
             Err(_) => {
                 self.show_status(&tr("The regular expression is not valid"), true);
@@ -281,7 +322,8 @@ impl Preview {
                 return;
             }
         };
-        self.show_plans(&plans);
+        let redraw = self.editable.replace(editable) != editable;
+        self.show_plans(&plans, redraw);
 
         let problems = plans.iter().filter(|p| p.problem.is_some()).count() as u64;
         let changes = plans.iter().filter(|p| p.changes()).count() as u64;
@@ -296,12 +338,13 @@ impl Preview {
             let text = ntr("1 file gets a new name", "{} files get a new name", changes);
             self.show_status(&text.replace("{}", &changes.to_string()), false);
         }
-        self.rename.set_sensitive(problems == 0 && changes > 0);
+        self.rename
+            .set_sensitive(problems == 0 && changes > 0 && !busy);
         self.plans.replace(plans);
     }
 
     /// Only touches the rows that differ, so the list keeps its scroll position.
-    fn show_plans(&self, plans: &[RenamePlan]) {
+    fn show_plans(&self, plans: &[RenamePlan], redraw: bool) {
         let shown = self.plans.borrow();
         if shown.is_empty() {
             let rows: Vec<_> = plans
@@ -313,7 +356,7 @@ impl Preview {
             return;
         }
         for (i, (old, new)) in shown.iter().zip(plans).enumerate() {
-            if old != new {
+            if redraw || old != new {
                 let row = glib::BoxedAnyObject::new(new.clone());
                 self.rows.splice(i as u32, 1, &[row]);
             }
@@ -339,9 +382,16 @@ impl Preview {
     }
 }
 
-fn preview_list(rows: &gio::ListStore) -> gtk::ListView {
+type OnEdit = Rc<RefCell<Option<Box<dyn Fn(usize, &str)>>>>;
+
+fn preview_list(
+    rows: &gio::ListStore,
+    editable: &Rc<Cell<bool>>,
+    edited: &OnEdit,
+) -> gtk::ListView {
     let factory = gtk::SignalListItemFactory::new();
-    factory.connect_setup(|_, item| {
+    let edited = edited.clone();
+    factory.connect_setup(move |_, item| {
         let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
             return;
         };
@@ -363,10 +413,11 @@ fn preview_list(rows: &gio::ListStore) -> gtk::ListView {
             .margin_end(6)
             .build();
         row.append(&label(&["dim-label"]));
-        row.append(&label(&[]));
+        row.append(&NameCell::build(item, label(&[]), &edited));
         item.set_child(Some(&row));
     });
-    factory.connect_bind(|_, item| {
+    let editable = editable.clone();
+    factory.connect_bind(move |_, item| {
         let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
             return;
         };
@@ -378,8 +429,8 @@ fn preview_list(rows: &gio::ListStore) -> gtk::ListView {
         };
         let plan = plan.borrow::<RenamePlan>();
         let old = row.first_child().and_downcast::<gtk::Label>();
-        let new = row.last_child().and_downcast::<gtk::Label>();
-        if let (Some(old), Some(new)) = (old, new) {
+        let cell = row.last_child().and_downcast::<gtk::Stack>();
+        if let (Some(old), Some(cell)) = (old, cell.and_then(NameCell::of)) {
             old.set_text(&plan.old);
             old.set_tooltip_text(Some(&plan.old));
             let (text, class) = match plan.problem {
@@ -390,9 +441,12 @@ fn preview_list(rows: &gio::ListStore) -> gtk::ListView {
                 None if plan.changes() => (plan.new.clone(), "accent"),
                 None => (plan.new.clone(), "dim-label"),
             };
-            new.set_text(&text);
-            new.set_tooltip_text(Some(&text));
-            new.set_css_classes(&[class]);
+            cell.label.set_text(&text);
+            cell.label.set_tooltip_text(Some(&text));
+            cell.label.set_css_classes(&[class]);
+            cell.pencil.set_visible(editable.get());
+            cell.entry.set_text(&plan.new);
+            cell.stack.set_visible_child_name("label");
         }
     });
     gtk::ListView::builder()
@@ -400,6 +454,82 @@ fn preview_list(rows: &gio::ListStore) -> gtk::ListView {
         .factory(&factory)
         .css_classes(["flux-rename-preview"])
         .build()
+}
+
+/// A new name, with a pencil that turns it into an entry.
+struct NameCell {
+    stack: gtk::Stack,
+    label: gtk::Label,
+    pencil: gtk::Button,
+    entry: gtk::Entry,
+}
+
+impl NameCell {
+    fn build(item: &gtk::ListItem, label: gtk::Label, edited: &OnEdit) -> gtk::Stack {
+        let pencil = gtk::Button::builder()
+            .icon_name("flux-document-edit-symbolic")
+            .tooltip_text(tr("Change this name"))
+            .valign(gtk::Align::Center)
+            .css_classes(["flat", "flux-rename-pencil"])
+            .build();
+        let shown = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        shown.append(&label);
+        shown.append(&pencil);
+        let entry = gtk::Entry::builder().hexpand(true).width_chars(1).build();
+        let stack = gtk::Stack::builder().vhomogeneous(false).build();
+        stack.add_named(&shown, Some("label"));
+        stack.add_named(&entry, Some("entry"));
+
+        pencil.connect_clicked({
+            let (stack, entry) = (stack.downgrade(), entry.downgrade());
+            move |_| {
+                if let (Some(stack), Some(entry)) = (stack.upgrade(), entry.upgrade()) {
+                    stack.set_visible_child_name("entry");
+                    entry.grab_focus();
+                }
+            }
+        });
+        let commit = {
+            let (stack, item, edited) = (stack.downgrade(), item.downgrade(), edited.clone());
+            move |text: String| {
+                let (Some(stack), Some(item)) = (stack.upgrade(), item.upgrade()) else {
+                    return;
+                };
+                if stack.visible_child_name().as_deref() != Some("entry") {
+                    return;
+                }
+                stack.set_visible_child_name("label");
+                // The row may be replaced now, which must wait until its entry is done.
+                let (position, edited) = (item.position() as usize, edited.clone());
+                glib::idle_add_local_once(move || {
+                    if let Some(edited) = &*edited.borrow() {
+                        edited(position, &text);
+                    }
+                });
+            }
+        };
+        let on_enter = commit.clone();
+        entry.connect_activate(move |entry| on_enter(entry.text().into()));
+        let focus = gtk::EventControllerFocus::new();
+        let left = entry.downgrade();
+        focus.connect_leave(move |_| {
+            if let Some(entry) = left.upgrade() {
+                commit(entry.text().into());
+            }
+        });
+        entry.add_controller(focus);
+        stack
+    }
+
+    fn of(stack: gtk::Stack) -> Option<Self> {
+        let shown = stack.child_by_name("label")?;
+        Some(Self {
+            label: shown.first_child().and_downcast()?,
+            pencil: shown.last_child().and_downcast()?,
+            entry: stack.child_by_name("entry").and_downcast()?,
+            stack,
+        })
+    }
 }
 
 fn problem_text(problem: NameProblem) -> String {

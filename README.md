@@ -33,6 +33,7 @@ Cold start on a Ryzen 5 5600X, mean of 10 runs:
 - **Servers and drives.** SMB, SFTP, FTP, WebDAV, NFS, MTP and Google Drive, plus encrypted LUKS volumes.
 - **Integrated terminal.** Press `F4`, `cd` somewhere, and the file view follows.
 - **Tags.** Label files and find them with `#tag` or `Ctrl+Shift+T`. Tags use the standard `user.xdg.tags` attribute, so they stay with the file.
+- **Rename with AI.** Select your photos, press `F2`, and let a model name them by what they show. Runs on your computer with Ollama, or with an online service.
 - **Preview panel.** Images, video, audio, PDFs, code, Markdown, CSV, Office documents and fonts.
 - **Custom icons and covers.** Set icons per file type, file or folder, including in bulk from the command line.
 - **Show/hide from a keybind.** `flux-fm --toggle`, `--show` and `--hide` control the running window, so one compositor shortcut is enough. `--toggle` and `--show` start Flux if it isn't running.
@@ -44,6 +45,28 @@ Press `F1` inside Flux for the full list of shortcuts.
 The view button in the header, or `Ctrl+Shift+,`, switches between the three. Columns work like in the macOS Finder: each folder you select opens in a new column on the right, and its parents stay visible on the left.
 
 Flux switches to list mode automatically for folders with more items than the **Auto List Mode Threshold** (default 300), which keeps it responsive with several thousand items. Change it in **Settings → Behavior**, or set it to `0` to always use the mode chosen in the header.
+
+## Rename many files at once
+
+Select two or more files and press `F2`. Every new name is previewed before anything changes, and one `Ctrl+Z` takes the whole batch back.
+
+- **Find and Replace**, with plain text or a regular expression.
+- **New Name**, built from the old name, a number and the date.
+- **AI**, which looks at your pictures and suggests names, so `DSC_0412.jpg` can become `Beach at sunset.jpg`.
+
+<p align="center">
+  <a href="https://github.com/killown/flux/blob/main/assets/ai_rename.mp4">
+    <img src="https://github.com/killown/flux/raw/main/assets/ai_rename.png" alt="The rename window with file names suggested by a local AI model. Click to watch the video" width="80%">
+  </a>
+</p>
+
+The AI tab is off until you add a service in **Preferences → AI Names**. With [Ollama](https://ollama.com), everything stays on your computer:
+
+```bash
+ollama pull qwen3-vl:4b-instruct
+```
+
+LM Studio, OpenAI and any other server with an OpenAI-style API work too. Flux says where the pictures go before sending anything, sends only a reduced copy without metadata, and keeps API keys in the system keyring.
 
 ## Install
 
@@ -115,6 +138,7 @@ Optional extras:
 
 - **Network browsing:** `gvfs` plus a backend such as `gvfs-smb` or `gvfs-sftp`.
 - **LUKS:** `cryptsetup` and `udisks2`.
+- **AI names:** `curl`, plus [Ollama](https://ollama.com) or another model server.
 - **Menu editor icons:** the [Nerd Font symbols](https://github.com/ryanoasis/nerd-fonts/raw/HEAD/patched-fonts/NerdFontsSymbolsOnly/SymbolsNerdFont-Regular.ttf) font in `~/.local/share/fonts`, then `fc-cache -f` (Arch gets it from the package above).
 - **Default right-click menu:** some entries call tools such as `alacritty`, `wl-clipboard`, `yt-dlp` or Python with PyGObject. Edit `menu.rs` to match what you have installed.
 

@@ -57,3 +57,12 @@ The **Search** panel provides a powerful, advanced search interface. It allows y
 - **Use Cases:** Find all `.log` files in a subdirectory, search for a specific piece of text inside multiple files, or perform a case-sensitive regex search.
 
 <video src="https://raw.githubusercontent.com/killown/flux/main/screenshots/search.mp4" controls muted playsinline width="100%"></video>
+
+## Rename with AI
+
+Not a panel, but worth seeing: the rename window can ask a model to name your pictures by what they show, here with Ollama on the same computer.
+
+- **Shortcut:** `F2` with two or more files selected, then the **AI** tab
+- **Set up:** add a service in **Preferences → AI Names**
+
+<video src="https://raw.githubusercontent.com/killown/flux/main/assets/ai_rename.mp4" controls muted playsinline width="100%"></video>

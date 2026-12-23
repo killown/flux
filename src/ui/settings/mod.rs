@@ -33,6 +33,7 @@ impl SimpleComponent for SettingsWindow {
             add: &page::thumbnails::build(&model.config),
             add: &page::behavior::build(&model.config),
             add: &page::terminal::build(&model.config),
+            add: &page::ai::build(&model.config),
             add: &page::system::build(&model.config),
             add: &page::shortcuts::build(&model.config),
         }

@@ -156,6 +156,10 @@ pub(super) fn handle(
             app.config.ui.header_show_preview = val;
             crate::utils::save_config_quiet(&app.config);
         }
+        AppMsg::Settings(SettingsMsg::SetAi(ai)) => {
+            app.config.ai = ai;
+            crate::utils::save_config_quiet(&app.config);
+        }
         AppMsg::Settings(SettingsMsg::SetHeaderShowSplit(val)) => {
             app.config.ui.header_show_split = val;
             crate::utils::save_config_quiet(&app.config);

@@ -18,6 +18,7 @@ pub mod menu_icon_picker;
 mod new_action;
 mod open_with;
 mod paste;
+mod rename_ai;
 mod save_search_as_tag;
 mod sidebar;
 pub mod tag_picker;

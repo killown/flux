@@ -5024,3 +5024,142 @@ msgid "1 file renamed"
 msgid_plural "{} files renamed"
 msgstr[0] "1 arquivo renomeado"
 msgstr[1] "{} arquivos renomeados"
+
+msgid "AI"
+msgstr "IA"
+
+msgid "AI Names"
+msgstr "Nomes por IA"
+
+msgid "Service"
+msgstr "Serviço"
+
+msgid "Services"
+msgstr "Serviços"
+
+msgid "Stop"
+msgstr "Parar"
+
+msgid "Suggest Names"
+msgstr "Sugerir nomes"
+
+msgid "Suggest Again"
+msgstr "Sugerir de novo"
+
+msgid "Names can only be suggested for pictures so far"
+msgstr "Por enquanto só dá para sugerir nomes para imagens"
+
+msgid "Choose a model for this service in Preferences"
+msgstr "Escolha um modelo para este serviço nas Preferências"
+
+msgid "the cloud service behind this model"
+msgstr "o serviço na nuvem por trás deste modelo"
+
+msgid "The connection is not encrypted."
+msgstr "A conexão não é criptografada."
+
+msgid "Looked at {done} of {total} pictures…"
+msgstr "{done} de {total} imagens analisadas…"
+
+msgid "Check the names. The pencil changes one, and an empty name keeps the old one."
+msgstr "Confira os nomes. O lápis altera um deles, e um nome vazio mantém o antigo."
+
+msgid "Change this name"
+msgstr "Alterar este nome"
+
+msgid "The picture could not be read"
+msgstr "Não foi possível ler a imagem"
+
+msgid "The model gave no name"
+msgstr "O modelo não deu nenhum nome"
+
+msgid "curl is not installed"
+msgstr "O curl não está instalado"
+
+msgid "Unexpected answer from the server"
+msgstr "Resposta inesperada do servidor"
+
+msgid "No server answers at {}"
+msgstr "Nenhum servidor responde em {}"
+
+msgid "The server took too long"
+msgstr "O servidor demorou demais"
+
+msgid "Select pictures and rename them together to get names from a model. Works with a model on this computer or with an online service."
+msgstr "Selecione imagens e renomeie todas juntas para receber nomes de um modelo. Funciona com um modelo neste computador ou com um serviço online."
+
+msgid "Ollama on this computer"
+msgstr "Ollama neste computador"
+
+msgid "LM Studio on this computer"
+msgstr "LM Studio neste computador"
+
+msgid "Other server"
+msgstr "Outro servidor"
+
+msgid "Names"
+msgstr "Nomes"
+
+msgid "Style"
+msgstr "Estilo"
+
+msgid "Language, English when empty"
+msgstr "Idioma, inglês se vazio"
+
+msgid "Extra instruction for the model"
+msgstr "Instrução extra para o modelo"
+
+msgid "No service yet"
+msgstr "Nenhum serviço ainda"
+
+msgid "Models on this server"
+msgstr "Modelos neste servidor"
+
+msgid "Test"
+msgstr "Testar"
+
+msgid "Remove this service"
+msgstr "Remover este serviço"
+
+msgid "Address"
+msgstr "Endereço"
+
+msgid "Model that understands pictures"
+msgstr "Modelo que entende imagens"
+
+msgid "The key was not saved"
+msgstr "A chave não foi salva"
+
+msgid "Connecting…"
+msgstr "Conectando…"
+
+msgid "API key (saved in the keyring)"
+msgstr "Chave de API (salva no chaveiro)"
+
+msgid "API key, only if the service needs one"
+msgstr "Chave de API, só se o serviço exigir"
+
+msgid "1 picture goes to the model on this computer."
+msgid_plural "{} pictures go to the model on this computer."
+msgstr[0] "1 imagem vai para o modelo neste computador."
+msgstr[1] "{} imagens vão para o modelo neste computador."
+
+msgid "A smaller copy of 1 picture will be sent to {host}."
+msgid_plural "Smaller copies of {} pictures will be sent to {host}."
+msgstr[0] "Uma cópia menor de 1 imagem será enviada para {host}."
+msgstr[1] "Cópias menores de {} imagens serão enviadas para {host}."
+
+msgid "1 other file keeps its name."
+msgid_plural "{} other files keep their names."
+msgstr[0] "1 outro arquivo mantém o nome."
+msgstr[1] "{} outros arquivos mantêm o nome."
+
+msgid "1 picture got no name: {error}"
+msgid_plural "{} pictures got no name: {error}"
+msgstr[0] "1 imagem ficou sem nome: {error}"
+msgstr[1] "{} imagens ficaram sem nome: {error}"
+
+msgid "Works, 1 model"
+msgid_plural "Works, {} models"
+msgstr[0] "Funciona, 1 modelo"
+msgstr[1] "Funciona, {} modelos"

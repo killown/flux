@@ -1,4 +1,4 @@
-//! Archive password and LUKS passphrase storage in the system keyring.
+//! Passwords, passphrases and API keys in the system keyring.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -12,6 +12,9 @@ pub const KIND_ARCHIVE_PASSWORD: &str = "archive-password";
 
 /// Value of the `kind` attribute that marks a LUKS volume passphrase.
 pub const KIND_LUKS_PASSPHRASE: &str = "luks-passphrase";
+
+/// Value of the `kind` attribute that marks the API key of a model server.
+pub const KIND_AI_KEY: &str = "ai-key";
 
 /// Identity of one archive file at one point in time.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -332,4 +335,30 @@ pub async fn forget_luks_passphrase(image: &Path) -> bool {
             false
         }
     }
+}
+
+/// The key belongs to the address, so a changed address never gets the old key.
+fn ai_key_attributes(url: &str) -> HashMap<&'static str, String> {
+    HashMap::from([
+        ("application", APPLICATION_ID.to_string()),
+        ("kind", KIND_AI_KEY.to_string()),
+        ("url", url.trim().trim_end_matches('/').to_string()),
+    ])
+}
+
+/// The API key saved for the model server at `url`.
+pub async fn lookup_ai_key(url: &str) -> Result<Option<String>, String> {
+    crate::hit!("lookup_ai_key");
+    lookup_secret(&ai_key_attributes(url)).await
+}
+
+/// Saves the API key for the model server at `url`. An empty key deletes it.
+pub async fn save_ai_key(url: &str, key: &str) -> Result<(), String> {
+    crate::hit!("save_ai_key");
+    let attributes = ai_key_attributes(url);
+    if key.is_empty() {
+        return delete_secrets(&attributes).await;
+    }
+    let label = format!("Flux API key: {url}");
+    store_secret(url, &label, &attributes, &attributes, key).await
 }

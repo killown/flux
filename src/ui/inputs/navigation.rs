@@ -22,9 +22,11 @@ pub fn setup_navigation(
         // If a terminal (bottom pane or sidebar panel) has focus, do not
         // route the key through `handle_key_event`. Otherwise type-to-search
         // would steal characters, and the embedded shell could not be typed
-        // into.
+        // into. The same goes for a dialog over the files.
         if let Some(focus) = ctrl.widget().and_then(|w| w.root()).and_then(|r| r.focus()) {
-            if focus.has_css_class("flux-terminal-area") {
+            if focus.has_css_class("flux-terminal-area")
+                || focus.ancestor(adw::Dialog::static_type()).is_some()
+            {
                 return glib::Propagation::Proceed;
             }
         }

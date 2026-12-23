@@ -16,6 +16,16 @@ Every key is optional. **Default** below is the value used when a key is missing
 | `network_bookmarks` | `[]` | Saved network locations; see [Array tables](#array-tables). |
 | `sidebar` | `[]` | Custom sidebar entries; see [Array tables](#array-tables). |
 
+### `[ai]`
+
+| Key | Default | Description |
+|---|---|---|
+| `instruction` | `""` | Extra text for the model, added to every request for a file name. |
+| `language` | `""` | Language of suggested file names. Empty for English. |
+| `selected` | `0` | Position in `ai.services` of the service used last, from 0. |
+| `services` | `[]` | Model servers that can suggest file names; see [Array tables](#array-tables). |
+| `style` | `"words"` | How suggested names are written: `words`, `dashes` or `underscores`. |
+
 ### `[shortcuts]`
 
 | Key | Default | Description |
@@ -171,6 +181,16 @@ icon = "folder-symbolic"
 path = "~/Projects"
 ```
 
+`[[ai.services]]` adds a model server for file name suggestions. Any server with an
+OpenAI-style API works. Keys are kept in the system keyring, not here.
+
+```toml
+[[ai.services]]
+name = "Ollama"
+url = "http://localhost:11434/v1"
+model = "llava"
+```
+
 `[[network_bookmarks]]` saves a network location. `icon` is optional.
 
 ```toml
@@ -303,6 +323,13 @@ executables = false
 audio = true
 
 [shortcuts]
+
+[ai]
+selected = 0
+style = "words"
+language = ""
+instruction = ""
+services = []
 ```
 <!-- END GENERATED: default-toml -->
 

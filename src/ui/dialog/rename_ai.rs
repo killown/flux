@@ -1,0 +1,366 @@
+//! The tab of the rename window that asks a model for names.
+
+use crate::domain::model::bulk_rename::split_extension;
+use crate::domain::model::{
+    AiConfig, AiService, AppMsg, NameStyle, RenameItem, RenameRule, SettingsMsg,
+};
+use crate::i18n::{markup_tr, ntr, tr};
+use adw::prelude::*;
+use futures::channel::mpsc;
+use futures::StreamExt;
+use gtk::glib;
+use std::cell::{Cell, RefCell};
+use std::path::PathBuf;
+use std::rc::Rc;
+
+/// Give up when the first files all fail.
+const MAX_FAILURES: usize = 3;
+/// Hosted services answer several requests at once, a local model works on one.
+const PARALLEL_REQUESTS: usize = 3;
+
+type Task = tokio::task::JoinHandle<()>;
+type Answer = (usize, Result<String, String>);
+
+pub struct AiTab {
+    pub root: gtk::Box,
+    config: RefCell<AiConfig>,
+    service: adw::ComboRow,
+    button: gtk::Button,
+    notice: gtk::Label,
+    /// Position and path of every picture.
+    pictures: Vec<(usize, PathBuf)>,
+    others: usize,
+    names: RefCell<Vec<Option<String>>>,
+    task: RefCell<Option<Task>>,
+    failures: Cell<usize>,
+    changed: RefCell<Option<Rc<dyn Fn()>>>,
+}
+
+impl Drop for AiTab {
+    fn drop(&mut self) {
+        if let Some(task) = self.task.take() {
+            task.abort();
+        }
+    }
+}
+
+impl AiTab {
+    pub fn build(config: AiConfig, items: &[RenameItem]) -> Rc<Self> {
+        let pictures: Vec<(usize, PathBuf)> = items
+            .iter()
+            .enumerate()
+            .filter(|(_, item)| !item.is_dir && crate::utils::media::is_visual_media(&item.path).0)
+            .map(|(i, item)| (i, item.path.clone()))
+            .collect();
+
+        let names: Vec<&str> = config.services.iter().map(service_label).collect();
+        let button = gtk::Button::builder()
+            .valign(gtk::Align::Center)
+            .css_classes(["suggested-action"])
+            .build();
+        let service = adw::ComboRow::builder()
+            .title(markup_tr("Service"))
+            .model(&gtk::StringList::new(&names))
+            .selected(config.selected.min(names.len().saturating_sub(1)) as u32)
+            .build();
+        service.add_suffix(&button);
+        let group = adw::PreferencesGroup::new();
+        group.add(&service);
+        let notice = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .wrap_mode(gtk::pango::WrapMode::WordChar)
+            .max_width_chars(60)
+            .build();
+        let root = gtk::Box::new(gtk::Orientation::Vertical, 10);
+        root.append(&group);
+        root.append(&notice);
+
+        let tab = Rc::new(Self {
+            root,
+            config: RefCell::new(config),
+            service,
+            button,
+            notice,
+            others: items.len() - pictures.len(),
+            pictures,
+            names: RefCell::new(vec![None; items.len()]),
+            task: RefCell::default(),
+            failures: Cell::new(0),
+            changed: RefCell::default(),
+        });
+        tab.show_ready();
+        let weak = Rc::downgrade(&tab);
+        tab.service.connect_selected_notify(move |row| {
+            if let Some(tab) = weak.upgrade() {
+                tab.stop();
+                tab.config.borrow_mut().selected = row.selected() as usize;
+                if let Some(sender) = crate::infra::SENDER.get() {
+                    let config = tab.config.borrow().clone();
+                    let _ = sender.send(AppMsg::Settings(SettingsMsg::SetAi(config)));
+                }
+                tab.show_ready();
+            }
+        });
+        let weak = Rc::downgrade(&tab);
+        tab.button.connect_clicked(move |_| {
+            if let Some(tab) = weak.upgrade() {
+                if tab.is_running() {
+                    tab.stop();
+                    tab.show_ready();
+                } else {
+                    tab.start();
+                }
+                tab.notify();
+            }
+        });
+        tab
+    }
+
+    /// `changed` runs when a name arrives.
+    pub fn connect_changed(&self, changed: impl Fn() + 'static) {
+        self.changed.replace(Some(Rc::new(changed)));
+    }
+
+    pub fn is_running(&self) -> bool {
+        self.task.borrow().is_some()
+    }
+
+    pub fn rule(&self) -> RenameRule {
+        RenameRule::Names {
+            names: self.names.borrow().clone(),
+            separator: match self.config.borrow().style {
+                NameStyle::Words => ' ',
+                NameStyle::Dashes => '-',
+                NameStyle::Underscores => '_',
+            },
+        }
+    }
+
+    /// Takes a name typed by the user. Without one the file keeps its name.
+    pub fn set_name(&self, index: usize, item: &RenameItem, text: &str) {
+        let old = item.path.file_name().unwrap_or_default().to_string_lossy();
+        let (old_stem, extension) = split_extension(&old, item.is_dir);
+        let text = text.trim();
+        let stem = text.strip_suffix(extension).unwrap_or(text);
+        let name = (!stem.is_empty() && stem != old_stem).then(|| stem.to_string());
+        if let Some(slot) = self.names.borrow_mut().get_mut(index) {
+            *slot = name;
+        }
+    }
+
+    fn selected(&self) -> Option<AiService> {
+        let config = self.config.borrow();
+        config.services.get(config.selected).cloned()
+    }
+
+    fn notify(&self) {
+        let changed = self.changed.borrow().clone();
+        if let Some(changed) = changed {
+            changed();
+        }
+    }
+
+    fn start(self: &Rc<Self>) {
+        let Some(service) = self.selected() else {
+            return;
+        };
+        self.names.borrow_mut().fill(None);
+        self.failures.set(0);
+        self.button.set_label(&tr("Stop"));
+        self.button.remove_css_class("suggested-action");
+        self.show_progress(0);
+
+        let config = self.config.borrow().clone();
+        let (answers, mut received) = mpsc::unbounded::<Answer>();
+        let task = relm4::spawn(ask_for_names(
+            config,
+            service,
+            self.pictures.clone(),
+            answers,
+        ));
+        self.task.replace(Some(task));
+
+        let weak = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let (mut done, mut last_error) = (0, None);
+            while let Some((index, answer)) = received.next().await {
+                let Some(tab) = weak.upgrade() else {
+                    return;
+                };
+                done += 1;
+                match answer {
+                    Ok(name) => tab.names.borrow_mut()[index] = Some(name),
+                    Err(error) => {
+                        tab.failures.set(tab.failures.get() + 1);
+                        last_error = Some(error);
+                    }
+                }
+                if tab.failures.get() == done && done >= MAX_FAILURES {
+                    break;
+                }
+                tab.show_progress(done);
+                tab.notify();
+            }
+            // A stopped run ends here too, and its button already says so.
+            let Some(tab) = weak.upgrade().filter(|_| done > 0) else {
+                return;
+            };
+            if tab.is_running() {
+                tab.stop();
+                tab.show_done(last_error);
+                tab.notify();
+            }
+        });
+    }
+
+    fn stop(&self) {
+        if let Some(task) = self.task.take() {
+            task.abort();
+        }
+    }
+
+    fn show_ready(&self) {
+        self.button.set_label(&tr("Suggest Names"));
+        self.button.add_css_class("suggested-action");
+        let Some(service) = self.selected() else {
+            return;
+        };
+        let count = self.pictures.len();
+        let mut problem = true;
+        let text = if count == 0 {
+            tr("Names can only be suggested for pictures so far")
+        } else if service.model.trim().is_empty() {
+            tr("Choose a model for this service in Preferences")
+        } else {
+            problem = false;
+            self.describe_target(&service)
+        };
+        self.button.set_sensitive(!problem);
+        self.show_notice(&text, false);
+    }
+
+    /// Says where the pictures go before anything is sent.
+    fn describe_target(&self, service: &AiService) -> String {
+        let count = self.pictures.len();
+        let text = if service.is_local() {
+            ntr(
+                "1 picture goes to the model on this computer.",
+                "{} pictures go to the model on this computer.",
+                count as u64,
+            )
+        } else {
+            ntr(
+                "A smaller copy of 1 picture will be sent to {host}.",
+                "Smaller copies of {} pictures will be sent to {host}.",
+                count as u64,
+            )
+        };
+        // Pictures leave through the local server when the model runs elsewhere.
+        let host = if service.is_on_loopback() {
+            tr("the cloud service behind this model")
+        } else {
+            service.host().to_string()
+        };
+        let mut text = text
+            .replace("{}", &count.to_string())
+            .replace("{host}", &host);
+        if !service.is_on_loopback() && !service.is_encrypted() {
+            text = format!("{text}\n{}", tr("The connection is not encrypted."));
+        }
+        if self.others > 0 {
+            let others = ntr(
+                "1 other file keeps its name.",
+                "{} other files keep their names.",
+                self.others as u64,
+            );
+            text = format!("{text}\n{}", others.replace("{}", &self.others.to_string()));
+        }
+        text
+    }
+
+    fn show_progress(&self, done: usize) {
+        let text = tr("Looked at {done} of {total} pictures…")
+            .replace("{done}", &done.to_string())
+            .replace("{total}", &self.pictures.len().to_string());
+        self.show_notice(&text, false);
+    }
+
+    fn show_done(&self, last_error: Option<String>) {
+        self.button.set_label(&tr("Suggest Again"));
+        match last_error {
+            Some(error) if self.names.borrow().iter().all(Option::is_none) => {
+                self.show_notice(&error, true)
+            }
+            Some(error) => {
+                let failures = self.failures.get();
+                let text = ntr(
+                    "1 picture got no name: {error}",
+                    "{} pictures got no name: {error}",
+                    failures as u64,
+                );
+                let text = text.replace("{}", &failures.to_string());
+                self.show_notice(&text.replace("{error}", &error), true);
+            }
+            None => self.show_notice(
+                &tr(
+                    "Check the names. The pencil changes one, and an empty name keeps the old one.",
+                ),
+                false,
+            ),
+        }
+    }
+
+    fn show_notice(&self, text: &str, is_problem: bool) {
+        self.notice.set_text(text);
+        self.notice.set_css_classes(&[if is_problem {
+            "flux-rename-problem"
+        } else {
+            "dim-label"
+        }]);
+    }
+}
+
+fn service_label(service: &AiService) -> &str {
+    if service.name.trim().is_empty() {
+        service.host()
+    } else {
+        service.name.trim()
+    }
+}
+
+async fn ask_for_names(
+    config: AiConfig,
+    service: AiService,
+    pictures: Vec<(usize, PathBuf)>,
+    answers: mpsc::UnboundedSender<Answer>,
+) {
+    let key = if service.has_key {
+        match crate::infra::keyring::lookup_ai_key(&service.url).await {
+            Ok(key) => key,
+            Err(error) => {
+                for (index, _) in pictures {
+                    let _ = answers.unbounded_send((index, Err(error.clone())));
+                }
+                return;
+            }
+        }
+    } else {
+        None
+    };
+    let parallel = if service.is_on_loopback() {
+        1
+    } else {
+        PARALLEL_REQUESTS
+    };
+    let (config, service, key) = (&config, &service, key.as_deref());
+    let mut names = futures::stream::iter(pictures)
+        .map(|(index, path)| async move {
+            let name = crate::infra::ai::suggest_name(config, service, key, path).await;
+            (index, name)
+        })
+        .buffer_unordered(parallel);
+    while let Some(answer) = names.next().await {
+        let _ = answers.unbounded_send(answer);
+    }
+}

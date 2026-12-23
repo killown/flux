@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 mod actions;
+mod ai;
 mod places;
 mod shortcuts;
 mod terminal;
@@ -8,6 +9,7 @@ mod thumbnails;
 mod ui;
 
 pub use actions::{ContextAction, CustomAction, MenuEntry};
+pub use ai::{AiConfig, AiService, NameStyle};
 pub use places::{CustomPlace, DeviceRename};
 pub use shortcuts::ShortcutsConfig;
 pub use terminal::{TerminalConfig, TerminalPosition};
@@ -28,6 +30,9 @@ pub struct Config {
     pub shortcuts: ShortcutsConfig,
     #[serde(default)]
     pub network_bookmarks: Vec<crate::domain::model::NetworkBookmark>,
+    /// Servers and style for file names suggested by a model.
+    #[serde(default)]
+    pub ai: AiConfig,
     #[serde(default)]
     pub default_list_mode: bool,
     #[serde(default)]

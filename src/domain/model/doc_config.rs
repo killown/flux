@@ -6,6 +6,11 @@ use std::fmt::Write as _;
 
 /// Purpose of every key that appears in the serialized default config.
 const FIELD_NOTES: &[(&str, &str)] = &[
+    ("ai.instruction", "Extra text for the model, added to every request for a file name."),
+    ("ai.language", "Language of suggested file names. Empty for English."),
+    ("ai.selected", "Position in `ai.services` of the service used last, from 0."),
+    ("ai.services", "Model servers that can suggest file names; see [Array tables](#array-tables)."),
+    ("ai.style", "How suggested names are written: `words`, `dashes` or `underscores`."),
     ("default_column_mode", "Open folders in column view. Takes precedence over `default_list_mode`."),
     ("default_list_mode", "Open folders in list mode instead of grid mode."),
     ("network_bookmarks", "Saved network locations; see [Array tables](#array-tables)."),
@@ -309,6 +314,14 @@ pub fn render_config_markdown() -> String {
          name = \"Projects\"\n\
          icon = \"folder-symbolic\"\n\
          path = \"~/Projects\"\n\
+         ```\n\n\
+         `[[ai.services]]` adds a model server for file name suggestions. Any server with an\n\
+         OpenAI-style API works. Keys are kept in the system keyring, not here.\n\n\
+         ```toml\n\
+         [[ai.services]]\n\
+         name = \"Ollama\"\n\
+         url = \"http://localhost:11434/v1\"\n\
+         model = \"llava\"\n\
          ```\n\n\
          `[[network_bookmarks]]` saves a network location. `icon` is optional.\n\n\
          ```toml\n\

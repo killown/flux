@@ -305,6 +305,7 @@ path = "actions://"
                 sidebar: vec![],
                 shortcuts: crate::domain::model::ShortcutsConfig::default(),
                 network_bookmarks: vec![],
+                ai: Default::default(),
                 default_list_mode: false,
                 default_column_mode: false,
             }

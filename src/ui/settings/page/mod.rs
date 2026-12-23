@@ -1,3 +1,4 @@
+pub mod ai;
 pub mod appearance;
 pub mod behavior;
 pub mod shortcut_picker;

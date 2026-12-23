@@ -26,6 +26,12 @@ pub enum RenameRule {
         digits: usize,
         date_format: &'static str,
     },
+    /// A name without extension for each file. `None` keeps the old one, and a name that
+    /// is not free gets a number after `separator`.
+    Names {
+        names: Vec<Option<String>>,
+        separator: char,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -118,6 +124,10 @@ pub fn plan_names(
         })
         .collect();
 
+    if let RenameRule::Names { separator, .. } = rule {
+        number_used_names(items, &mut plans, taken, *separator);
+    }
+
     let mut uses: HashMap<(&Path, String), usize> = HashMap::new();
     for (item, plan) in items.iter().zip(&plans) {
         *uses.entry((folder(item), plan.new.clone())).or_default() += 1;
@@ -139,6 +149,32 @@ pub fn plan_names(
         }
     }
     Ok(plans)
+}
+
+/// Counts up names that another file has or gets.
+fn number_used_names(
+    items: &[RenameItem],
+    plans: &mut [RenamePlan],
+    taken: &HashMap<PathBuf, HashSet<OsString>>,
+    separator: char,
+) {
+    let mut used: HashSet<PathBuf> = taken
+        .iter()
+        .flat_map(|(dir, names)| names.iter().map(move |name| dir.join(name)))
+        .collect();
+    let renamed = |plan: &RenamePlan| plan.changes() && plan.problem.is_none();
+    for (item, _) in items.iter().zip(&*plans).filter(|(_, plan)| renamed(plan)) {
+        used.remove(&item.path);
+    }
+    for (item, plan) in items.iter().zip(plans).filter(|(_, plan)| renamed(plan)) {
+        let (stem, extension) = split_extension(&plan.new, item.is_dir);
+        let (stem, extension) = (stem.to_string(), extension.to_string());
+        let mut number = 1;
+        while !used.insert(folder(item).join(&plan.new)) {
+            number += 1;
+            plan.new = format!("{stem}{separator}{number}{extension}");
+        }
+    }
 }
 
 fn new_stem(
@@ -168,6 +204,10 @@ fn new_stem(
             }
             _ => None,
         }),
+        RenameRule::Names { names, .. } => match names.get(index) {
+            Some(Some(name)) => name.clone(),
+            _ => stem.to_string(),
+        },
     }
 }
 
@@ -286,6 +326,21 @@ mod tests {
     fn templates() {
         let plans = plan(&["a{n}.txt", "b.txt"], &template("{name} {n} {x}"), &[]);
         assert_eq!(new_names(&plans), ["a{n} 09 {x}.txt", "b 10 {x}.txt"]);
+    }
+
+    #[test]
+    fn suggested_names_count_up() {
+        let names = |names: &[Option<&str>]| RenameRule::Names {
+            names: names.iter().map(|n| n.map(str::to_string)).collect(),
+            separator: '-',
+        };
+        let rule = names(&[Some("cat"), Some("cat"), None, Some("1")]);
+        let plans = plan(&["1.jpg", "2.jpg", "3.jpg", "4.jpg"], &rule, &["cat.jpg"]);
+        assert_eq!(
+            new_names(&plans),
+            ["cat-2.jpg", "cat-3.jpg", "3.jpg", "1.jpg"]
+        );
+        assert!(plans.iter().all(|p| p.problem.is_none()));
     }
 
     #[test]

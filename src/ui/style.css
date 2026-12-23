@@ -2063,3 +2063,8 @@ dropdown image {
 .flux-rename-problem {
   color: var(--color-danger);
 }
+
+.flux-rename-pencil {
+  min-height: 0;
+  padding: 0.1em 0.4em;
+}

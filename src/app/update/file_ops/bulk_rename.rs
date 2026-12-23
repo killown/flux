@@ -48,6 +48,7 @@ impl FluxApp {
         crate::ui::dialog::bulk_rename::show_bulk_rename_dialog(
             self.root_window.as_ref().map(|w| w.upcast_ref()),
             items,
+            self.config.ai.clone(),
             move |mut pairs| {
                 // What is inside a folder goes before the folder itself.
                 pairs.sort_by_key(|(from, _)| std::cmp::Reverse(from.components().count()));
