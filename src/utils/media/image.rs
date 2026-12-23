@@ -1,4 +1,6 @@
-use gtk::gdk;
+use gtk::prelude::*;
+use gtk::{gdk, glib};
+use image::ImageDecoder;
 use std::path::Path;
 
 use super::png::store_thumbnail;
@@ -209,4 +211,55 @@ pub fn probe_image_dimensions(path: &Path) -> Option<(u32, u32)> {
     }
 
     Some((w, h))
+}
+
+/// Size of the image the way a viewer shows it, with the camera rotation applied.
+pub(crate) fn displayed_size(path: &Path) -> Option<(u32, u32)> {
+    crate::hit!("displayed_size");
+    let (w, h) = probe_image_dimensions(path)?;
+    let turned = open_decoder(path).is_some_and(|mut decoder| {
+        use image::metadata::Orientation::{Rotate270, Rotate270FlipH, Rotate90, Rotate90FlipH};
+        matches!(
+            decoder.orientation(),
+            Ok(Rotate90 | Rotate270 | Rotate90FlipH | Rotate270FlipH)
+        )
+    });
+    Some(if turned { (h, w) } else { (w, h) })
+}
+
+/// Decodes an image for a large preview, no bigger than `max` pixels on its long side.
+pub(crate) fn decode_preview(path: &Path, max: u32) -> Option<gdk::Texture> {
+    crate::hit!("decode_preview");
+    if is_svg(path) {
+        let pixbuf = decode_svg_pixbuf(path, max as i32)?;
+        return Some(gdk::Texture::for_pixbuf(&pixbuf));
+    }
+    let mut decoder = open_decoder(path)?;
+    let orientation = decoder.orientation().ok()?;
+    let mut img = image::DynamicImage::from_decoder(decoder).ok()?;
+    if img.width().max(img.height()) > max {
+        img = img.thumbnail(max, max);
+    }
+    img.apply_orientation(orientation);
+    let rgba = img.into_rgba8();
+    let (w, h) = rgba.dimensions();
+    Some(
+        gdk::MemoryTexture::new(
+            w as i32,
+            h as i32,
+            gdk::MemoryFormat::R8g8b8a8,
+            &glib::Bytes::from_owned(rgba.into_raw()),
+            w as usize * 4,
+        )
+        .upcast(),
+    )
+}
+
+fn open_decoder(path: &Path) -> Option<impl ImageDecoder> {
+    image::ImageReader::open(path)
+        .ok()?
+        .with_guessed_format()
+        .ok()?
+        .into_decoder()
+        .ok()
 }

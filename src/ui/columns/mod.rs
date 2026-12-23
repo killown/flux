@@ -5,6 +5,7 @@ mod actions;
 mod details;
 mod pane;
 mod resize;
+mod stage;
 mod strip;
 mod thumbs;
 

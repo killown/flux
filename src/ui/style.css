@@ -1946,6 +1946,11 @@ dropdown image {
   padding: 1.2em;
 }
 
+.flux-column-stage {
+  padding: 1.2em;
+  background-color: alpha(black, 0.18);
+}
+
 .flux-column-actions {
   border-radius: 0.6em;
   background-color: alpha(var(--color-fg), 0.05);

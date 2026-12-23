@@ -1,32 +1,39 @@
 use super::actions;
+use super::stage::Stage;
 use crate::i18n::tr;
 use crate::ui::FileItem;
-use crate::utils::media::{decode_to_pixbuf, get_mime_type};
-use gtk::prelude::*;
-use gtk::{gdk, gio, glib};
+use crate::utils::media::{decode_preview, displayed_size, get_mime_type};
+use adw::prelude::*;
+use gtk::{gio, glib};
 use std::io::Read;
 use std::path::Path;
+use std::time::Duration;
 
-const IMAGE_SIZE: i32 = 640;
-const TEXT_BYTES: u64 = 4096;
-const TEXT_LINES: usize = 14;
+/// Long side of the sharp preview, in pixels.
+const PREVIEW_SIZE: u32 = 1920;
+/// Skips decoding files the arrow keys only pass by.
+const PREVIEW_DELAY: Duration = Duration::from_millis(100);
+const TEXT_BYTES: u64 = 16 * 1024;
+const TEXT_LINES: usize = 200;
+/// From this width on the preview sits beside the details.
+const WIDE: f64 = 680.0;
+const SIDE_WIDTH: i32 = 340;
 
 struct Loaded {
     kind: String,
+    is_image: bool,
+    size: Option<(u32, u32)>,
     text: Option<String>,
-    image: Option<gdk::Texture>,
     actions: Vec<actions::Entry>,
 }
 
-/// The column shown for a selected file: a small preview, its basic facts
-/// and the actions of its secondary menu.
+/// The column shown for a selected file: a preview, its basic facts and the actions of
+/// its secondary menu. The preview is beside the rest, or above it when there is little room.
 pub fn build(item: &FileItem) -> gtk::Widget {
-    let icon = gtk::Image::from_gicon(&item.icon);
-    icon.set_pixel_size(96);
-    let preview = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    let stage = Stage::new();
     match &item.thumbnail {
-        Some(texture) => preview.append(&picture(texture)),
-        None => preview.append(&icon),
+        Some(texture) => stage.show_thumbnail(texture, None),
+        None => stage.show_icon(&item.icon),
     }
 
     let name = gtk::Label::builder()
@@ -45,60 +52,110 @@ pub fn build(item: &FileItem) -> gtk::Widget {
     let kind = fact(&facts, 0, &tr("Type"), "…");
     fact(&facts, 1, &tr("Size"), &glib::format_size(item.size));
     if let Some(modified) = modified(item.mtime) {
-        fact(&facts, 2, &tr("Modified"), &modified);
+        fact(&facts, 3, &tr("Modified"), &modified);
     }
 
-    let content = gtk::Box::new(gtk::Orientation::Vertical, 14);
-    content.add_css_class("flux-column-details");
-    content.append(&preview);
-    content.append(&name);
-    content.append(&facts);
+    let info = gtk::Box::new(gtk::Orientation::Vertical, 14);
+    info.add_css_class("flux-column-details");
+    info.append(&name);
+    info.append(&facts);
 
-    let has_thumbnail = item.thumbnail.is_some();
+    let layout = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    layout.append(&stage.root);
+    let side = adw::Clamp::builder().child(&info).build();
+    layout.append(&side);
+    set_wide(&layout, &stage, &side, false);
+
+    let thumbnail = item.thumbnail.clone();
     let path = item.path.clone();
-    let (preview, kind) = (preview.downgrade(), kind.downgrade());
-    let parent = content.downgrade();
+    let (weak_stage, kind) = (stage.downgrade(), kind.downgrade());
+    let (info, facts) = (info.downgrade(), facts.downgrade());
     glib::spawn_future_local(async move {
         let file = path.clone();
-        let Ok(loaded) = gio::spawn_blocking(move || load(&file, !has_thumbnail)).await else {
+        let Ok(loaded) = gio::spawn_blocking(move || load(&file)).await else {
             return;
         };
-        let (Some(preview), Some(kind)) = (preview.upgrade(), kind.upgrade()) else {
-            return;
-        };
-        kind.set_label(&loaded.kind);
-        if let (Some(parent), false) = (parent.upgrade(), loaded.actions.is_empty()) {
-            parent.append(&actions::build(&path, &loaded.actions));
-        }
-        let widget: Option<gtk::Widget> = match (loaded.image, loaded.text) {
-            (Some(texture), _) => Some(picture(&texture).upcast()),
-            (None, Some(text)) if !has_thumbnail => Some(snippet(&text).upcast()),
-            _ => None,
-        };
-        if let Some(widget) = widget {
-            while let Some(child) = preview.first_child() {
-                preview.remove(&child);
+        {
+            let (Some(stage), Some(kind), Some(info), Some(facts)) = (
+                weak_stage.upgrade(),
+                kind.upgrade(),
+                info.upgrade(),
+                facts.upgrade(),
+            ) else {
+                return;
+            };
+            kind.set_label(&loaded.kind);
+            if let Some((w, h)) = loaded.size {
+                fact(&facts, 2, &tr("Dimensions"), &format!("{w} × {h}"));
             }
-            preview.append(&widget);
+            if !loaded.actions.is_empty() {
+                info.append(&actions::build(&path, &loaded.actions));
+            }
+            match (&thumbnail, &loaded.text) {
+                (Some(texture), _) => stage.show_thumbnail(texture, loaded.size),
+                (None, Some(text)) => stage.show_text(text),
+                _ => {}
+            }
+        }
+        if !loaded.is_image {
+            return;
+        }
+        glib::timeout_future(PREVIEW_DELAY).await;
+        if weak_stage.upgrade().is_none() {
+            return;
+        }
+        let image = gio::spawn_blocking(move || decode_preview(&path, PREVIEW_SIZE)).await;
+        if let (Ok(Some(texture)), Some(stage)) = (image, weak_stage.upgrade()) {
+            stage.show_image(&texture, loaded.size);
         }
     });
 
-    gtk::ScrolledWindow::builder()
+    let scroller = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
-        .hexpand(true)
+        .child(&layout)
+        .build();
+    let bin = adw::BreakpointBin::builder()
         .width_request(280)
-        .child(&content)
-        .build()
-        .upcast()
+        .height_request(200)
+        .hexpand(true)
+        .child(&scroller)
+        .build();
+    let wide = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+        adw::BreakpointConditionLengthType::MinWidth,
+        WIDE,
+        adw::LengthUnit::Px,
+    ));
+    wide.connect_apply({
+        let (layout, stage, side) = (layout.clone(), stage.clone(), side.clone());
+        move |_| set_wide(&layout, &stage, &side, true)
+    });
+    wide.connect_unapply(move |_| set_wide(&layout, &stage, &side, false));
+    bin.add_breakpoint(wide);
+    bin.upcast()
 }
 
-fn load(path: &Path, want_image: bool) -> Loaded {
+fn set_wide(layout: &gtk::Box, stage: &Stage, side: &adw::Clamp, wide: bool) {
+    layout.set_orientation(if wide {
+        gtk::Orientation::Horizontal
+    } else {
+        gtk::Orientation::Vertical
+    });
+    stage.set_wide(wide);
+    // A clamp keeps its child in the middle, so without room to spare it fills the width.
+    let width = if wide { SIDE_WIDTH } else { WIDE as i32 };
+    side.set_maximum_size(width);
+    side.set_tightening_threshold(width);
+    side.set_width_request(if wide { SIDE_WIDTH } else { -1 });
+    side.set_valign(if wide {
+        gtk::Align::Start
+    } else {
+        gtk::Align::Fill
+    });
+}
+
+fn load(path: &Path) -> Loaded {
     let mime = get_mime_type(path);
     let is_image = mime.starts_with("image/");
-    let image = (is_image && want_image)
-        .then(|| decode_to_pixbuf(path, IMAGE_SIZE))
-        .flatten()
-        .map(|pixbuf| gdk::Texture::for_pixbuf(&pixbuf));
     let text = if is_image || mime.starts_with("video/") || mime.starts_with("audio/") {
         None
     } else {
@@ -107,8 +164,9 @@ fn load(path: &Path, want_image: bool) -> Loaded {
     Loaded {
         kind: gio::content_type_get_description(&mime).to_string(),
         actions: actions::load(&mime),
+        is_image,
+        size: is_image.then(|| displayed_size(path)).flatten(),
         text,
-        image,
     }
 }
 
@@ -143,23 +201,6 @@ fn modified(mtime: i64) -> Option<String> {
         .format("%Y-%m-%d %H:%M")
         .ok()
         .map(Into::into)
-}
-
-fn picture(texture: &gdk::Texture) -> gtk::Picture {
-    gtk::Picture::builder()
-        .paintable(texture)
-        .content_fit(gtk::ContentFit::ScaleDown)
-        .height_request(240)
-        .build()
-}
-
-fn snippet(text: &str) -> gtk::Label {
-    gtk::Label::builder()
-        .label(text)
-        .xalign(0.0)
-        .ellipsize(gtk::pango::EllipsizeMode::End)
-        .css_classes(["flux-column-snippet"])
-        .build()
 }
 
 fn fact(grid: &gtk::Grid, row: i32, title: &str, value: &str) -> gtk::Label {
