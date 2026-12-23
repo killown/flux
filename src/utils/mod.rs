@@ -13,6 +13,7 @@ pub mod icon;
 pub mod media;
 pub mod path;
 pub mod search;
+pub(crate) mod text_encoding;
 pub mod xattr;
 pub mod xdg_user_dirs;
 pub mod xml;

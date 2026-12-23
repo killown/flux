@@ -1,13 +1,13 @@
 //! Computes the content the peek-preview panel shows for one file.
 
-use super::super::text_encoding;
 use super::probe::{
-    archive_listing, audio_info, build_info, dir_listing, hex_dump, is_texty_mime, load_image_full,
-    pdf_summary, read_head, video_info,
+    archive_listing, audio_info, build_info, dir_listing, hex_dump, load_image_full, pdf_summary,
+    read_head, video_info,
 };
 use crate::domain::model::{FileInfo, PreviewContent};
 use crate::ui::panels::preview::{binary, markdown, office, syntax, table};
 use crate::utils::media::image_from_texture;
+use crate::utils::text_encoding;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::RecvTimeoutError;
 use std::time::Duration;
@@ -253,7 +253,7 @@ pub(crate) fn compute_preview(path: &Path) -> PreviewContent {
         return PreviewContent::Metadata { info };
     };
     let hit_cap = head.len() >= TEXT_HEAD_BYTES;
-    let texty_mime = is_texty_mime(&info.mime);
+    let texty_mime = text_encoding::is_texty_mime(&info.mime);
 
     if let Some(decoded) = text_encoding::decode_text(&head, hit_cap, texty_mime) {
         let text = decoded.text;

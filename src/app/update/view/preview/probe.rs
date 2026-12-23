@@ -330,29 +330,6 @@ pub(super) fn archive_listing(path: &Path, info: &mut FileInfo) -> Option<Previe
 
 // ─── Text / hex ───────────────────────────────────────────────────────────────
 
-pub(super) fn is_texty_mime(mime: &str) -> bool {
-    mime.starts_with("text/")
-        || mime.ends_with("+xml")
-        || mime.ends_with("+json")
-        || matches!(
-            mime,
-            "application/json"
-                | "application/xml"
-                | "application/javascript"
-                | "application/x-yaml"
-                | "application/yaml"
-                | "application/toml"
-                | "application/sql"
-                | "application/x-shellscript"
-                | "application/x-sh"
-                | "application/x-desktop"
-                | "application/x-perl"
-                | "application/x-php"
-                | "application/x-ruby"
-                | "application/x-subrip"
-        )
-}
-
 pub(super) fn hex_dump(bytes: &[u8]) -> String {
     crate::hit!("hex_dump");
     use std::fmt::Write;

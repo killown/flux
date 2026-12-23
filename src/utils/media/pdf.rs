@@ -25,12 +25,22 @@ pub(super) fn pdf_thumbnail(
     target_size: i32,
 ) -> Option<gdk::Texture> {
     crate::hit!("pdf_thumbnail");
+    let pixbuf = render_first_page(path, target_size)?;
+    if let Ok(buffer) = pixbuf.save_to_bufferv("png", &[("compression", "1")]) {
+        store_thumbnail(&buffer, path, cache_path);
+    }
+
+    Some(gdk::Texture::for_pixbuf(&pixbuf))
+}
+
+/// Draws the first page on white, `size` pixels on its longest side.
+pub(crate) fn render_first_page(path: &Path, size: i32) -> Option<gdk_pixbuf::Pixbuf> {
+    crate::hit!("render_first_page");
     let doc = poppler::PopplerDocument::new_from_file(path, None).ok()?;
     let page = doc.get_page(0)?;
     let (page_w, page_h) = page.get_size();
 
-    let size = target_size as f64;
-    let scale = size / page_w.max(page_h);
+    let scale = size as f64 / page_w.max(page_h);
     let render_w = (page_w * scale).round() as i32;
     let render_h = (page_h * scale).round() as i32;
 
@@ -60,7 +70,7 @@ pub(super) fn pdf_thumbnail(
     let stride = surface.stride();
     let data = surface.data().ok()?;
 
-    let pixbuf = gdk_pixbuf::Pixbuf::from_bytes(
+    Some(gdk_pixbuf::Pixbuf::from_bytes(
         &glib::Bytes::from(&*data),
         gdk_pixbuf::Colorspace::Rgb,
         true,
@@ -68,11 +78,5 @@ pub(super) fn pdf_thumbnail(
         width,
         height,
         stride,
-    );
-
-    if let Ok(buffer) = pixbuf.save_to_bufferv("png", &[("compression", "1")]) {
-        store_thumbnail(&buffer, path, cache_path);
-    }
-
-    Some(gdk::Texture::for_pixbuf(&pixbuf))
+    ))
 }

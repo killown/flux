@@ -4885,8 +4885,8 @@ msgstr "名前を提案"
 msgid "Suggest Again"
 msgstr "もう一度提案"
 
-msgid "Names can only be suggested for pictures so far"
-msgstr "今のところ、名前を提案できるのは画像だけです"
+msgid "Names can only be suggested for pictures and documents"
+msgstr "名前を提案できるのは画像と文書だけです"
 
 msgid "Choose a model for this service in Preferences"
 msgstr "設定でこのサービスのモデルを選択してください"
@@ -4897,8 +4897,8 @@ msgstr "このモデルを動かしているクラウドサービス"
 msgid "The connection is not encrypted."
 msgstr "接続は暗号化されていません。"
 
-msgid "Looked at {done} of {total} pictures…"
-msgstr "{total} 枚中 {done} 枚の画像を確認しました…"
+msgid "Looked at {done} of {total} files…"
+msgstr "{total} 個中 {done} 個のファイルを確認しました…"
 
 msgid "Check the names. The pencil changes one, and an empty name keeps the old one."
 msgstr "名前を確認してください。鉛筆ボタンで変更でき、空にすると元の名前のままになります。"
@@ -4906,8 +4906,8 @@ msgstr "名前を確認してください。鉛筆ボタンで変更でき、空
 msgid "Change this name"
 msgstr "この名前を変更"
 
-msgid "The picture could not be read"
-msgstr "画像を読み込めませんでした"
+msgid "The file could not be read"
+msgstr "ファイルを読み込めませんでした"
 
 msgid "The model gave no name"
 msgstr "モデルから名前が返されませんでした"
@@ -4924,8 +4924,8 @@ msgstr "{} のサーバーが応答しません"
 msgid "The server took too long"
 msgstr "サーバーの応答に時間がかかりすぎました"
 
-msgid "Select pictures and rename them together to get names from a model. Works with a model on this computer or with an online service."
-msgstr "複数の画像を選択して名前の変更を開くと、モデルに名前を提案させることができます。このコンピューター上のモデルでも、オンラインサービスでも使えます。"
+msgid "Select pictures or documents and rename them together to get names from a model. Works with a model on this computer or with an online service."
+msgstr "複数の画像や文書を選択して名前の変更を開くと、モデルに名前を提案させることができます。このコンピューター上のモデルでも、オンラインサービスでも使えます。"
 
 msgid "Ollama on this computer"
 msgstr "このコンピューターの Ollama"
@@ -4978,21 +4978,25 @@ msgstr "API キー (キーリングに保存済み)"
 msgid "API key, only if the service needs one"
 msgstr "API キー (サービスに必要な場合のみ)"
 
-msgid "1 picture goes to the model on this computer."
-msgid_plural "{} pictures go to the model on this computer."
-msgstr[0] "{} 枚の画像をこのコンピューターのモデルに渡します。"
+msgid "1 file goes to the model on this computer."
+msgid_plural "{} files go to the model on this computer."
+msgstr[0] "{} 個のファイルをこのコンピューターのモデルに渡します。"
 
 msgid "A smaller copy of 1 picture will be sent to {host}."
 msgid_plural "Smaller copies of {} pictures will be sent to {host}."
 msgstr[0] "{} 枚の画像の縮小コピーを {host} に送信します。"
 
+msgid "The beginning of 1 document will be sent to {host}."
+msgid_plural "The beginning of {} documents will be sent to {host}."
+msgstr[0] "{} 個の文書の冒頭部分を {host} に送信します。"
+
 msgid "1 other file keeps its name."
 msgid_plural "{} other files keep their names."
 msgstr[0] "ほかの {} 個のファイルの名前は変わりません。"
 
-msgid "1 picture got no name: {error}"
-msgid_plural "{} pictures got no name: {error}"
-msgstr[0] "{} 枚の画像に名前を付けられませんでした: {error}"
+msgid "1 file got no name: {error}"
+msgid_plural "{} files got no name: {error}"
+msgstr[0] "{} 個のファイルに名前を付けられませんでした: {error}"
 
 msgid "Works, 1 model"
 msgid_plural "Works, {} models"

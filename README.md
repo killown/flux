@@ -33,7 +33,7 @@ Cold start on a Ryzen 5 5600X, mean of 10 runs:
 - **Servers and drives.** SMB, SFTP, FTP, WebDAV, NFS, MTP and Google Drive, plus encrypted LUKS volumes.
 - **Integrated terminal.** Press `F4`, `cd` somewhere, and the file view follows.
 - **Tags.** Label files and find them with `#tag` or `Ctrl+Shift+T`. Tags use the standard `user.xdg.tags` attribute, so they stay with the file.
-- **Rename with AI.** Select your photos, press `F2`, and let a model name them by what they show. Runs on your computer with Ollama, or with an online service.
+- **Rename with AI.** Select photos, PDFs or documents, press `F2`, and let a model name them by what is in them. Runs on your computer with Ollama, or with an online service.
 - **Preview panel.** Images, video, audio, PDFs, code, Markdown, CSV, Office documents and fonts.
 - **Custom icons and covers.** Set icons per file type, file or folder, including in bulk from the command line.
 - **Show/hide from a keybind.** `flux-fm --toggle`, `--show` and `--hide` control the running window, so one compositor shortcut is enough. `--toggle` and `--show` start Flux if it isn't running.
@@ -52,7 +52,7 @@ Select two or more files and press `F2`. Every new name is previewed before anyt
 
 - **Find and Replace**, with plain text or a regular expression.
 - **New Name**, built from the old name, a number and the date.
-- **AI**, which looks at your pictures and suggests names, so `DSC_0412.jpg` can become `Beach at sunset.jpg`.
+- **AI**, which looks at your pictures and documents and suggests names, so `DSC_0412.jpg` can become `Beach at sunset.jpg` and `scan_003.pdf` can become `Electricity bill March 2026.pdf`.
 
 <p align="center">
   <a href="https://github.com/killown/flux/blob/main/assets/ai_rename.mp4">
@@ -66,7 +66,7 @@ The AI tab is off until you add a service in **Preferences → AI Names**. With 
 ollama pull qwen3-vl:4b-instruct
 ```
 
-LM Studio, OpenAI and any other server with an OpenAI-style API work too. Flux says where the pictures go before sending anything, sends only a reduced copy without metadata, and keeps API keys in the system keyring.
+LM Studio, OpenAI and any other server with an OpenAI-style API work too. Flux says where the files go before sending anything. It sends a reduced copy of a picture without its metadata, or the beginning of a document, and keeps API keys in the system keyring.
 
 ## Install
 

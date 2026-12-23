@@ -1,9 +1,11 @@
 //! Talks to a model server with `curl`.
 
-use crate::domain::model::ai::picture_request;
-use crate::domain::model::ai::{answer_text, error_text, model_names, name_from_answer};
+use crate::domain::model::ai::{
+    answer_text, error_text, model_names, name_from_answer, name_request, Sample,
+};
 use crate::domain::model::{AiConfig, AiService};
 use crate::i18n::tr;
+use crate::infra::excerpt;
 use gtk::gdk;
 use gtk::glib;
 use gtk::prelude::*;
@@ -16,6 +18,10 @@ use tokio::io::AsyncWriteExt;
 /// Longest side of the copy that is sent.
 const PICTURE_SIZE: u32 = 768;
 const JPEG_QUALITY: u8 = 82;
+/// A scanned page needs more detail to be readable.
+const PAGE_SIZE: u32 = 1280;
+/// A PDF with less text than this is taken for a scan.
+const MIN_TEXT: usize = 40;
 /// A local model can take a while, above all for the first file.
 const ANSWER_SECONDS: &str = "300";
 
@@ -25,7 +31,7 @@ pub async fn list_models(service: &AiService, key: Option<&str>) -> Result<Vec<S
     Ok(model_names(&response))
 }
 
-/// Asks for a name for the picture at `path`.
+/// Asks for a name for the picture or document at `path`.
 pub async fn suggest_name(
     config: &AiConfig,
     service: &AiService,
@@ -33,12 +39,12 @@ pub async fn suggest_name(
     path: PathBuf,
 ) -> Result<String, String> {
     crate::hit!("suggest_name");
-    let jpeg = tokio::task::spawn_blocking(move || picture_as_base64(&path))
+    let sample = tokio::task::spawn_blocking(move || sample(&path))
         .await
         .ok()
         .flatten()
-        .ok_or_else(|| tr("The picture could not be read"))?;
-    let request = picture_request(config, service.model.trim(), &jpeg);
+        .ok_or_else(|| tr("The file could not be read"))?;
+    let request = name_request(config, service.model.trim(), &sample);
     let response = call(service, "chat/completions", key, Some(&request)).await?;
     answer_text(&response)
         .and_then(|answer| name_from_answer(answer, config.style))
@@ -138,13 +144,32 @@ fn write_body(body: &Value) -> std::io::Result<tempfile::NamedTempFile> {
     Ok(file)
 }
 
+fn sample(path: &Path) -> Option<Sample> {
+    crate::hit!("sample");
+    if !excerpt::is_document(path) || crate::utils::media::is_visual_media(path).0 {
+        return picture_as_base64(path).map(Sample::Picture);
+    }
+    let text = excerpt::excerpt(path)?;
+    if text.chars().count() < MIN_TEXT {
+        if let Some(page) = crate::utils::media::render_first_page(path, PAGE_SIZE as i32) {
+            let page = gdk::Texture::for_pixbuf(&page);
+            return texture_as_base64(&page, PAGE_SIZE).map(Sample::Picture);
+        }
+    }
+    (!text.is_empty()).then_some(Sample::Text(text))
+}
+
 /// A reduced copy of the picture, without its metadata.
 fn picture_as_base64(path: &Path) -> Option<String> {
     crate::hit!("picture_as_base64");
     // Camera raw files and the like only have a thumbnail.
     let texture = crate::utils::media::decode_preview(path, PICTURE_SIZE)
         .or_else(|| crate::utils::media::generate_thumbnail_sync(path))?;
-    let mut downloader = gdk::TextureDownloader::new(&texture);
+    texture_as_base64(&texture, PICTURE_SIZE)
+}
+
+fn texture_as_base64(texture: &gdk::Texture, size: u32) -> Option<String> {
+    let mut downloader = gdk::TextureDownloader::new(texture);
     downloader.set_format(gdk::MemoryFormat::R8g8b8a8Premultiplied);
     let (pixels, stride) = downloader.download_bytes();
     let (width, height) = (texture.width() as u32, texture.height() as u32);
@@ -154,7 +179,7 @@ fn picture_as_base64(path: &Path) -> Option<String> {
         let rest = 255 - pixels[at + 3];
         image::Rgb([0, 1, 2].map(|i| pixels[at + i].saturating_add(rest)))
     });
-    let picture = image::DynamicImage::from(picture).thumbnail(PICTURE_SIZE, PICTURE_SIZE);
+    let picture = image::DynamicImage::from(picture).thumbnail(size, size);
     let mut jpeg = Vec::new();
     let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, JPEG_QUALITY);
     picture.write_with_encoder(encoder).ok()?;

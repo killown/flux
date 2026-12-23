@@ -27,8 +27,9 @@ pub struct AiTab {
     service: adw::ComboRow,
     button: gtk::Button,
     notice: gtk::Label,
-    /// Position and path of every picture.
-    pictures: Vec<(usize, PathBuf)>,
+    /// Position and path of every file that can get a name.
+    files: Vec<(usize, PathBuf)>,
+    pictures: usize,
     others: usize,
     names: RefCell<Vec<Option<String>>>,
     task: RefCell<Option<Task>>,
@@ -46,12 +47,15 @@ impl Drop for AiTab {
 
 impl AiTab {
     pub fn build(config: AiConfig, items: &[RenameItem]) -> Rc<Self> {
-        let pictures: Vec<(usize, PathBuf)> = items
-            .iter()
-            .enumerate()
-            .filter(|(_, item)| !item.is_dir && crate::utils::media::is_visual_media(&item.path).0)
-            .map(|(i, item)| (i, item.path.clone()))
-            .collect();
+        let mut files = Vec::new();
+        let mut pictures = 0;
+        for (i, item) in items.iter().enumerate().filter(|(_, item)| !item.is_dir) {
+            let is_picture = crate::utils::media::is_visual_media(&item.path).0;
+            if is_picture || crate::infra::excerpt::is_document(&item.path) {
+                pictures += usize::from(is_picture);
+                files.push((i, item.path.clone()));
+            }
+        }
 
         let names: Vec<&str> = config.services.iter().map(service_label).collect();
         let button = gtk::Button::builder()
@@ -82,7 +86,8 @@ impl AiTab {
             service,
             button,
             notice,
-            others: items.len() - pictures.len(),
+            others: items.len() - files.len(),
+            files,
             pictures,
             names: RefCell::new(vec![None; items.len()]),
             task: RefCell::default(),
@@ -173,12 +178,7 @@ impl AiTab {
 
         let config = self.config.borrow().clone();
         let (answers, mut received) = mpsc::unbounded::<Answer>();
-        let task = relm4::spawn(ask_for_names(
-            config,
-            service,
-            self.pictures.clone(),
-            answers,
-        ));
+        let task = relm4::spawn(ask_for_names(config, service, self.files.clone(), answers));
         self.task.replace(Some(task));
 
         let weak = Rc::downgrade(self);
@@ -226,10 +226,10 @@ impl AiTab {
         let Some(service) = self.selected() else {
             return;
         };
-        let count = self.pictures.len();
+        let count = self.files.len();
         let mut problem = true;
         let text = if count == 0 {
-            tr("Names can only be suggested for pictures so far")
+            tr("Names can only be suggested for pictures and documents")
         } else if service.model.trim().is_empty() {
             tr("Choose a model for this service in Preferences")
         } else {
@@ -240,49 +240,58 @@ impl AiTab {
         self.show_notice(&text, false);
     }
 
-    /// Says where the pictures go before anything is sent.
+    /// Says where the files go before anything is sent.
     fn describe_target(&self, service: &AiService) -> String {
-        let count = self.pictures.len();
-        let text = if service.is_local() {
-            ntr(
-                "1 picture goes to the model on this computer.",
-                "{} pictures go to the model on this computer.",
-                count as u64,
-            )
-        } else {
-            ntr(
-                "A smaller copy of 1 picture will be sent to {host}.",
-                "Smaller copies of {} pictures will be sent to {host}.",
-                count as u64,
-            )
+        let count_text = |one, many, count: usize| {
+            ntr(one, many, count as u64).replace("{}", &count.to_string())
         };
-        // Pictures leave through the local server when the model runs elsewhere.
+        let mut lines = Vec::new();
+        if service.is_local() {
+            lines.push(count_text(
+                "1 file goes to the model on this computer.",
+                "{} files go to the model on this computer.",
+                self.files.len(),
+            ));
+        } else {
+            if self.pictures > 0 {
+                lines.push(count_text(
+                    "A smaller copy of 1 picture will be sent to {host}.",
+                    "Smaller copies of {} pictures will be sent to {host}.",
+                    self.pictures,
+                ));
+            }
+            let documents = self.files.len() - self.pictures;
+            if documents > 0 {
+                lines.push(count_text(
+                    "The beginning of 1 document will be sent to {host}.",
+                    "The beginning of {} documents will be sent to {host}.",
+                    documents,
+                ));
+            }
+        }
+        // Files leave through the local server when the model runs elsewhere.
         let host = if service.is_on_loopback() {
             tr("the cloud service behind this model")
         } else {
             service.host().to_string()
         };
-        let mut text = text
-            .replace("{}", &count.to_string())
-            .replace("{host}", &host);
         if !service.is_on_loopback() && !service.is_encrypted() {
-            text = format!("{text}\n{}", tr("The connection is not encrypted."));
+            lines.push(tr("The connection is not encrypted."));
         }
         if self.others > 0 {
-            let others = ntr(
+            lines.push(count_text(
                 "1 other file keeps its name.",
                 "{} other files keep their names.",
-                self.others as u64,
-            );
-            text = format!("{text}\n{}", others.replace("{}", &self.others.to_string()));
+                self.others,
+            ));
         }
-        text
+        lines.join("\n").replace("{host}", &host)
     }
 
     fn show_progress(&self, done: usize) {
-        let text = tr("Looked at {done} of {total} pictures…")
+        let text = tr("Looked at {done} of {total} files…")
             .replace("{done}", &done.to_string())
-            .replace("{total}", &self.pictures.len().to_string());
+            .replace("{total}", &self.files.len().to_string());
         self.show_notice(&text, false);
     }
 
@@ -295,8 +304,8 @@ impl AiTab {
             Some(error) => {
                 let failures = self.failures.get();
                 let text = ntr(
-                    "1 picture got no name: {error}",
-                    "{} pictures got no name: {error}",
+                    "1 file got no name: {error}",
+                    "{} files got no name: {error}",
                     failures as u64,
                 );
                 let text = text.replace("{}", &failures.to_string());
@@ -332,14 +341,14 @@ fn service_label(service: &AiService) -> &str {
 async fn ask_for_names(
     config: AiConfig,
     service: AiService,
-    pictures: Vec<(usize, PathBuf)>,
+    files: Vec<(usize, PathBuf)>,
     answers: mpsc::UnboundedSender<Answer>,
 ) {
     let key = if service.has_key {
         match crate::infra::keyring::lookup_ai_key(&service.url).await {
             Ok(key) => key,
             Err(error) => {
-                for (index, _) in pictures {
+                for (index, _) in files {
                     let _ = answers.unbounded_send((index, Err(error.clone())));
                 }
                 return;
@@ -354,7 +363,7 @@ async fn ask_for_names(
         PARALLEL_REQUESTS
     };
     let (config, service, key) = (&config, &service, key.as_deref());
-    let mut names = futures::stream::iter(pictures)
+    let mut names = futures::stream::iter(files)
         .map(|(index, path)| async move {
             let name = crate::infra::ai::suggest_name(config, service, key, path).await;
             (index, name)

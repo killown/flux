@@ -28,7 +28,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
     let services = adw::PreferencesGroup::builder()
         .title(markup_tr("Services"))
         .description(markup_tr(
-            "Select pictures and rename them together to get names from a model. Works with a model on this computer or with an online service.",
+            "Select pictures or documents and rename them together to get names from a model. Works with a model on this computer or with an online service.",
         ))
         .header_suffix(&add)
         .build();

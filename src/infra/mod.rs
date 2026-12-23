@@ -6,6 +6,7 @@ pub mod archive;
 pub mod bulk_rename;
 pub mod db;
 pub mod downloads;
+pub mod excerpt;
 pub mod fonts;
 pub mod git;
 pub mod inspector;

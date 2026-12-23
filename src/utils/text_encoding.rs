@@ -1,4 +1,27 @@
-//! Text decoding for the peek preview.
+//! Telling text from binary data, and decoding it.
+
+pub(crate) fn is_texty_mime(mime: &str) -> bool {
+    mime.starts_with("text/")
+        || mime.ends_with("+xml")
+        || mime.ends_with("+json")
+        || matches!(
+            mime,
+            "application/json"
+                | "application/xml"
+                | "application/javascript"
+                | "application/x-yaml"
+                | "application/yaml"
+                | "application/toml"
+                | "application/sql"
+                | "application/x-shellscript"
+                | "application/x-sh"
+                | "application/x-desktop"
+                | "application/x-perl"
+                | "application/x-php"
+                | "application/x-ruby"
+                | "application/x-subrip"
+        )
+}
 
 /// A decoded text head plus the encoding label shown in the Details tab.
 pub(crate) struct Decoded {

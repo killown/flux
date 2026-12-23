@@ -60,7 +60,7 @@ The **Search** panel provides a powerful, advanced search interface. It allows y
 
 ## Rename with AI
 
-Not a panel, but worth seeing: the rename window can ask a model to name your pictures by what they show, here with Ollama on the same computer.
+Not a panel, but worth seeing: the rename window can ask a model to name your files by what is in them, here with Ollama on the same computer.
 
 - **Shortcut:** `F2` with two or more files selected, then the **AI** tab
 - **Set up:** add a service in **Preferences → AI Names**
