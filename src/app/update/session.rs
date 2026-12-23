@@ -1,26 +1,30 @@
 //! Saves the open tabs after each change and restores them at startup.
 
 use crate::app::state::FluxApp;
-use std::path::PathBuf;
+use crate::domain::model::SavedTab;
 
 impl FluxApp {
-    /// The open tab paths in tab order and the index of the active tab. The active
-    /// tab's path is read from `current_path`, which is not copied into `tabs` until
-    /// the tab is switched away from.
-    pub fn open_tabs_snapshot(&self) -> (Vec<PathBuf>, usize) {
-        let paths = self
+    /// The open tabs in tab order and the index of the active tab. The active tab is
+    /// read from the live state, which is not copied into `tabs` until the tab is
+    /// switched away from.
+    pub fn open_tabs_snapshot(&self) -> (Vec<SavedTab>, usize) {
+        let tabs = self
             .tabs
             .iter()
             .enumerate()
             .map(|(i, tab)| {
-                if i == self.active_tab_index {
-                    self.current_path.clone()
+                let (path, mode) = if i == self.active_tab_index {
+                    (&self.current_path, self.chosen_view_mode())
                 } else {
-                    tab.current_path.clone()
+                    (&tab.current_path, tab.chosen_view_mode())
+                };
+                SavedTab {
+                    path: path.clone(),
+                    mode: Some(mode),
                 }
             })
             .collect();
-        (paths, self.active_tab_index)
+        (tabs, self.active_tab_index)
     }
 
     /// Writes the open tabs to the state DB when they differ from the last write.

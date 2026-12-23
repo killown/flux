@@ -1,26 +1,27 @@
 use crate::app::state::FluxApp;
-use crate::domain::model::{AppMsg, AppSidebarMsg, NavigationMsg, SearchMsg, TabsMsg, TasksMsg};
+use crate::domain::model::{
+    AppMsg, AppSidebarMsg, NavigationMsg, SavedTab, SearchMsg, TabsMsg, TasksMsg,
+};
 use crate::infra::db::StateManager;
 use crate::ui::constants;
 use gtk::glib;
 use relm4::prelude::*;
-use std::path::PathBuf;
 use std::sync::Arc;
 
 /// The saved tabs that still exist as folders, and the index of the active one.
 /// `None` when nothing usable was saved.
-fn saved_tabs_to_restore(db: &StateManager) -> Option<(Vec<PathBuf>, usize)> {
-    let (paths, active) = db.load_open_tabs();
-    let kept: Vec<(usize, PathBuf)> = paths
+fn saved_tabs_to_restore(db: &StateManager) -> Option<(Vec<SavedTab>, usize)> {
+    let (tabs, active) = db.load_open_tabs();
+    let kept: Vec<(usize, SavedTab)> = tabs
         .into_iter()
         .enumerate()
-        .filter(|(_, p)| p.is_dir())
+        .filter(|(_, tab)| tab.path.is_dir())
         .collect();
     if kept.is_empty() {
         return None;
     }
     let active = kept.iter().position(|(i, _)| *i == active).unwrap_or(0);
-    Some((kept.into_iter().map(|(_, p)| p).collect(), active))
+    Some((kept.into_iter().map(|(_, tab)| tab).collect(), active))
 }
 
 impl FluxApp {
@@ -77,15 +78,15 @@ impl FluxApp {
                 )));
                 s_init.input(AppMsg::Search(SearchMsg::UpdateFilter(tag)));
                 s_init.input(AppMsg::Tabs(TabsMsg::RestoreSession {
-                    paths: Vec::new(),
+                    tabs: Vec::new(),
                     active: 0,
                 }));
-            } else if let Some((paths, active)) = restore {
-                s_init.input(AppMsg::Tabs(TabsMsg::RestoreSession { paths, active }));
+            } else if let Some((tabs, active)) = restore {
+                s_init.input(AppMsg::Tabs(TabsMsg::RestoreSession { tabs, active }));
             } else {
                 s_init.input(AppMsg::Navigation(NavigationMsg::Refresh));
                 s_init.input(AppMsg::Tabs(TabsMsg::RestoreSession {
-                    paths: Vec::new(),
+                    tabs: Vec::new(),
                     active: 0,
                 }));
             }

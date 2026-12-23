@@ -1,3 +1,4 @@
+use crate::app::state::SearchLayout;
 use crate::domain::model::{SortBy, ViewMode};
 use crate::ui::columns::ColumnStrip;
 use crate::ui::FileItem;
@@ -20,6 +21,7 @@ pub struct TabState {
     pub recent_stack: VecDeque<PathBuf>,
     pub is_list_mode: bool,
     pub is_column_mode: bool,
+    pub search_layout: SearchLayout,
     pub sort_by: SortBy,
     pub sort_ascending: bool,
     pub filter: String,
@@ -38,6 +40,10 @@ pub struct TabState {
 }
 
 impl TabState {
+    pub fn chosen_view_mode(&self) -> ViewMode {
+        self.search_layout.chosen_mode(self.is_column_mode)
+    }
+
     pub fn new(id: u64, initial_path: PathBuf, mode: ViewMode, sort_by: SortBy) -> Self {
         crate::hit!("new");
         let is_list_mode = mode != ViewMode::Grid;
@@ -77,6 +83,7 @@ impl TabState {
             recent_stack: VecDeque::with_capacity(30),
             is_list_mode,
             is_column_mode: mode == ViewMode::Columns,
+            search_layout: SearchLayout::new(is_list_mode),
             sort_by,
             sort_ascending: true,
             filter: String::new(),

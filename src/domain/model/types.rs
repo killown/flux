@@ -71,6 +71,14 @@ pub struct PathSegment {
     pub max_chars: i32,
 }
 
+/// A tab as it is saved for the next session.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SavedTab {
+    pub path: std::path::PathBuf,
+    /// `None` when it was saved before tabs had their own mode.
+    pub mode: Option<ViewMode>,
+}
+
 /// How a folder is laid out.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ViewMode {
@@ -81,6 +89,20 @@ pub enum ViewMode {
 }
 
 impl ViewMode {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Grid => "grid",
+            Self::List => "list",
+            Self::Columns => "columns",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        [Self::Grid, Self::List, Self::Columns]
+            .into_iter()
+            .find(|mode| mode.name() == name)
+    }
+
     /// The mode the header button and the shortcut switch to next.
     pub fn next(self) -> Self {
         match self {

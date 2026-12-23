@@ -1,5 +1,6 @@
 //! Typed groups of `FluxApp` session state that hold toolkit handles.
 
+use crate::domain::model::ViewMode;
 use std::path::PathBuf;
 
 /// Session state of the peek-preview feature outside the panel itself: the prefetch cache,
@@ -43,7 +44,55 @@ pub struct SearchState {
     pub just_opened: bool,
 }
 
+/// The part of [`SearchState`] that belongs to one tab.
+#[derive(Debug, Clone, Copy)]
+pub struct SearchLayout {
+    searching: bool,
+    stashed: bool,
+    list_mode: bool,
+    max_columns: u32,
+}
+
+impl SearchLayout {
+    pub fn new(list_mode: bool) -> Self {
+        Self {
+            searching: false,
+            stashed: false,
+            list_mode,
+            max_columns: if list_mode { 1 } else { 20 },
+        }
+    }
+
+    /// The mode picked by the user, which `list_mode` keeps while something else
+    /// forces list mode.
+    pub fn chosen_mode(&self, columns: bool) -> ViewMode {
+        if columns {
+            ViewMode::Columns
+        } else if self.list_mode {
+            ViewMode::List
+        } else {
+            ViewMode::Grid
+        }
+    }
+}
+
 impl SearchState {
+    pub fn layout(&self) -> SearchLayout {
+        SearchLayout {
+            searching: self.content_searching,
+            stashed: self.saved_layout,
+            list_mode: self.saved_list_mode,
+            max_columns: self.saved_max_columns,
+        }
+    }
+
+    pub fn set_layout(&mut self, layout: SearchLayout) {
+        self.content_searching = layout.searching;
+        self.saved_layout = layout.stashed;
+        self.saved_list_mode = layout.list_mode;
+        self.saved_max_columns = layout.max_columns;
+    }
+
     /// Stashes the user's grid layout before a search forces list mode.
     pub fn stash_layout(&mut self, list_mode: bool, max_columns: u32) {
         if !self.saved_layout {
