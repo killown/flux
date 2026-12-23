@@ -6,6 +6,7 @@ fn tab(path: &str, mode: ViewMode) -> SavedTab {
     SavedTab {
         path: path.into(),
         mode: Some(mode),
+        selected: Some(format!("{path}/item").into()),
     }
 }
 
@@ -41,7 +42,7 @@ fn saving_again_replaces_the_previous_tabs() {
 }
 
 #[test]
-fn tabs_saved_without_a_mode_are_kept() {
+fn tabs_saved_by_older_versions_are_kept() {
     let dir = tempdir().unwrap();
     let path = dir.path().join("s.db");
     rusqlite::Connection::open(&path)
@@ -54,6 +55,7 @@ fn tabs_saved_without_a_mode_are_kept() {
     let old = SavedTab {
         path: "/a".into(),
         mode: None,
+        selected: None,
     };
     let db = StateManager::new_with_path(&path).unwrap();
     assert_eq!(db.load_open_tabs(), (vec![old], 0));

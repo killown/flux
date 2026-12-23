@@ -58,6 +58,8 @@ pub struct FluxApp {
     pub open_tabs_persist: bool,
     /// The tabs and active index last written to the state DB, to skip repeat writes.
     pub saved_open_tabs: Option<(Vec<crate::domain::model::SavedTab>, usize)>,
+    /// A write for a changed selection is already scheduled.
+    pub open_tabs_save_armed: bool,
     /// Manages bounded concurrency and viewport-based cancellation tokens for lazy thumbnail generation tasks.
     pub thumbnail_manager: Arc<crate::infra::thumbnails::ThumbnailTaskManager>,
     /// Line number of the item targeted by the last context menu. 0 when not a content-search hit.

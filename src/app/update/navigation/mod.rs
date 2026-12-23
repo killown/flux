@@ -88,6 +88,7 @@ pub(super) fn handle(
             new_position,
         }) => app.handle_tab_reordered(moved_id, new_position),
         AppMsg::Tabs(TabsMsg::CloseTab(index_opt)) => app.handle_close_tab(index_opt, sender),
+        AppMsg::Tabs(TabsMsg::SaveOpenTabs) => app.save_open_tabs(),
         AppMsg::Tabs(TabsMsg::NextTab) => app.handle_next_tab(),
         AppMsg::Tabs(TabsMsg::PrevTab) => app.handle_prev_tab(),
         AppMsg::Navigation(NavigationMsg::Refresh) => {

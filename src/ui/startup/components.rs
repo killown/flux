@@ -156,6 +156,7 @@ impl FluxApp {
             next_tab_id: 1,
             open_tabs_persist: false,
             saved_open_tabs: None,
+            open_tabs_save_armed: false,
             files,
             sidebar,
             breadcrumbs,

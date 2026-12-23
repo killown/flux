@@ -77,6 +77,7 @@ pub struct SavedTab {
     pub path: std::path::PathBuf,
     /// `None` when it was saved before tabs had their own mode.
     pub mode: Option<ViewMode>,
+    pub selected: Option<std::path::PathBuf>,
 }
 
 /// How a folder is laid out.

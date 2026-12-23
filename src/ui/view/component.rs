@@ -948,6 +948,10 @@ impl SimpleAsyncComponent for FluxApp {
         self.persist_open_tabs();
     }
 
+    fn shutdown(&mut self, _widgets: &mut Self::Widgets, _output: relm4::Sender<Self::Output>) {
+        self.save_open_tabs();
+    }
+
     /// Initializes the Flux application component, setting up state, UI widgets, and system monitors.
     async fn init(
         init: Self::Init,

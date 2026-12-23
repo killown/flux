@@ -12,13 +12,15 @@ impl StateManager {
         crate::hit!("load_open_tabs");
         let conn = self.conn.lock().unwrap();
         let tabs: Vec<SavedTab> = conn
-            .prepare("SELECT path, mode FROM open_tabs ORDER BY pos")
+            .prepare("SELECT path, mode, selected FROM open_tabs ORDER BY pos")
             .and_then(|mut stmt| {
                 stmt.query_map([], |r| {
                     let mode: Option<String> = r.get(1)?;
+                    let selected: Option<Vec<u8>> = r.get(2)?;
                     Ok(SavedTab {
                         path: PathBuf::from(OsString::from_vec(r.get(0)?)),
                         mode: mode.as_deref().and_then(ViewMode::from_name),
+                        selected: selected.map(|b| PathBuf::from(OsString::from_vec(b))),
                     })
                 })
                 .map(|rows| rows.flatten().collect())
@@ -41,13 +43,15 @@ impl StateManager {
         let tx = conn.transaction()?;
         tx.execute("DELETE FROM open_tabs", [])?;
         {
-            let mut insert =
-                tx.prepare("INSERT INTO open_tabs (pos, path, mode) VALUES (?1, ?2, ?3)")?;
+            let mut insert = tx.prepare(
+                "INSERT INTO open_tabs (pos, path, mode, selected) VALUES (?1, ?2, ?3, ?4)",
+            )?;
             for (pos, tab) in tabs.iter().enumerate() {
                 insert.execute(params![
                     pos as i64,
                     tab.path.as_os_str().as_bytes(),
-                    tab.mode.map(ViewMode::name)
+                    tab.mode.map(ViewMode::name),
+                    tab.selected.as_ref().map(|p| p.as_os_str().as_bytes())
                 ])?;
             }
         }

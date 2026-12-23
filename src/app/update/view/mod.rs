@@ -25,6 +25,7 @@ pub(super) fn handle(
     match msg {
         AppMsg::View(ViewMsg::SelectionChanged { tab_id }) => {
             app.handle_selection_changed(tab_id, sender);
+            app.remember_selection(tab_id);
             app.sync_column_child();
             // Keep the contextual-actions panel in sync with the selection while open.
             if app.panels.actions.visible {

@@ -1,5 +1,5 @@
 use super::state::TabState;
-use crate::app::state::{FluxApp, SearchLayout};
+use crate::app::state::{FluxApp, PendingPick, SearchLayout};
 use crate::domain::model::{AppMsg, SavedTab, ThumbnailsMsg, ViewMode};
 use gtk::prelude::*;
 use relm4::prelude::*;
@@ -17,6 +17,14 @@ impl FluxApp {
         self.is_column_mode = mode == ViewMode::Columns;
         self.search.set_layout(SearchLayout::new(self.is_list_mode));
         crate::app::menubar::sync_view_mode(mode);
+    }
+
+    /// Selects the item saved with the active tab as soon as its folder has loaded.
+    fn pick_saved_selection(&mut self) {
+        self.pending_pick = self.tabs[self.active_tab_index]
+            .selected
+            .clone()
+            .map(|path| PendingPick::new(Some(path), false));
     }
 
     /// Copies the live state into the active tab. Call it before another tab takes over.
@@ -147,11 +155,17 @@ impl FluxApp {
         crate::hit!("handle_restore_session");
         let default_mode = self.view_mode();
         let mut tabs = tabs.into_iter();
-        if let Some(SavedTab { path: first, mode }) = tabs.next() {
+        if let Some(SavedTab {
+            path: first,
+            mode,
+            selected,
+        }) = tabs.next()
+        {
             // Tab 0 is the active tab. Its path is kept both in `current_path` and in
             // its TabState, because a switch away copies `current_path` into the tab.
             self.current_path = first.clone();
             self.tabs[0].current_path = first.clone();
+            self.tabs[0].selected = selected;
             // A switch away copies the mode into the tab too.
             self.start_tab_layout(mode.unwrap_or(default_mode));
             // The startup tab was labelled after the home folder. Relabel it now, so the
@@ -163,12 +177,18 @@ impl FluxApp {
             self.tabs[0].title = title.clone();
             self.tab_view.nth_page(0).set_title(&title);
             if active == 0 {
+                self.pick_saved_selection();
                 self.load_path(first, sender);
             } else {
                 self.tabs[0].is_initialized = false;
             }
 
-            for SavedTab { path, mode } in tabs {
+            for SavedTab {
+                path,
+                mode,
+                selected,
+            } in tabs
+            {
                 self.next_tab_id += 1;
                 let tab_id = self.next_tab_id;
                 let mut new_tab = TabState::new(
@@ -178,6 +198,7 @@ impl FluxApp {
                     self.config.ui.default_sort,
                 );
                 new_tab.is_initialized = false;
+                new_tab.selected = selected;
                 self.wire_tab_signals(&mut new_tab, sender);
 
                 let title = new_tab.title.clone();
@@ -240,6 +261,7 @@ impl FluxApp {
         }
 
         if needs_initial_load {
+            self.pick_saved_selection();
             self.load_path(target_path, sender);
         } else {
             // Immediately evaluate visible items and trigger pending thumbnail tasks for the active tab
@@ -308,6 +330,7 @@ impl FluxApp {
                 }
 
                 if needs_initial_load {
+                    self.pick_saved_selection();
                     self.load_path(target_path, sender);
                 }
             }

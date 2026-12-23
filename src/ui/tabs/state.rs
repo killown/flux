@@ -26,6 +26,8 @@ pub struct TabState {
     pub sort_ascending: bool,
     pub filter: String,
     pub selection_status: String,
+    /// The selected item, saved with the tab and selected again once it loads.
+    pub selected: Option<PathBuf>,
     pub is_initialized: bool,
     pub scroll_offset: f64,
     pub files: TypedGridView<FileItem, gtk::MultiSelection>,
@@ -88,6 +90,7 @@ impl TabState {
             sort_ascending: true,
             filter: String::new(),
             selection_status: String::new(),
+            selected: None,
             is_initialized: false,
             scroll_offset: 0.0,
             files,

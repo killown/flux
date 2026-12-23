@@ -23,6 +23,8 @@ pub enum TabsMsg {
         tabs: Vec<crate::domain::model::SavedTab>,
         active: usize,
     },
+    /// Writes the open tabs to the state DB.
+    SaveOpenTabs,
     /// Cycles to the next tab in sequential order.
     NextTab,
     /// Cycles to the previous tab in reverse sequential order.

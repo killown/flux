@@ -59,7 +59,8 @@ const SCHEMA: &str = "
         CREATE TABLE IF NOT EXISTS open_tabs (
             pos INTEGER PRIMARY KEY,
             path BLOB NOT NULL,
-            mode TEXT
+            mode TEXT,
+            selected BLOB
         );
         CREATE TABLE IF NOT EXISTS open_tabs_state (
             id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -67,10 +68,15 @@ const SCHEMA: &str = "
         );
 ";
 
-/// Databases from before tabs had their own view mode lack the column.
-fn add_open_tabs_mode(conn: &Connection) -> Result<()> {
-    if conn.prepare("SELECT mode FROM open_tabs").is_err() {
-        conn.execute_batch("ALTER TABLE open_tabs ADD COLUMN mode TEXT")?;
+/// Adds the columns that older databases lack.
+fn upgrade_open_tabs(conn: &Connection) -> Result<()> {
+    for (column, kind) in [("mode", "TEXT"), ("selected", "BLOB")] {
+        if conn
+            .prepare(&format!("SELECT {column} FROM open_tabs"))
+            .is_err()
+        {
+            conn.execute_batch(&format!("ALTER TABLE open_tabs ADD COLUMN {column} {kind}"))?;
+        }
     }
     Ok(())
 }
@@ -99,7 +105,7 @@ impl StateManager {
         {
             crate::hit!("new_with_path:schema");
             conn.execute_batch(SCHEMA)?;
-            add_open_tabs_mode(&conn)?;
+            upgrade_open_tabs(&conn)?;
         }
 
         Ok(Self {
