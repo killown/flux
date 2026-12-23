@@ -47,17 +47,6 @@ pub(super) fn install_css() {
     );
 }
 
-/// First icon of `names` that the current theme has, so a missing glyph never leaves a blank button.
-pub(super) fn first_available_icon(names: &[&str]) -> String {
-    let theme = gtk::gdk::Display::default().map(|d| gtk::IconTheme::for_display(&d));
-    names
-        .iter()
-        .find(|n| theme.as_ref().is_some_and(|t| t.has_icon(n)))
-        .or(names.last())
-        .map(|n| n.to_string())
-        .unwrap_or_default()
-}
-
 pub(super) fn flat_icon_button(icon: &str, tip: &str) -> gtk::Button {
     gtk::Button::builder()
         .icon_name(icon)

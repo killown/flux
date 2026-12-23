@@ -415,7 +415,7 @@ impl SimpleAsyncComponent for FluxApp {
 
                                 /// Cancellation button for content search operations.
                                 append = &gtk::Button {
-                                    set_icon_name: "process-stop-symbolic",
+                                    set_icon_name: "flux-process-stop-symbolic",
                                     add_css_class: constants::DESTRUCTIVE_ACTION_CLASS,
                                     #[watch]
                                     set_visible: model.search.content_searching,
@@ -435,7 +435,7 @@ impl SimpleAsyncComponent for FluxApp {
                                     set_halign: gtk::Align::Center,
                                     set_width_request: constants::SEARCH_ENTRY_WIDTH_REQUEST,
                                     set_placeholder_text: Some(&tr("Patterns: *.py, image/*, audio/*")),
-                                    set_secondary_icon_name: Some("edit-clear-symbolic"),
+                                    set_secondary_icon_name: Some("flux-edit-clear-symbolic"),
                                     set_secondary_icon_tooltip_text: Some(&tr("Clear filter")),
 
                                     connect_map => |e| { e.grab_focus(); },
@@ -523,7 +523,7 @@ impl SimpleAsyncComponent for FluxApp {
                             set_tooltip_text: Some(&model.recents_tooltip),
 
                             #[wrap(Some)]
-                            set_child = &icon_row("edit-clear-symbolic") -> gtk::Box {
+                            set_child = &icon_row("flux-edit-clear-symbolic") -> gtk::Box {
                                 gtk::Label {
                                     #[watch]
                                     set_label: &model.recents_label,
@@ -544,9 +544,9 @@ impl SimpleAsyncComponent for FluxApp {
                         pack_end = &build_list_toggle(&sender) -> gtk::ToggleButton {
                             #[watch]
                             set_icon_name: if model.is_column_mode {
-                                "view-dual-symbolic"
+                                "flux-view-dual-symbolic"
                             } else {
-                                "view-list-symbolic"
+                                "flux-view-list-symbolic"
                             },
                             #[watch]
                             set_active: model.is_list_mode,
@@ -690,7 +690,7 @@ impl SimpleAsyncComponent for FluxApp {
                                         set_visible: model.archive.locked,
 
                                         gtk::Image {
-                                            set_icon_name: Some("changes-prevent-symbolic"),
+                                            set_icon_name: Some("flux-changes-prevent-symbolic"),
                                             set_pixel_size: 64,
                                             add_css_class: "dim-label",
                                         },
@@ -708,7 +708,7 @@ impl SimpleAsyncComponent for FluxApp {
 
                                     // No Results Found status page shown when search/filter returns nothing.
                                     add_overlay = &adw::StatusPage {
-                                        set_icon_name: Some("system-search-symbolic"),
+                                        set_icon_name: Some("flux-system-search-symbolic"),
                                         set_title: &crate::i18n::markup_tr("No Results Found"),
                                         set_description: Some(&crate::i18n::markup_tr("No matching files found in this location.")),
                                         set_vexpand: true,
@@ -837,7 +837,7 @@ impl SimpleAsyncComponent for FluxApp {
                         gtk::Button {
                             #[watch]
                             set_visible: model.show_transfer_button(),
-                            set_icon_name: "dialog-information-symbolic",
+                            set_icon_name: "flux-dialog-information-symbolic",
                             set_label: crate::i18n::tr(" Show Progress").as_str(),
                             set_tooltip_text: Some(crate::i18n::tr("Open transfer progress dialog").as_str()),
                             add_css_class: "flat",
@@ -848,7 +848,7 @@ impl SimpleAsyncComponent for FluxApp {
                         gtk::Button {
                             #[watch]
                             set_visible: model.task_queue.summary().is_some(),
-                            set_icon_name: "process-stop-symbolic",
+                            set_icon_name: "flux-process-stop-symbolic",
                             set_tooltip_text: Some(&crate::i18n::markup_tr("Cancel all transfers")),
                             add_css_class: constants::DESTRUCTIVE_ACTION_CLASS,
                             set_valign: gtk::Align::Center,

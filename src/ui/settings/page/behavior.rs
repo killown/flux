@@ -10,7 +10,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
     relm4::view! {
         page = adw::PreferencesPage {
             set_title: &crate::i18n::markup_tr("Behavior"),
-            set_icon_name: Some("emblem-system-symbolic"),
+            set_icon_name: Some("flux-emblem-system-symbolic"),
 
             add = &adw::PreferencesGroup {
                 set_title: &crate::i18n::markup_tr("File Operations"),

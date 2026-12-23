@@ -414,7 +414,7 @@ impl FactoryComponent for SidebarPlace {
                     set_hexpand: true,
                     gtk::Image {
                         #[watch]
-                        set_icon_name: Some(&self.icon),
+                        set_icon_name: Some(&crate::utils::icon::bundled_icon(&self.icon)),
                         set_icon_size: gtk::IconSize::Inherit,
                     },
                     gtk::Label {
@@ -428,7 +428,7 @@ impl FactoryComponent for SidebarPlace {
                     gtk::Button {
                         #[wrap(Some)]
                         set_child = &gtk::Image {
-                            set_icon_name: Some("media-eject"),
+                            set_icon_name: Some("flux-media-eject-symbolic"),
                             set_icon_size: gtk::IconSize::Inherit,
                         },
                         #[watch]

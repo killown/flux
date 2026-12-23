@@ -91,11 +91,11 @@ impl SimpleComponent for MenuEditor {
 
         let header = adw::HeaderBar::new();
         let add_btn = gtk::Button::builder()
-            .icon_name("list-add-symbolic")
+            .icon_name("flux-list-add-symbolic")
             .tooltip_text(tr("Add new entry  (Ctrl+N)").as_str())
             .build();
         let new_menu_btn = gtk::Button::builder()
-            .icon_name("document-new-symbolic")
+            .icon_name("flux-document-new-symbolic")
             .tooltip_text(tr("Create menu config").as_str())
             .build();
         let save_btn = gtk::Button::builder()

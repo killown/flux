@@ -64,14 +64,14 @@ pub fn build_search_panel(initial_width: i32, sender: AsyncComponentSender<FluxA
     panel.add_css_class("sidebar");
 
     let reset_btn = gtk::Button::builder()
-        .icon_name("edit-clear-symbolic")
+        .icon_name("flux-edit-clear-symbolic")
         .css_classes(["flat", "circular"])
         .valign(gtk::Align::Center)
         .tooltip_text(tr("Clear filter"))
         .build();
 
     let save_tag_btn = gtk::Button::builder()
-        .icon_name("tag-symbolic")
+        .icon_name("flux-tag-symbolic")
         .css_classes(["flat", "circular"])
         .valign(gtk::Align::Center)
         .tooltip_text(save_as_tag_tooltip(false))
@@ -88,7 +88,7 @@ pub fn build_search_panel(initial_width: i32, sender: AsyncComponentSender<FluxA
     {
         let s = sender.clone();
         let header = panel_header(
-            Some("system-search-symbolic"),
+            Some("flux-system-search-symbolic"),
             &tr("Search"),
             &[
                 reset_btn.clone().upcast::<gtk::Widget>(),
@@ -118,7 +118,7 @@ pub fn build_search_panel(initial_width: i32, sender: AsyncComponentSender<FluxA
         .visible(false)
         .build();
 
-    let error_icon = gtk::Image::from_icon_name("dialog-warning-symbolic");
+    let error_icon = gtk::Image::from_icon_name("flux-dialog-warning-symbolic");
     let error_label = gtk::Label::builder()
         .label("")
         .css_classes(["dim-label"])

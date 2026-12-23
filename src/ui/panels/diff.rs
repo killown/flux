@@ -166,7 +166,7 @@ pub fn build_diff_panel(
     panel.add_css_class("sidebar");
 
     let copy_btn = gtk::Button::builder()
-        .icon_name("edit-copy-symbolic")
+        .icon_name("flux-edit-copy-symbolic")
         .css_classes(["flat", "circular"])
         .valign(gtk::Align::Center)
         .tooltip_text(tr("Copy Diff to Clipboard"))
@@ -192,7 +192,7 @@ pub fn build_diff_panel(
     {
         let s = sender.clone();
         let header = panel_header(
-            Some("text-x-generic-symbolic"),
+            Some("flux-text-x-generic-symbolic"),
             &tr("Git Diff"),
             &[copy_btn.upcast::<gtk::Widget>()],
             move || s.input(AppMsg::Git(GitMsg::ToggleDiffPanel)),

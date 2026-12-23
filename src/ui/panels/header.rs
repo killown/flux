@@ -32,7 +32,7 @@ pub fn panel_header(
     }
 
     let close_btn = gtk::Button::builder()
-        .icon_name("window-close-symbolic")
+        .icon_name("flux-window-close-symbolic")
         .css_classes(["flat", "circular"])
         .valign(gtk::Align::Center)
         .tooltip_text(crate::i18n::tr("Close"))

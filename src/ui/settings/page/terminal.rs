@@ -8,7 +8,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
     relm4::view! {
         page = adw::PreferencesPage {
             set_title: &crate::i18n::markup_tr("Terminal"),
-            set_icon_name: Some("utilities-terminal-symbolic"),
+            set_icon_name: Some("flux-utilities-terminal-symbolic"),
 
             add = &adw::PreferencesGroup {
                 set_title: &crate::i18n::markup_tr("Appearance & Execution"),

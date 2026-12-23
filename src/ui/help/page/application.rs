@@ -29,7 +29,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
 
     page(
         &tr("Application"),
-        "application-default-icon-symbolic",
+        "flux-application-default-icon-symbolic",
         vec![g],
     )
 }

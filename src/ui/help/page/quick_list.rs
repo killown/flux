@@ -25,5 +25,5 @@ pub fn build(_config: &Config) -> adw::PreferencesPage {
         ],
     );
 
-    page(&tr("Quick List"), "view-list-symbolic", vec![g])
+    page(&tr("Quick List"), "flux-view-list-symbolic", vec![g])
 }

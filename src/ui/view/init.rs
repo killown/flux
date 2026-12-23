@@ -306,7 +306,9 @@ impl FluxApp {
             .css_classes(["sidebar-pin-zone"])
             .visible(false)
             .build();
-        let pin_icon = gtk::Image::builder().icon_name("list-add-symbolic").build();
+        let pin_icon = gtk::Image::builder()
+            .icon_name("flux-list-add-symbolic")
+            .build();
         let pin_label = gtk::Label::builder()
             .label(tr("Pin to Sidebar"))
             .halign(gtk::Align::Start)
@@ -641,7 +643,7 @@ impl FluxApp {
         }
     }
 
-    /// Applies window size, maximize state, resources and the terminal widget.
+    /// Applies window size, maximize state and the terminal widget.
     pub(super) fn setup_window(model: &FluxApp, widgets: &FluxAppWidgets, root: &adw::Window) {
         crate::hit!("setup_window");
         root.set_default_size(
@@ -652,10 +654,6 @@ impl FluxApp {
         if model.config.ui.start_maximized {
             root.maximize();
         }
-
-        root.connect_realize(|_| {
-            crate::utils::helpers::register_resources();
-        });
 
         let terminal_widget = model.term.widget.drawing_area.clone();
         terminal_widget.add_css_class("flux-terminal-area");

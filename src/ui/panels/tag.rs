@@ -117,7 +117,7 @@ pub fn build_tag_panel(
                     .build();
 
                 let menu_button = gtk::MenuButton::builder()
-                    .icon_name("view-more-symbolic")
+                    .icon_name("flux-view-more-symbolic")
                     .css_classes(["flat", "circular"])
                     .valign(gtk::Align::Center)
                     .tooltip_text(tr("Tag options"))
@@ -135,7 +135,7 @@ pub fn build_tag_panel(
 
                 let apply_item = gtk::Button::builder().css_classes(["flat"]).build();
                 let apply_content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-                apply_content.append(&gtk::Image::from_icon_name("list-add-symbolic"));
+                apply_content.append(&gtk::Image::from_icon_name("flux-list-add-symbolic"));
                 apply_content.append(&gtk::Label::new(Some(&tr("Apply to selection"))));
                 apply_item.set_child(Some(&apply_content));
                 {
@@ -153,7 +153,7 @@ pub fn build_tag_panel(
 
                 let remove_item = gtk::Button::builder().css_classes(["flat"]).build();
                 let remove_content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-                remove_content.append(&gtk::Image::from_icon_name("list-remove-symbolic"));
+                remove_content.append(&gtk::Image::from_icon_name("flux-list-remove-symbolic"));
                 remove_content.append(&gtk::Label::new(Some(&tr("Remove from selection"))));
                 remove_item.set_child(Some(&remove_content));
                 {
@@ -171,7 +171,7 @@ pub fn build_tag_panel(
 
                 let pin_item = gtk::Button::builder().css_classes(["flat"]).build();
                 let pin_content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-                pin_content.append(&gtk::Image::from_icon_name("bookmark-new-symbolic"));
+                pin_content.append(&gtk::Image::from_icon_name("flux-bookmark-new-symbolic"));
                 pin_content.append(&gtk::Label::new(Some(&tr("Pin to Sidebar"))));
                 pin_item.set_child(Some(&pin_content));
                 {
@@ -193,7 +193,7 @@ pub fn build_tag_panel(
                     .css_classes(["flat", "destructive-action"])
                     .build();
                 let delete_content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-                delete_content.append(&gtk::Image::from_icon_name("user-trash-symbolic"));
+                delete_content.append(&gtk::Image::from_icon_name("flux-user-trash-symbolic"));
                 delete_content.append(&gtk::Label::new(Some(&tr("Delete tag globally"))));
                 delete_item.set_child(Some(&delete_content));
                 {

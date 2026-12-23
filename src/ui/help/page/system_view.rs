@@ -16,7 +16,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
                 &sc(config, |s| s.toggle_folders_first.clone(), "F3"),
             ),
             row(
-                &tr("Toggle embedded terminal (bottom pane, sidebar, or full window — see Settings → Terminal)"),
+                &tr("Toggle embedded terminal (bottom pane, sidebar, or full window - see Settings → Terminal)"),
                 "F4",
             ),
             row(
@@ -66,5 +66,5 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
         ],
     );
 
-    page(&tr("System & View"), "view-grid-symbolic", vec![g])
+    page(&tr("System & View"), "flux-view-grid-symbolic", vec![g])
 }

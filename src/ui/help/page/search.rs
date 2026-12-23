@@ -52,7 +52,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
 
     page(
         &tr("Search"),
-        "search-symbolic",
+        "flux-search-symbolic",
         vec![search_group, filter_group, content_group],
     )
 }

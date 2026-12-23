@@ -15,7 +15,7 @@ use super::pdf::PDF_GUTTER;
 use super::registry;
 use super::state::{Mode, State};
 use super::text::body_font_family;
-use super::widgets::{first_available_icon, flat_icon_button, info_clamp, install_css};
+use super::widgets::{flat_icon_button, info_clamp, install_css};
 use super::zoom::ZOOM_STEP;
 use crate::app::state::FluxApp;
 use crate::domain::model::{AppMsg, AppSidebarMsg, FileOpsMsg, PreviewMsg, SearchMsg, ViewMsg};
@@ -49,8 +49,8 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
         .orientation(gtk::Orientation::Horizontal)
         .spacing(4)
         .build();
-    let prev_btn = flat_icon_button("go-previous-symbolic", &tr("Previous page"));
-    let next_btn = flat_icon_button("go-next-symbolic", &tr("Next page"));
+    let prev_btn = flat_icon_button("flux-go-previous-symbolic", &tr("Previous page"));
+    let next_btn = flat_icon_button("flux-go-next-symbolic", &tr("Next page"));
     let page_spin = gtk::SpinButton::with_range(1.0, 1.0, 1.0);
     page_spin.set_numeric(true);
     page_spin.set_width_chars(3);
@@ -62,28 +62,28 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
     nav_box.set_visible(false);
 
     let wrap_btn = gtk::ToggleButton::builder()
-        .icon_name("format-justify-fill-symbolic")
+        .icon_name("flux-format-justify-fill-symbolic")
         .tooltip_text(tr("Wrap lines"))
         .css_classes(["flat"])
         .visible(false)
         .build();
     let invert_btn = gtk::ToggleButton::builder()
-        .icon_name("weather-clear-night-symbolic")
+        .icon_name("flux-weather-clear-night-symbolic")
         .tooltip_text(tr("Invert colors"))
         .css_classes(["flat"])
         .visible(false)
         .build();
     let md_source_btn = gtk::ToggleButton::builder()
-        .icon_name("text-x-generic-symbolic")
+        .icon_name("flux-text-x-generic-symbolic")
         .tooltip_text(tr("Toggle Markdown source"))
         .css_classes(["flat"])
         .visible(false)
         .build();
     let install_font_btn =
-        flat_icon_button("system-software-install-symbolic", &tr("Install font"));
+        flat_icon_button("flux-system-software-install-symbolic", &tr("Install font"));
     install_font_btn.set_visible(false);
-    let zoom_out = flat_icon_button("zoom-out-symbolic", &tr("Zoom out"));
-    let zoom_in = flat_icon_button("zoom-in-symbolic", &tr("Zoom in"));
+    let zoom_out = flat_icon_button("flux-zoom-out-symbolic", &tr("Zoom out"));
+    let zoom_in = flat_icon_button("flux-zoom-in-symbolic", &tr("Zoom in"));
     let zoom_btn = gtk::Button::builder()
         .label("100%")
         .tooltip_text(tr("Reset zoom"))
@@ -91,45 +91,40 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
         .build();
 
     let details_toggle = gtk::ToggleButton::builder()
-        .icon_name("dialog-information-symbolic")
+        .icon_name("flux-dialog-information-symbolic")
         .tooltip_text(tr("Show file details"))
         .css_classes(["flat"])
         .build();
 
     let wide_btn = gtk::ToggleButton::builder()
-        .icon_name("view-dual-symbolic")
+        .icon_name("flux-view-dual-symbolic")
         .tooltip_text(tr("Always open preview wide (F11)"))
         .css_classes(["flat"])
         .active(crate::utils::load_config().ui.wide_preview)
         .build();
 
-    let fullscreen_btn = flat_icon_button(
-        &first_available_icon(&["view-fullscreen-symbolic", "zoom-fit-best-symbolic"]),
-        &tr("Full screen"),
-    );
+    let fullscreen_btn = flat_icon_button("flux-view-fullscreen-symbolic", &tr("Full screen"));
 
     // Only shown while a video or audio file is previewed (see `apply`).
     let mute_btn = gtk::ToggleButton::builder()
-        .icon_name("audio-volume-high-symbolic")
+        .icon_name("flux-audio-volume-high-symbolic")
         .tooltip_text(tr("Mute media (until the preview is closed)"))
         .css_classes(["flat"])
         .visible(false)
         .build();
 
     let mime_filter_btn = gtk::ToggleButton::builder()
-        .icon_name("system-search-symbolic")
+        .icon_name("flux-system-search-symbolic")
         .tooltip_text(tr("Show only files of this type (Ctrl+M)"))
         .css_classes(["flat"])
         .build();
 
     // Only shown while a video or audio file is previewed (see `apply`).
     // Off shows "repeat" (media loops by default), on shows "play in sequence".
-    let playlist_icon_off =
-        first_available_icon(&["media-playlist-repeat-symbolic", "view-refresh-symbolic"]);
-    let playlist_icon_on =
-        first_available_icon(&["media-playlist-consecutive-symbolic", "view-list-symbolic"]);
+    let playlist_icon_off = "flux-media-playlist-repeat-symbolic";
+    let playlist_icon_on = "flux-media-playlist-consecutive-symbolic";
     let playlist_btn = gtk::ToggleButton::builder()
-        .icon_name(playlist_icon_off.as_str())
+        .icon_name(playlist_icon_off)
         .tooltip_text(tr("Playlist mode: play the next item when playback ends"))
         .css_classes(["flat"])
         .visible(false)
@@ -146,7 +141,7 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
         .build();
 
     let empty = adw::StatusPage::builder()
-        .icon_name("eye-open-symbolic")
+        .icon_name("flux-eye-open-symbolic")
         .title(tr("No preview"))
         .description(tr("Select an item to preview."))
         .build();
@@ -160,7 +155,7 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
     stack.add_named(&loading, Some("loading"));
 
     let nopreview = adw::StatusPage::builder()
-        .icon_name("text-x-generic-symbolic")
+        .icon_name("flux-text-x-generic-symbolic")
         .title(tr("No preview available"))
         .build();
     stack.add_named(&nopreview, Some("nopreview"));
@@ -193,7 +188,7 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
         .margin_end(16)
         .build();
     let audio_icon = gtk::Image::builder()
-        .icon_name("audio-x-generic-symbolic")
+        .icon_name("flux-audio-x-generic-symbolic")
         .pixel_size(128)
         .vexpand(true)
         .css_classes(["dim-label"])
@@ -217,8 +212,11 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
         .label(tr("Play"))
         .css_classes(["pill", "suggested-action"])
         .build();
-    let audio_back = flat_icon_button("media-seek-backward-symbolic", &tr("Back 10 seconds"));
-    let audio_fwd = flat_icon_button("media-seek-forward-symbolic", &tr("Forward 10 seconds"));
+    let audio_back = flat_icon_button("flux-media-seek-backward-symbolic", &tr("Back 10 seconds"));
+    let audio_fwd = flat_icon_button(
+        "flux-media-seek-forward-symbolic",
+        &tr("Forward 10 seconds"),
+    );
     let audio_time = gtk::Label::builder()
         .label("0:00")
         .css_classes(["dim-label", "numeric"])
@@ -260,7 +258,9 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
         .halign(gtk::Align::Center)
         .margin_bottom(16)
         .build();
-    audio_vol_row.append(&gtk::Image::from_icon_name("audio-volume-high-symbolic"));
+    audio_vol_row.append(&gtk::Image::from_icon_name(
+        "flux-audio-volume-high-symbolic",
+    ));
     audio_vol_row.append(&audio_vol);
 
     let audio_box = gtk::Box::builder()
@@ -446,13 +446,13 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
         &stack,
         Some("preview"),
         &tr("Preview"),
-        "view-compact-symbolic",
+        "flux-view-compact-symbolic",
     );
     view_stack.add_titled_with_icon(
         &details_scroller,
         Some("details"),
         &tr("Details"),
-        "dialog-information-symbolic",
+        "flux-dialog-information-symbolic",
     );
     // Left unparented on purpose, the window header hosts it as part of
     // the `preview-switcher` stack page.
@@ -462,8 +462,8 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
         .halign(gtk::Align::Center)
         .build();
 
-    let menu_btn = flat_icon_button("view-more-symbolic", &tr("Menu"));
-    let actions_btn = flat_icon_button("system-run-symbolic", &tr("Contextual actions"));
+    let menu_btn = flat_icon_button("flux-view-more-symbolic", &tr("Menu"));
+    let actions_btn = flat_icon_button("flux-system-run-symbolic", &tr("Contextual actions"));
     attach_menu_button(&menu_btn, sender.clone(), false);
     attach_menu_button(&actions_btn, sender.clone(), true);
 
@@ -489,7 +489,7 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
     let header = {
         let s = sender.clone();
         let header = panel_header(
-            Some("view-compact-symbolic"),
+            Some("flux-view-compact-symbolic"),
             &tr("Preview"),
             &extras,
             move || s.input(AppMsg::Preview(PreviewMsg::TogglePreview)),
@@ -526,17 +526,17 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
     mute_btn.connect_toggled(|b| {
         PREVIEW_MUTED.store(b.is_active(), Ordering::SeqCst);
         b.set_icon_name(if b.is_active() {
-            "audio-volume-muted-symbolic"
+            "flux-audio-volume-muted-symbolic"
         } else {
-            "audio-volume-high-symbolic"
+            "flux-audio-volume-high-symbolic"
         });
         registry::with(|h| h.apply_mute());
     });
     playlist_btn.connect_toggled(move |b| {
         b.set_icon_name(if b.is_active() {
-            &playlist_icon_on
+            playlist_icon_on
         } else {
-            &playlist_icon_off
+            playlist_icon_off
         });
         registry::with(|h| h.set_playlist(b.is_active()));
     });
@@ -571,7 +571,7 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
         .build();
     nav_prev.set_child(Some(
         &gtk::Image::builder()
-            .icon_name("go-previous-symbolic")
+            .icon_name("flux-go-previous-symbolic")
             .pixel_size(56)
             .build(),
     ));
@@ -584,7 +584,7 @@ pub fn build_preview_panel(initial_width: i32, sender: AsyncComponentSender<Flux
         .build();
     nav_next.set_child(Some(
         &gtk::Image::builder()
-            .icon_name("go-next-symbolic")
+            .icon_name("flux-go-next-symbolic")
             .pixel_size(56)
             .build(),
     ));

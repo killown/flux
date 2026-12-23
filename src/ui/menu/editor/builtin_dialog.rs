@@ -55,7 +55,7 @@ pub(super) fn show_builtin_dialog(
             .build();
 
         let copy_btn = gtk::Button::builder()
-            .icon_name("edit-copy-symbolic")
+            .icon_name("flux-edit-copy-symbolic")
             .tooltip_text(tr("Copy to clipboard").as_str())
             .css_classes(["flat", "circular"])
             .valign(gtk::Align::Center)

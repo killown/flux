@@ -32,7 +32,7 @@ pub fn build_terminal_panel(
     {
         let s = sender.clone();
         let header = panel_header(
-            Some("utilities-terminal-symbolic"),
+            Some("flux-utilities-terminal-symbolic"),
             &tr("Terminal"),
             &[],
             move || s.input(AppMsg::Terminal(TerminalMsg::ToggleTerminalPanel)),

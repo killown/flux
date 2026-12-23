@@ -10,6 +10,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - **Column view:** browse folders side by side, like in the macOS Finder. Selecting a folder opens it in the next column, selecting a file shows a preview and its details. The arrow keys move between columns, typing jumps to a name, column edges can be dragged, and files can be dropped on any visible column. The view button and `Ctrl+Shift+,` now go through grid, list and columns.
 
 ### Changed
+- Interface icons now come with Flux ([Tabler Icons](https://tabler.io/icons), MIT), so they look the same in every icon theme. File and folder icons still follow the theme.
 - Settings: **Default Layout** is now a list with grid, list and column view.
 
 ## [0.8.0] - 2026-11-01

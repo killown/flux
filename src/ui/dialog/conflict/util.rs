@@ -19,7 +19,7 @@ pub(super) fn resolve_icon_name(path: &std::path::Path) -> String {
     }
 
     if path.is_dir() {
-        return "folder-symbolic".to_string();
+        return "flux-folder-symbolic".to_string();
     }
     match path
         .extension()
@@ -28,13 +28,15 @@ pub(super) fn resolve_icon_name(path: &std::path::Path) -> String {
         .to_lowercase()
         .as_str()
     {
-        "png" | "jpg" | "jpeg" | "webp" | "gif" | "svg" | "avif" => "image-x-generic-symbolic",
-        "mp4" | "mkv" | "avi" | "mov" | "webm" => "video-x-generic-symbolic",
-        "mp3" | "flac" | "ogg" | "wav" | "aac" => "audio-x-generic-symbolic",
-        "pdf" => "x-office-document-symbolic",
-        "zip" | "tar" | "gz" | "xz" | "bz2" | "7z" | "rar" => "package-x-generic-symbolic",
-        "rs" | "py" | "js" | "ts" | "c" | "cpp" | "h" | "go" | "sh" => "text-x-script-symbolic",
-        _ => "text-x-generic-symbolic",
+        "png" | "jpg" | "jpeg" | "webp" | "gif" | "svg" | "avif" => "flux-image-x-generic-symbolic",
+        "mp4" | "mkv" | "avi" | "mov" | "webm" => "flux-video-x-generic-symbolic",
+        "mp3" | "flac" | "ogg" | "wav" | "aac" => "flux-audio-x-generic-symbolic",
+        "pdf" => "flux-x-office-document-symbolic",
+        "zip" | "tar" | "gz" | "xz" | "bz2" | "7z" | "rar" => "flux-package-x-generic-symbolic",
+        "rs" | "py" | "js" | "ts" | "c" | "cpp" | "h" | "go" | "sh" => {
+            "flux-text-x-script-symbolic"
+        }
+        _ => "flux-text-x-generic-symbolic",
     }
     .to_string()
 }

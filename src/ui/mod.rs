@@ -96,10 +96,10 @@ pub mod constants {
     // Shell & Command Templates
 
     // Icons & URIs
-    pub const ICON_BACK: &str = "go-previous-symbolic";
-    pub const ICON_FORWARD: &str = "go-next-symbolic";
-    pub const ICON_TRASH: &str = "user-trash-full-symbolic";
-    pub const ICON_SORT_INDICATOR: &str = "view-sort-ascending-symbolic";
+    pub const ICON_BACK: &str = "flux-go-previous-symbolic";
+    pub const ICON_FORWARD: &str = "flux-go-next-symbolic";
+    pub const ICON_TRASH: &str = "flux-user-trash-full-symbolic";
+    pub const ICON_SORT_INDICATOR: &str = "flux-view-sort-ascending-symbolic";
     pub use crate::infra::trash::TRASH_URI;
 
     // Mouse Buttons

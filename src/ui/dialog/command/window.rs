@@ -201,7 +201,7 @@ pub fn create_command_dialog(
     // ─── Copy button ─────────────────────────────────────────────────────────
 
     let copy_button = gtk::Button::builder()
-        .icon_name("edit-copy-symbolic")
+        .icon_name("flux-edit-copy-symbolic")
         .tooltip_text(crate::i18n::tr("Copy all info to clipboard"))
         .css_classes(["flat", "circular"])
         .halign(gtk::Align::End)

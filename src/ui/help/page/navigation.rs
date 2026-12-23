@@ -65,7 +65,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
 
     page(
         &tr("Navigation"),
-        "compass-symbolic",
+        "flux-compass-symbolic",
         vec![nav_group, tabs_group],
     )
 }

@@ -116,7 +116,7 @@ pub fn build_connect_panel(sender: AsyncComponentSender<FluxApp>) -> gtk::Box {
     {
         let s = sender.clone();
         let header = panel_header(
-            Some("network-server-symbolic"),
+            Some("flux-network-server-symbolic"),
             &tr("Connect to Server"),
             &[connect_btn.clone().upcast::<gtk::Widget>()],
             move || s.input(AppMsg::Network(NetworkMsg::ToggleConnectPanel)),

@@ -9,7 +9,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
     relm4::view! {
         page = adw::PreferencesPage {
             set_title: &crate::i18n::markup_tr("Shortcuts"),
-            set_icon_name: Some("org.gnome.Settings-keyboard-symbolic"),
+            set_icon_name: Some("flux-org.gnome.Settings-keyboard-symbolic"),
 
             add = &adw::PreferencesGroup {
                 set_title: &crate::i18n::markup_tr("Navigation"),

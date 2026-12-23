@@ -351,8 +351,9 @@ impl FileItem {
                 .build()
         };
         let lock_badge_closed =
-            make_lock_badge("changes-prevent-symbolic", "flux-lock-hint--locked");
-        let lock_badge_open = make_lock_badge("changes-allow-symbolic", "flux-lock-hint--unlocked");
+            make_lock_badge("flux-changes-prevent-symbolic", "flux-lock-hint--locked");
+        let lock_badge_open =
+            make_lock_badge("flux-changes-allow-symbolic", "flux-lock-hint--unlocked");
         icon_overlay.add_overlay(&lock_badge_closed);
         icon_overlay.add_overlay(&lock_badge_open);
 
@@ -403,7 +404,7 @@ impl FileItem {
         // Static marker so an archive drawn as a folder still reads as an archive
         // without hovering. Hidden until `bind_widgets` sees a virtual dir.
         let archive_badge = gtk::Image::builder()
-            .icon_name("package-x-generic-symbolic")
+            .icon_name("flux-package-x-generic-symbolic")
             .pixel_size(14)
             .halign(gtk::Align::Start)
             .valign(gtk::Align::Start)
@@ -628,7 +629,7 @@ impl FileItem {
 
                                 #[name = "lock_icon"]
                                 gtk::Image {
-                                    set_icon_name: Some("changes-prevent-symbolic"),
+                                    set_icon_name: Some("flux-changes-prevent-symbolic"),
                                     set_pixel_size: 12,
                                     set_visible: false,
                                     add_css_class: "flux-lock-badge",

@@ -19,7 +19,7 @@ pub fn build_network_section(bookmarks: &[NetworkBookmark], sender: Sender<AppMs
         row.set_hexpand(false);
         row.set_halign(gtk::Align::Start);
 
-        let img = gtk::Image::from_icon_name(icon_name);
+        let img = gtk::Image::from_icon_name(&crate::utils::icon::bundled_icon(icon_name));
         let lbl = gtk::Label::builder()
             .label(name)
             .halign(gtk::Align::Start)
@@ -32,7 +32,7 @@ pub fn build_network_section(bookmarks: &[NetworkBookmark], sender: Sender<AppMs
 
         if is_mount {
             let eject_btn = gtk::Button::builder()
-                .icon_name("media-eject")
+                .icon_name("flux-media-eject-symbolic")
                 .valign(gtk::Align::Center)
                 .css_classes(["eject-button"])
                 .build();

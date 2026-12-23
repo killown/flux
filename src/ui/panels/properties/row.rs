@@ -21,7 +21,7 @@ impl FactoryComponent for PropertyRow {
             set_title: &self.key,
             set_subtitle: &self.value,
             set_activatable: true,
-            add_suffix = &gtk::Image::from_icon_name("edit-copy-symbolic"),
+            add_suffix = &gtk::Image::from_icon_name("flux-edit-copy-symbolic"),
             connect_activated[sender, val = self.value.clone()] => move |_| {
                 let _ = sender.output(val.clone());
             }

@@ -202,7 +202,7 @@ impl FluxApp {
                     let d_action = dialog_jump.clone();
 
                     let jump_btn = gtk::Button::builder()
-                        .icon_name("folder-symbolic")
+                        .icon_name("flux-folder-symbolic")
                         .tooltip_text(crate::i18n::tr("Open enclosing folder"))
                         .css_classes(["flat", "circular"])
                         .valign(gtk::Align::Center)
@@ -225,7 +225,7 @@ impl FluxApp {
                     let files_group_clone = files_group.clone();
 
                     let trash_btn = gtk::Button::builder()
-                        .icon_name("user-trash-symbolic")
+                        .icon_name("flux-user-trash-symbolic")
                         .tooltip_text(crate::i18n::tr("Move to trash"))
                         .css_classes(["flat", "circular"])
                         .valign(gtk::Align::Center)

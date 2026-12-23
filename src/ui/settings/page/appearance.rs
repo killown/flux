@@ -29,35 +29,35 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
         &stack,
         "layout",
         &tr("Layout"),
-        "view-grid-symbolic",
+        "flux-view-grid-symbolic",
         &[layout_group(config)],
     );
     add_tab(
         &stack,
         "opacity",
         &tr("Opacity"),
-        "display-brightness-symbolic",
+        "flux-display-brightness-symbolic",
         &[opacity_group(config)],
     );
     add_tab(
         &stack,
         "window",
         &tr("Window"),
-        "window-new-symbolic",
+        "flux-window-new-symbolic",
         &[window_group(config), header_buttons_group(config)],
     );
     add_tab(
         &stack,
         "theme",
         &tr("Theme"),
-        "preferences-desktop-appearance-symbolic",
+        "flux-preferences-desktop-appearance-symbolic",
         &[theme_group(config)],
     );
     add_tab(
         &stack,
         "icons",
         &tr("Icons"),
-        "image-x-generic-symbolic",
+        "flux-image-x-generic-symbolic",
         &[icons_group(config)],
     );
 
@@ -76,7 +76,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
 
     let page = adw::PreferencesPage::builder()
         .title(tr("Appearance"))
-        .icon_name("applications-graphics-symbolic")
+        .icon_name("flux-applications-graphics-symbolic")
         .build();
     page.add(&holder);
     page

@@ -115,7 +115,7 @@ pub fn build_quick_list_panel(initial_width: i32, sender: Sender) -> gtk::Box {
     panel.add_css_class("sidebar");
 
     let new_btn = gtk::Button::builder()
-        .icon_name("list-add-symbolic")
+        .icon_name("flux-list-add-symbolic")
         .css_classes(["flat", "circular"])
         .valign(gtk::Align::Center)
         .tooltip_text(tr("New list"))
@@ -127,7 +127,7 @@ pub fn build_quick_list_panel(initial_width: i32, sender: Sender) -> gtk::Box {
     let header = {
         let s = sender.clone();
         panel_header(
-            Some("view-list-symbolic"),
+            Some("flux-view-list-symbolic"),
             &tr("Quick List"),
             &[new_btn.upcast()],
             move || s.input(AppMsg::QuickList(QuickListMsg::ToggleQuickListPanel)),
@@ -165,7 +165,7 @@ pub fn build_quick_list_panel(initial_width: i32, sender: Sender) -> gtk::Box {
         .build();
 
     let no_match = adw::StatusPage::builder()
-        .icon_name("edit-find-symbolic")
+        .icon_name("flux-edit-find-symbolic")
         .title(tr("No matches"))
         .vexpand(true)
         .build();
@@ -457,9 +457,9 @@ fn group_row(
 
     let arrow = gtk::Button::builder()
         .icon_name(if open {
-            "pan-down-symbolic"
+            "flux-pan-down-symbolic"
         } else {
-            "pan-end-symbolic"
+            "flux-pan-end-symbolic"
         })
         .css_classes(["flat", "circular"])
         .valign(gtk::Align::Center)
@@ -492,7 +492,7 @@ fn group_row(
     line.append(&name);
 
     if v.selected {
-        line.append(&gtk::Image::from_icon_name("object-select-symbolic"));
+        line.append(&gtk::Image::from_icon_name("flux-object-select-symbolic"));
     }
 
     line.append(
@@ -503,7 +503,7 @@ fn group_row(
     );
 
     let add_btn = gtk::Button::builder()
-        .icon_name("list-add-symbolic")
+        .icon_name("flux-list-add-symbolic")
         .css_classes(["flat", "circular"])
         .valign(gtk::Align::Center)
         .tooltip_text(tr("Add current folder to this list"))
@@ -518,7 +518,7 @@ fn group_row(
     line.append(&add_btn);
 
     let del_btn = gtk::Button::builder()
-        .icon_name("user-trash-symbolic")
+        .icon_name("flux-user-trash-symbolic")
         .css_classes(["flat", "circular"])
         .valign(gtk::Align::Center)
         .tooltip_text(tr("Delete this list"))
@@ -666,7 +666,7 @@ fn item_row(
             .css_classes(["dim-label", "caption"])
             .build(),
     );
-    line.append(&gtk::Image::from_icon_name("folder-symbolic"));
+    line.append(&gtk::Image::from_icon_name("flux-folder-symbolic"));
 
     let label = gtk::Label::builder()
         .label(item_label(path))

@@ -95,7 +95,7 @@ pub fn build_properties_panel(
     {
         let s = sender.clone();
         let header = panel_header(
-            Some("document-properties-symbolic"),
+            Some("flux-document-properties-symbolic"),
             &tr("Properties"),
             &[],
             move || s.input(AppMsg::Properties(PropertiesMsg::ToggleFilePropertiesPanel)),
@@ -113,7 +113,7 @@ pub fn build_properties_panel(
         .title(tr("Open With"))
         .activatable(true)
         .build();
-    open_with_row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+    open_with_row.add_suffix(&gtk::Image::from_icon_name("flux-go-next-symbolic"));
     {
         let s = sender.clone();
         open_with_row.connect_activated(move |_| {
@@ -142,7 +142,7 @@ pub fn build_properties_panel(
         .build();
 
     let empty = adw::StatusPage::builder()
-        .icon_name("document-properties-symbolic")
+        .icon_name("flux-document-properties-symbolic")
         .title(tr("No file selected"))
         .vexpand(true)
         .build();

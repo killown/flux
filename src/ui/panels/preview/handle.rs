@@ -2,7 +2,7 @@
 //! onto the header strip and fill the Details tab.
 
 use super::state::{Mode, State};
-use super::widgets::{clear_list, first_available_icon, push_row};
+use super::widgets::{clear_list, push_row};
 use crate::domain::model::FileInfo;
 use crate::i18n::tr;
 use crate::ui::FileItem;
@@ -73,11 +73,11 @@ impl PreviewPanelHandle {
         // Full screen shows only the content, Esc or double-click bring the strip back.
         self.header.set_visible(!on);
         let icon = if on {
-            first_available_icon(&["view-restore-symbolic", "view-fullscreen-symbolic"])
+            "flux-view-restore-symbolic"
         } else {
-            first_available_icon(&["view-fullscreen-symbolic", "zoom-fit-best-symbolic"])
+            "flux-view-fullscreen-symbolic"
         };
-        self.fullscreen_btn.set_icon_name(&icon);
+        self.fullscreen_btn.set_icon_name(icon);
         self.fullscreen_btn.set_tooltip_text(Some(&if on {
             tr("Exit full screen (Esc)")
         } else {

@@ -51,7 +51,7 @@ pub(in crate::ui::view) fn build_sort_indicator(
 
 pub(in crate::ui::view) fn build_main_menu_button() -> gtk::MenuButton {
     let button = gtk::MenuButton::new();
-    button.set_icon_name("open-menu-symbolic");
+    button.set_icon_name("flux-open-menu-symbolic");
     button.set_tooltip_text(Some(&crate::i18n::markup_tr("Main Menu")));
     button.add_css_class("flat");
     pointer_cursor(&button);
@@ -60,7 +60,7 @@ pub(in crate::ui::view) fn build_main_menu_button() -> gtk::MenuButton {
 
 pub(in crate::ui::view) fn build_git_menu_button() -> gtk::MenuButton {
     let button = gtk::MenuButton::new();
-    button.set_icon_name("git-symbolic");
+    button.set_icon_name("flux-git-symbolic");
     button.set_tooltip_text(Some(&crate::i18n::markup_tr("Git Actions")));
     button.add_css_class("flat");
     pointer_cursor(&button);
@@ -93,7 +93,7 @@ pub(in crate::ui::view) fn build_extract_archive_button(
     let s = sender.clone();
     button.connect_clicked(move |_| s.input(AppMsg::Archive(ArchiveMsg::ExtractArchive)));
     button.set_child(Some(&icon_label_row(
-        "archive-extract-symbolic",
+        "flux-archive-extract-symbolic",
         &tr("Extract"),
     )));
     button
@@ -129,9 +129,7 @@ pub(in crate::ui::view) fn build_filter_toggle(
     button.set_tooltip_text(Some(&crate::i18n::markup_tr("Filter by Pattern")));
     button.add_css_class("flat");
     pointer_cursor(&button);
-    button.set_child(Some(&gtk::Image::from_gicon(
-        &gtk::gio::ThemedIcon::from_names(&["view-filter-symbolic", "filter-symbolic"]),
-    )));
+    button.set_icon_name("flux-view-filter-symbolic");
     let s = sender.clone();
     button.connect_clicked(move |_| s.input(AppMsg::Search(SearchMsg::ToggleFilterBar)));
     button
@@ -141,7 +139,7 @@ pub(in crate::ui::view) fn build_preview_toggle(
     sender: &AsyncComponentSender<FluxApp>,
 ) -> gtk::ToggleButton {
     let button = gtk::ToggleButton::new();
-    button.set_icon_name("view-reveal-symbolic");
+    button.set_icon_name("flux-view-reveal-symbolic");
     button.set_tooltip_text(Some(&crate::i18n::markup_tr("Toggle Preview Panel")));
     button.add_css_class("flat");
     pointer_cursor(&button);

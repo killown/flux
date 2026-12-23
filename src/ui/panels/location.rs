@@ -23,7 +23,7 @@ fn history_row(uri: &str, db: &Arc<StateManager>, list: &gtk::ListBox) -> gtk::L
         .build();
 
     let delete_btn = gtk::Button::builder()
-        .icon_name("window-close-symbolic")
+        .icon_name("flux-window-close-symbolic")
         .valign(gtk::Align::Center)
         .css_classes(["flat"])
         .build();
@@ -86,7 +86,7 @@ pub fn build_location_panel(
     {
         let s = sender.clone();
         let header = panel_header(
-            Some("folder-open-symbolic"),
+            Some("flux-folder-open-symbolic"),
             &tr("Enter Location"),
             &[go_btn.clone().upcast::<gtk::Widget>()],
             move || s.input(AppMsg::Navigation(NavigationMsg::ToggleLocationPanel)),

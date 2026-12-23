@@ -103,7 +103,7 @@ pub fn show_tag_picker(
         .build();
 
     let empty_status = adw::StatusPage::builder()
-        .icon_name("tag-symbolic")
+        .icon_name("flux-tag-symbolic")
         .title(tr("No Tags Found").as_str())
         .description(tr("Press Enter to create and assign this tag").as_str())
         .vexpand(true)
@@ -168,7 +168,7 @@ pub fn show_tag_picker(
                     .build();
 
                 let delete_btn = gtk::Button::builder()
-                    .icon_name("window-close-symbolic")
+                    .icon_name("flux-window-close-symbolic")
                     .tooltip_text(tr("Delete tag everywhere").as_str())
                     .css_classes(["flat", "circular"])
                     .build();

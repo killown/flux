@@ -124,10 +124,10 @@ fn build_row(
             .css_classes(["flat"])
             .build()
     };
-    let up = mk("go-up-symbolic", tr("Move up").as_str());
-    let down = mk("go-down-symbolic", tr("Move down").as_str());
-    let edit = mk("document-edit-symbolic", tr("Edit").as_str());
-    let del = mk("user-trash-symbolic", tr("Delete").as_str());
+    let up = mk("flux-go-up-symbolic", tr("Move up").as_str());
+    let down = mk("flux-go-down-symbolic", tr("Move down").as_str());
+    let edit = mk("flux-document-edit-symbolic", tr("Edit").as_str());
+    let del = mk("flux-user-trash-symbolic", tr("Delete").as_str());
 
     up.set_sensitive(idx > 0);
     down.set_sensitive(idx + 1 < total);

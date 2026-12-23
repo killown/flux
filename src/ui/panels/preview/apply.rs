@@ -379,7 +379,7 @@ impl PreviewPanelHandle {
                 self.set_mode(Mode::None);
                 if info.extra.is_empty() {
                     self.nopreview
-                        .set_icon_name(Some("text-x-generic-symbolic"));
+                        .set_icon_name(Some("flux-text-x-generic-symbolic"));
                     self.nopreview
                         .set_title(&crate::i18n::markup_tr("No preview available"));
                     self.nopreview.set_description(Some(&info.mime));
@@ -398,7 +398,8 @@ impl PreviewPanelHandle {
                 self.footer.set_visible(false);
                 self.switcher.set_visible(false);
                 self.view_stack.set_visible_child_name("preview");
-                self.nopreview.set_icon_name(Some("dialog-error-symbolic"));
+                self.nopreview
+                    .set_icon_name(Some("flux-dialog-error-symbolic"));
                 self.nopreview
                     .set_title(&crate::i18n::markup_tr("Preview failed"));
                 self.nopreview.set_description(Some(msg));

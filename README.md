@@ -143,3 +143,5 @@ Pull requests are welcome. For big changes, open an issue first, and please run 
 ## License
 
 [GPLv3](https://github.com/killown/flux/blob/main/LICENSE)
+
+Interface icons are from [Tabler Icons](https://github.com/tabler/tabler-icons), under the MIT license.

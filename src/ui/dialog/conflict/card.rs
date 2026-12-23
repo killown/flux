@@ -65,7 +65,7 @@ pub(super) fn build_extra_child(
         .build();
 
     let rename_icon = gtk::Image::builder()
-        .icon_name("edit-symbolic")
+        .icon_name("flux-edit-symbolic")
         .pixel_size(14)
         .css_classes(["dim-label"])
         .build();

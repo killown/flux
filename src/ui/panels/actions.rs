@@ -43,7 +43,7 @@ pub fn build_actions_panel(initial_width: i32, sender: AsyncComponentSender<Flux
 
     {
         let edit_btn = gtk::Button::builder()
-            .icon_name("document-edit-symbolic")
+            .icon_name("flux-document-edit-symbolic")
             .css_classes(["flat", "circular"])
             .valign(gtk::Align::Center)
             .tooltip_text(tr("Edit actions template for this type"))
@@ -75,7 +75,7 @@ pub fn build_actions_panel(initial_width: i32, sender: AsyncComponentSender<Flux
         }
 
         let add_btn = gtk::Button::builder()
-            .icon_name("list-add-symbolic")
+            .icon_name("flux-list-add-symbolic")
             .css_classes(["flat", "circular"])
             .valign(gtk::Align::Center)
             .tooltip_text(tr("New Action"))
@@ -89,7 +89,7 @@ pub fn build_actions_panel(initial_width: i32, sender: AsyncComponentSender<Flux
 
         let s = sender.clone();
         let header = panel_header(
-            Some("system-run-symbolic"),
+            Some("flux-system-run-symbolic"),
             &tr("Contextual Actions"),
             &[edit_btn.upcast(), add_btn.upcast()],
             move || s.input(AppMsg::Actions(ActionsMsg::ToggleActionsPanel)),
@@ -131,7 +131,7 @@ pub fn build_actions_panel(initial_width: i32, sender: AsyncComponentSender<Flux
         "Create ~/.config/flux/menus/menu-<category>-<subtype>.rs to add actions for this file type.",
     ));
     let empty_page = adw::StatusPage::builder()
-        .icon_name("system-run-symbolic")
+        .icon_name("flux-system-run-symbolic")
         .title(tr("No contextual actions"))
         .description(empty_hint.as_str())
         .vexpand(true)
@@ -238,7 +238,7 @@ fn build_row(action: &CustomAction, sender: &AsyncComponentSender<FluxApp>) -> a
 
     // Glyphs are Nerd Font characters, which render as tofu without one installed.
     if glyph.is_empty() || !crate::infra::git::is_nerd_font_available() {
-        row.add_prefix(&gtk::Image::from_icon_name("system-run-symbolic"));
+        row.add_prefix(&gtk::Image::from_icon_name("flux-system-run-symbolic"));
     } else {
         row.add_prefix(
             &gtk::Label::builder()
@@ -250,7 +250,7 @@ fn build_row(action: &CustomAction, sender: &AsyncComponentSender<FluxApp>) -> a
     }
 
     let run_btn = gtk::Button::builder()
-        .icon_name("system-run-symbolic")
+        .icon_name("flux-system-run-symbolic")
         .css_classes(["flux-action-run-btn"])
         .valign(gtk::Align::Center)
         .tooltip_text(tr("Run"))

@@ -7,7 +7,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
     relm4::view! {
         page = adw::PreferencesPage {
             set_title: &crate::i18n::markup_tr("Thumbnails"),
-            set_icon_name: Some("image-x-generic-symbolic"),
+            set_icon_name: Some("flux-image-x-generic-symbolic"),
 
             add = &adw::PreferencesGroup {
                 set_title: &crate::i18n::markup_tr("Preview Settings"),
@@ -186,7 +186,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
                         set_halign: gtk::Align::Center,
                         set_spacing: 6,
                         gtk::Image {
-                            set_icon_name: Some("image-x-generic-symbolic"),
+                            set_icon_name: Some("flux-image-x-generic-symbolic"),
                             set_pixel_size: 64,
                             set_opacity: if config.ui.thumbnail_types.images && config.ui.show_thumbnails { 1.0 } else { 0.3 },
                         },
@@ -207,7 +207,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
                         set_halign: gtk::Align::Center,
                         set_spacing: 6,
                         gtk::Image {
-                            set_icon_name: Some("video-x-generic-symbolic"),
+                            set_icon_name: Some("flux-video-x-generic-symbolic"),
                             set_pixel_size: 64,
                             set_opacity: if config.ui.thumbnail_types.videos && config.ui.show_thumbnails { 1.0 } else { 0.3 },
                         },
@@ -228,7 +228,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
                         set_halign: gtk::Align::Center,
                         set_spacing: 6,
                         gtk::Image {
-                            set_icon_name: Some("font-x-generic-symbolic"),
+                            set_icon_name: Some("flux-font-x-generic-symbolic"),
                             set_pixel_size: 64,
                             set_opacity: if config.ui.thumbnail_types.fonts && config.ui.show_thumbnails { 1.0 } else { 0.3 },
                         },
@@ -249,7 +249,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
                         set_halign: gtk::Align::Center,
                         set_spacing: 6,
                         gtk::Image {
-                            set_icon_name: Some("application-pdf-symbolic"),
+                            set_icon_name: Some("flux-application-pdf-symbolic"),
                             set_pixel_size: 64,
                             set_opacity: if config.ui.thumbnail_types.pdfs && config.ui.show_thumbnails { 1.0 } else { 0.3 },
                         },
@@ -270,7 +270,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
                         set_halign: gtk::Align::Center,
                         set_spacing: 6,
                         gtk::Image {
-                            set_icon_name: Some("application-x-executable-symbolic"),
+                            set_icon_name: Some("flux-application-x-executable-symbolic"),
                             set_pixel_size: 64,
                             set_opacity: if config.ui.thumbnail_types.executables && config.ui.show_thumbnails { 1.0 } else { 0.3 },
                         },
@@ -291,7 +291,7 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
                         set_halign: gtk::Align::Center,
                         set_spacing: 6,
                         gtk::Image {
-                            set_icon_name: Some("audio-x-generic-symbolic"),
+                            set_icon_name: Some("flux-audio-x-generic-symbolic"),
                             set_pixel_size: 64,
                             set_opacity: if config.ui.thumbnail_types.audio && config.ui.show_thumbnails { 1.0 } else { 0.3 },
                         },

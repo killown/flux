@@ -20,17 +20,17 @@ pub fn show_debug_window(app: &FluxApp) {
     let header_bar = adw::HeaderBar::new();
 
     let refresh_button = gtk::Button::builder()
-        .icon_name("view-refresh-symbolic")
+        .icon_name("flux-view-refresh-symbolic")
         .tooltip_text("Refresh (re-samples memory maps & allocators)")
         .build();
 
     let trim_button = gtk::Button::builder()
-        .icon_name("edit-clear-all-symbolic")
+        .icon_name("flux-edit-clear-all-symbolic")
         .tooltip_text("Purge Memory (forces mimalloc & glibc to return free pages to OS)")
         .build();
 
     let export_button = gtk::Button::builder()
-        .icon_name("document-save-symbolic")
+        .icon_name("flux-document-save-symbolic")
         .tooltip_text("Save memory profile report to disk…")
         .build();
 
