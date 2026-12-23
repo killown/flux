@@ -108,16 +108,11 @@ pub fn launch_editor_at_line(
     }
 }
 
-/// Registers the bundled GResource icons with the default icon theme.
+/// Registers the bundled icons. Must run before GTK is initialised.
+///
+/// They sit in GTK's own icon folder, which it always searches. Adding a path of
+/// ours to the icon theme instead makes GTK read the whole theme again (~200 ms).
 pub fn register_resources() {
     crate::hit!("register_resources");
-    {
-        crate::hit!("register_resources:gresource");
-        gio::resources_register_include!("flux.gresource").expect("failed to register resources");
-    }
-
-    if let Some(display) = gtk::gdk::Display::default() {
-        crate::hit!("register_resources:icon_theme");
-        gtk::IconTheme::for_display(&display).add_resource_path("/io/github/killown/flux/icons");
-    }
+    gio::resources_register_include!("flux.gresource").expect("failed to register resources");
 }

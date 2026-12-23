@@ -1,7 +1,7 @@
 use gtk::gio;
 use std::borrow::Cow;
 
-const BUNDLED_DIR: &str = "/io/github/killown/flux/icons/scalable/actions";
+const BUNDLED_DIR: &str = "/org/gtk/libgtk/icons/scalable/actions";
 
 /// Maps a freedesktop icon name to Flux's own version of it, so it looks the
 /// same in every icon theme. Names Flux has no icon for are returned as they are.

@@ -70,6 +70,7 @@ pub fn run() {
         crate::hit!("run:i18n_init");
         crate::i18n::init();
     }
+    crate::utils::helpers::register_resources();
     {
         // `adw::init()` runs `gtk::init()` first. Calling it separately splits the
         // 46 ms into display/GTK setup and libadwaita's own setup.

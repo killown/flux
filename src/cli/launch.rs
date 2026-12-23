@@ -104,9 +104,6 @@ pub(super) fn launch_main_app(
         setup_shortcuts(&base_app);
     }
 
-    // Widgets look their icons up while they are built, so this can't wait for the window.
-    base_app.connect_startup(|_| crate::utils::helpers::register_resources());
-
     // Global menu: `set_menubar` needs a registered application,
     // so the menubar is installed from `startup`.
     {
