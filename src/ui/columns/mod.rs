@@ -1,10 +1,11 @@
-//! Column view. The tab's own grid is always the active column; the strip adds
+//! Column view. The tab's own grid is always the active column, the strip adds
 //! its parent folders on the left and the selected item's contents on the right.
 
 mod details;
 mod pane;
 mod resize;
 mod strip;
+mod thumbs;
 
 pub use pane::ColumnRow;
 pub use strip::{ColumnStrip, StripLayout};

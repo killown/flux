@@ -9,6 +9,7 @@ use crate::ui::FileItem;
 use gtk::glib;
 use gtk::prelude::*;
 use relm4::prelude::*;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -55,6 +56,9 @@ impl FluxApp {
             width: self.config.ui.column_width,
             icon_size: self.current_list_icon_size,
             dnd: !self.config.ui.disable_drag_and_drop,
+            thumb_permits: self
+                .thumbnail_manager
+                .get_semaphore(self.config.ui.thumbnail_threads.max(1)),
             options: &options,
         };
         f(&mut tab[index].columns, &layout);
@@ -99,10 +103,14 @@ impl FluxApp {
         if n == 0 || n > MAX_REMEMBERED {
             return;
         }
+        let mut thumbs = HashMap::new();
         let rows: Vec<ColumnRow> = (0..n)
             .filter_map(|i| tab.files.get(i))
             .map(|wrapper| {
                 let item = wrapper.borrow();
+                if let Some(texture) = &item.thumbnail {
+                    thumbs.insert(item.path.clone(), texture.clone());
+                }
                 ColumnRow {
                     path: item.path.clone(),
                     label: item.display_label.clone(),
@@ -113,7 +121,7 @@ impl FluxApp {
             .collect();
         if let Some(dir) = rows.first().and_then(|row| row.path.parent()) {
             let dir = dir.to_path_buf();
-            tab.columns.remember(&dir, rows);
+            tab.columns.remember(&dir, rows, thumbs);
         }
     }
 

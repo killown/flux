@@ -4,11 +4,14 @@ use super::resize::{edge, Widths};
 use super::COLUMNS_CLASS;
 use crate::infra::loader::ColumnOptions;
 use crate::ui::FileItem;
-use gtk::glib;
 use gtk::prelude::*;
+use gtk::{gdk, glib};
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
+use tokio::sync::Semaphore;
 
 /// Room the columns keep next to a wide panel.
 const MIN_VISIBLE: i32 = 360;
@@ -18,7 +21,16 @@ pub struct StripLayout<'a> {
     pub width: i32,
     pub icon_size: i32,
     pub dnd: bool,
+    pub thumb_permits: Arc<Semaphore>,
     pub options: &'a dyn Fn(&Path) -> ColumnOptions,
+}
+
+/// What the last active column showed.
+struct Remembered {
+    dir: PathBuf,
+    rows: Vec<ColumnRow>,
+    thumbs: HashMap<PathBuf, gdk::Texture>,
+    scroll: f64,
 }
 
 enum Child {
@@ -39,9 +51,8 @@ pub struct ColumnStrip {
     child: Child,
     widths: Widths,
     active: Rc<RefCell<PathBuf>>,
-    /// Rows and scroll position of the last active column, to show it as a side
-    /// column without a blank frame.
-    last: Option<(PathBuf, Vec<ColumnRow>, f64)>,
+    /// The last active column, to show it as a side column without a blank frame.
+    last: Option<Remembered>,
 }
 
 impl std::fmt::Debug for ColumnStrip {
@@ -115,8 +126,18 @@ impl ColumnStrip {
         self.strip.has_css_class(COLUMNS_CLASS)
     }
 
-    pub fn remember(&mut self, dir: &Path, rows: Vec<ColumnRow>) {
-        self.last = Some((dir.to_path_buf(), rows, self.grid.vadjustment().value()));
+    pub fn remember(
+        &mut self,
+        dir: &Path,
+        rows: Vec<ColumnRow>,
+        thumbs: HashMap<PathBuf, gdk::Texture>,
+    ) {
+        self.last = Some(Remembered {
+            dir: dir.to_path_buf(),
+            rows,
+            thumbs,
+            scroll: self.grid.vadjustment().value(),
+        });
     }
 
     pub fn hide(&mut self) {
@@ -233,9 +254,10 @@ impl ColumnStrip {
             self.width_of(dir, layout),
             &self.widths,
             layout.dnd,
+            layout.thumb_permits.clone(),
         );
-        if let Some((_, rows, scroll)) = self.last.as_ref().filter(|(d, _, _)| d == dir) {
-            pane.seed(rows.clone(), *scroll);
+        if let Some(last) = self.last.as_ref().filter(|last| last.dir == dir) {
+            pane.seed(last.rows.clone(), last.thumbs.clone(), last.scroll);
         }
         pane.load();
         pane

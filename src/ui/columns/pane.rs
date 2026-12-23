@@ -1,6 +1,7 @@
 use super::resize::{edge, Widths};
+use super::thumbs::Thumbs;
 use super::{note_click, send};
-use crate::domain::model::{AppMsg, FileOpsMsg, NavigationMsg};
+use crate::domain::model::{AppMsg, FileOpsMsg, NavigationMsg, ThumbnailTypes};
 use crate::infra::loader::{list_column, ColumnEntry, ColumnOptions};
 use crate::ui::components::multi_drag_provider;
 use crate::ui::inputs::find_flux_path_ancestor;
@@ -8,9 +9,12 @@ use crate::utils::icon::get_icon_for_path;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Duration;
+use tokio::sync::Semaphore;
 
 /// A burst of file events reloads the column once.
 const RELOAD_DELAY: Duration = Duration::from_millis(200);
@@ -38,6 +42,14 @@ impl From<ColumnEntry> for ColumnRow {
     }
 }
 
+/// The settings that change what a thumbnail looks like.
+type ThumbSettings = (bool, i32, ThumbnailTypes);
+
+fn thumb_settings() -> ThumbSettings {
+    let (show, size, types, ..) = crate::utils::config::get_thumb_config();
+    (show, size, types)
+}
+
 struct Inner {
     dir: PathBuf,
     view: gtk::ListView,
@@ -46,6 +58,8 @@ struct Inner {
     options: RefCell<ColumnOptions>,
     marked: RefCell<Option<PathBuf>>,
     icon_size: Rc<Cell<i32>>,
+    thumbs: Rc<Thumbs>,
+    thumb_settings: RefCell<ThumbSettings>,
     generation: Cell<u64>,
     loaded: Cell<bool>,
     monitor: RefCell<Option<gio::FileMonitor>>,
@@ -66,6 +80,7 @@ impl ColumnPane {
         width: i32,
         widths: &Widths,
         dnd: bool,
+        thumb_permits: Arc<Semaphore>,
     ) -> Self {
         let store = gio::ListStore::new::<glib::BoxedAnyObject>();
         let selection = gtk::SingleSelection::builder()
@@ -74,9 +89,10 @@ impl ColumnPane {
             .can_unselect(true)
             .build();
         let icon_size = Rc::new(Cell::new(icon_size));
+        let thumbs = Thumbs::new(thumb_permits);
         let view = gtk::ListView::new(
             Some(selection.clone()),
-            Some(row_factory(dir, icon_size.clone(), dnd)),
+            Some(row_factory(dir, icon_size.clone(), thumbs.clone(), dnd)),
         );
         // Keyboard focus belongs to the active column.
         view.set_can_focus(false);
@@ -121,6 +137,8 @@ impl ColumnPane {
             options: RefCell::new(options),
             marked: RefCell::new(None),
             icon_size,
+            thumbs,
+            thumb_settings: RefCell::new(thumb_settings()),
             generation: Cell::new(0),
             loaded: Cell::new(false),
             monitor: RefCell::new(None),
@@ -138,7 +156,8 @@ impl ColumnPane {
     }
 
     /// Shows rows that are already known while the folder is read again.
-    pub fn seed(&self, rows: Vec<ColumnRow>, scroll: f64) {
+    pub fn seed(&self, rows: Vec<ColumnRow>, thumbs: HashMap<PathBuf, gdk::Texture>, scroll: f64) {
+        self.inner.thumbs.seed(thumbs);
         self.inner.fill(rows);
         let adjustment = self.scroller.vadjustment();
         adjustment.set_upper(adjustment.upper().max(scroll + adjustment.page_size()));
@@ -156,7 +175,12 @@ impl ColumnPane {
     }
 
     pub fn refresh(&self, options: ColumnOptions, icon_size: i32) {
-        if self.inner.icon_size.replace(icon_size) != icon_size {
+        let settings = thumb_settings();
+        let restyled = self.inner.thumb_settings.replace(settings.clone()) != settings;
+        if restyled {
+            self.inner.thumbs.clear();
+        }
+        if self.inner.icon_size.replace(icon_size) != icon_size || restyled {
             let n = self.inner.store.n_items();
             self.inner.store.items_changed(0, n, n);
             self.inner.apply_mark();
@@ -244,8 +268,20 @@ impl Inner {
         };
         let pending = Rc::new(Cell::new(false));
         let inner = Rc::downgrade(&self);
-        monitor.connect_changed(move |_, _, _, event| {
-            if event == gio::FileMonitorEvent::Changed || pending.replace(true) {
+        monitor.connect_changed(move |_, file, other, event| {
+            if event == gio::FileMonitorEvent::Changed {
+                return;
+            }
+            if let Some(inner) = inner.upgrade() {
+                for path in [Some(file), other]
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|f| f.path())
+                {
+                    inner.thumbs.forget(&path);
+                }
+            }
+            if pending.replace(true) {
                 return;
             }
             let (inner, pending) = (inner.clone(), pending.clone());
@@ -285,7 +321,16 @@ fn pick(dir: &Path, item: Option<PathBuf>, menu: bool) {
     }));
 }
 
-fn row_factory(dir: &Path, icon_size: Rc<Cell<i32>>, dnd: bool) -> gtk::SignalListItemFactory {
+fn icon_of(item: &gtk::ListItem) -> Option<gtk::Image> {
+    item.child()?.first_child().and_downcast()
+}
+
+fn row_factory(
+    dir: &Path,
+    icon_size: Rc<Cell<i32>>,
+    thumbs: Rc<Thumbs>,
+    dnd: bool,
+) -> gtk::SignalListItemFactory {
     let factory = gtk::SignalListItemFactory::new();
     let dir = dir.to_path_buf();
 
@@ -327,6 +372,18 @@ fn row_factory(dir: &Path, icon_size: Rc<Cell<i32>>, dnd: bool) -> gtk::SignalLi
         }
     });
 
+    factory.connect_unbind({
+        let thumbs = thumbs.clone();
+        move |_, item| {
+            let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
+                return;
+            };
+            if let (Some(row), Some(icon)) = (row_of(&item.downgrade()), icon_of(item)) {
+                thumbs.unbind(&row.path, &icon);
+            }
+        }
+    });
+
     factory.connect_bind(move |_, item| {
         let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
             return;
@@ -334,7 +391,7 @@ fn row_factory(dir: &Path, icon_size: Rc<Cell<i32>>, dnd: bool) -> gtk::SignalLi
         let (Some(data), Some(root)) = (row_of(&item.downgrade()), item.child()) else {
             return;
         };
-        let icon = root.first_child().and_downcast::<gtk::Image>();
+        let icon = icon_of(item);
         let label = icon
             .as_ref()
             .and_then(|i| i.next_sibling())
@@ -342,6 +399,9 @@ fn row_factory(dir: &Path, icon_size: Rc<Cell<i32>>, dnd: bool) -> gtk::SignalLi
         if let (Some(icon), Some(label)) = (icon, label) {
             icon.set_from_gicon(&data.icon);
             icon.set_pixel_size(icon_size.get());
+            if !data.is_dir {
+                thumbs.bind(&data.path, &icon);
+            }
             label.set_label(&data.label);
         }
         if let Some(arrow) = root.last_child() {
