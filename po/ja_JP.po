@@ -4734,3 +4734,266 @@ msgstr[0] "{} 個のフォルダーから"
 
 msgid "Select files to put on the shelf"
 msgstr "シェルフに追加するファイルを選択してください"
+
+msgid "'{}' is too large for the destination filesystem (FAT32 allows files up to {})"
+msgstr "「{}」はコピー先のファイルシステムには大きすぎます (FAT32 で扱えるファイルは {} までです)"
+
+msgid "Close this side"
+msgstr "この側を閉じる"
+
+msgid "Split the tab first"
+msgstr "先にタブを分割してください"
+
+msgid "Select the files to send to the other side"
+msgstr "反対側に送るファイルを選択してください"
+
+msgid "This only works between folders on disk"
+msgstr "ディスク上のフォルダー間でのみ使えます"
+
+msgid "Both sides show the same folder"
+msgstr "両側に同じフォルダーが表示されています"
+
+msgid "Split Tab"
+msgstr "タブを分割"
+
+msgid "Split Button"
+msgstr "分割ボタン"
+
+msgid "Show the button that splits the tab into two sides"
+msgstr "タブを左右に分割するボタンを表示します"
+
+msgid "Show a second folder next to the first one"
+msgstr "もう 1 つのフォルダーを隣に表示します"
+
+msgid "Copy to Other Side"
+msgstr "反対側にコピー"
+
+msgid "Copy the selected files to the other side of a split tab"
+msgstr "選択したファイルを分割タブの反対側にコピーします"
+
+msgid "Move to Other Side"
+msgstr "反対側に移動"
+
+msgid "Move the selected files to the other side of a split tab"
+msgstr "選択したファイルを分割タブの反対側に移動します"
+
+msgid "Split the tab into two sides"
+msgstr "タブを左右に分割"
+
+msgid "Copy selected items to the other side"
+msgstr "選択した項目を反対側にコピー"
+
+msgid "Move selected items to the other side"
+msgstr "選択した項目を反対側に移動"
+
+msgid "Copy to “{}”"
+msgstr "「{}」にコピー"
+
+msgid "Move to “{}”"
+msgstr "「{}」に移動"
+
+msgid "Rename Files"
+msgstr "ファイル名を変更"
+
+msgid "Find"
+msgstr "検索"
+
+msgid "Replace with"
+msgstr "置換後の文字列"
+
+msgid "Match case"
+msgstr "大文字と小文字を区別"
+
+msgid "New name"
+msgstr "新しい名前"
+
+msgid "New Name"
+msgstr "新しい名前"
+
+msgid "Number"
+msgstr "番号"
+
+msgid "Start at"
+msgstr "開始番号"
+
+msgid "Digits"
+msgstr "桁数"
+
+msgid "When the file was last changed"
+msgstr "ファイルが最後に変更された日付"
+
+msgid "Find and Replace"
+msgstr "検索と置換"
+
+msgid "The regular expression is not valid"
+msgstr "正規表現が正しくありません"
+
+msgid "empty name"
+msgstr "名前が空です"
+
+msgid "a name cannot have a slash"
+msgstr "名前にスラッシュは使えません"
+
+msgid "too long"
+msgstr "長すぎます"
+
+msgid "used twice"
+msgstr "重複しています"
+
+msgid "already exists"
+msgstr "すでに存在します"
+
+msgid "Only files on disk can be renamed together"
+msgstr "まとめて名前を変更できるのはディスク上のファイルだけです"
+
+msgid "Nothing was renamed"
+msgstr "名前は変更されませんでした"
+
+msgid "Renames the selected item inline. With several items selected it opens the rename window."
+msgstr "選択した項目の名前をその場で変更します。複数の項目を選択している場合は、名前の変更ウィンドウを開きます。"
+
+msgid "1 name cannot be used, nothing is renamed until it is fixed"
+msgid_plural "{} names cannot be used, nothing is renamed until they are fixed"
+msgstr[0] "使えない名前が {} 個あります。修正するまで名前は変更されません"
+
+msgid "1 file gets a new name"
+msgid_plural "{} files get a new name"
+msgstr[0] "{} 個のファイルの名前が変わります"
+
+msgid "1 file renamed"
+msgid_plural "{} files renamed"
+msgstr[0] "{} 個のファイルの名前を変更しました"
+
+msgid "AI"
+msgstr "AI"
+
+msgid "AI Names"
+msgstr "AI 命名"
+
+msgid "Service"
+msgstr "サービス"
+
+msgid "Services"
+msgstr "サービス"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Suggest Names"
+msgstr "名前を提案"
+
+msgid "Suggest Again"
+msgstr "もう一度提案"
+
+msgid "Names can only be suggested for pictures so far"
+msgstr "今のところ、名前を提案できるのは画像だけです"
+
+msgid "Choose a model for this service in Preferences"
+msgstr "設定でこのサービスのモデルを選択してください"
+
+msgid "the cloud service behind this model"
+msgstr "このモデルを動かしているクラウドサービス"
+
+msgid "The connection is not encrypted."
+msgstr "接続は暗号化されていません。"
+
+msgid "Looked at {done} of {total} pictures…"
+msgstr "{total} 枚中 {done} 枚の画像を確認しました…"
+
+msgid "Check the names. The pencil changes one, and an empty name keeps the old one."
+msgstr "名前を確認してください。鉛筆ボタンで変更でき、空にすると元の名前のままになります。"
+
+msgid "Change this name"
+msgstr "この名前を変更"
+
+msgid "The picture could not be read"
+msgstr "画像を読み込めませんでした"
+
+msgid "The model gave no name"
+msgstr "モデルから名前が返されませんでした"
+
+msgid "curl is not installed"
+msgstr "curl がインストールされていません"
+
+msgid "Unexpected answer from the server"
+msgstr "サーバーから予期しない応答がありました"
+
+msgid "No server answers at {}"
+msgstr "{} のサーバーが応答しません"
+
+msgid "The server took too long"
+msgstr "サーバーの応答に時間がかかりすぎました"
+
+msgid "Select pictures and rename them together to get names from a model. Works with a model on this computer or with an online service."
+msgstr "複数の画像を選択して名前の変更を開くと、モデルに名前を提案させることができます。このコンピューター上のモデルでも、オンラインサービスでも使えます。"
+
+msgid "Ollama on this computer"
+msgstr "このコンピューターの Ollama"
+
+msgid "LM Studio on this computer"
+msgstr "このコンピューターの LM Studio"
+
+msgid "Other server"
+msgstr "その他のサーバー"
+
+msgid "Names"
+msgstr "名前"
+
+msgid "Style"
+msgstr "スタイル"
+
+msgid "Language, English when empty"
+msgstr "言語 (空の場合は英語)"
+
+msgid "Extra instruction for the model"
+msgstr "モデルへの追加の指示"
+
+msgid "No service yet"
+msgstr "サービスはまだありません"
+
+msgid "Models on this server"
+msgstr "このサーバーのモデル"
+
+msgid "Test"
+msgstr "テスト"
+
+msgid "Remove this service"
+msgstr "このサービスを削除"
+
+msgid "Address"
+msgstr "アドレス"
+
+msgid "Model that understands pictures"
+msgstr "画像を理解できるモデル"
+
+msgid "The key was not saved"
+msgstr "キーを保存できませんでした"
+
+msgid "Connecting…"
+msgstr "接続中…"
+
+msgid "API key (saved in the keyring)"
+msgstr "API キー (キーリングに保存済み)"
+
+msgid "API key, only if the service needs one"
+msgstr "API キー (サービスに必要な場合のみ)"
+
+msgid "1 picture goes to the model on this computer."
+msgid_plural "{} pictures go to the model on this computer."
+msgstr[0] "{} 枚の画像をこのコンピューターのモデルに渡します。"
+
+msgid "A smaller copy of 1 picture will be sent to {host}."
+msgid_plural "Smaller copies of {} pictures will be sent to {host}."
+msgstr[0] "{} 枚の画像の縮小コピーを {host} に送信します。"
+
+msgid "1 other file keeps its name."
+msgid_plural "{} other files keep their names."
+msgstr[0] "ほかの {} 個のファイルの名前は変わりません。"
+
+msgid "1 picture got no name: {error}"
+msgid_plural "{} pictures got no name: {error}"
+msgstr[0] "{} 枚の画像に名前を付けられませんでした: {error}"
+
+msgid "Works, 1 model"
+msgid_plural "Works, {} models"
+msgstr[0] "接続できました。モデル: {} 個"
