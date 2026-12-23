@@ -128,6 +128,24 @@ pub fn setup_global_shortcuts(
         keymap.add_to_shelf.clone(),
         AppMsg::Shelf(ShelfMsg::AddSelection)
     );
+    bind_msg!(
+        keymap.toggle_split.clone(),
+        AppMsg::Tabs(TabsMsg::ToggleSplit)
+    );
+    bind_msg!(
+        keymap.copy_to_other_side.clone(),
+        AppMsg::Tabs(TabsMsg::SendToOtherSide {
+            is_cut: false,
+            sources: None
+        })
+    );
+    bind_msg!(
+        keymap.move_to_other_side.clone(),
+        AppMsg::Tabs(TabsMsg::SendToOtherSide {
+            is_cut: true,
+            sources: None
+        })
+    );
     bind_msg!(keymap.copy.clone(), AppMsg::FileOps(FileOpsMsg::Copy));
     bind_msg!(keymap.cut.clone(), AppMsg::FileOps(FileOpsMsg::Cut));
     bind_msg!(keymap.paste.clone(), AppMsg::FileOps(FileOpsMsg::Paste));

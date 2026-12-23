@@ -77,6 +77,9 @@ pub(super) fn handle(
             app.handle_restore_session(tabs, active, sender)
         }
         AppMsg::Navigation(NavigationMsg::Open { position, tab_id }) => {
+            if let Some(id) = tab_id {
+                app.handle_focus_side(id, sender);
+            }
             app.handle_open(position, tab_id, sender)
         }
         AppMsg::Navigation(NavigationMsg::ActivateItems(items)) => {
@@ -88,6 +91,13 @@ pub(super) fn handle(
             new_position,
         }) => app.handle_tab_reordered(moved_id, new_position),
         AppMsg::Tabs(TabsMsg::CloseTab(index_opt)) => app.handle_close_tab(index_opt, sender),
+        AppMsg::Tabs(TabsMsg::ToggleSplit) => app.handle_toggle_split(sender),
+        AppMsg::Tabs(TabsMsg::FocusSide(id)) => app.handle_focus_side(id, sender),
+        AppMsg::Tabs(TabsMsg::CloseSide(id)) => app.handle_close_side(id, sender),
+        AppMsg::Tabs(TabsMsg::KeepFocus) => app.focus_active_side(),
+        AppMsg::Tabs(TabsMsg::SendToOtherSide { is_cut, sources }) => {
+            app.send_to_other_side(is_cut, sources, sender)
+        }
         AppMsg::Tabs(TabsMsg::SaveOpenTabs) => app.save_open_tabs(),
         AppMsg::Tabs(TabsMsg::NextTab) => app.handle_next_tab(),
         AppMsg::Tabs(TabsMsg::PrevTab) => app.handle_prev_tab(),
@@ -95,6 +105,7 @@ pub(super) fn handle(
             app.preview.active_video = None;
             app.folder_cache.clear();
             app.handle_refresh_path(sender);
+            app.refresh_unwatched_side(sender);
         }
         AppMsg::Archive(ArchiveMsg::EnterArchive(archive_path)) => {
             app.stop_video_preview();

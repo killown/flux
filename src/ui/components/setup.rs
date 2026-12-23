@@ -18,6 +18,18 @@ fn owning_grid_view(widget: &gtk::Widget) -> Option<gtk::GridView> {
         .and_then(|ancestor| ancestor.downcast::<gtk::GridView>().ok())
 }
 
+fn cell_path(cell: &gtk::Widget) -> Option<PathBuf> {
+    let path = unsafe { cell.data::<std::rc::Weak<RefCell<Option<PathBuf>>>>("active_path_cell") };
+    let path = path.and_then(|weak| unsafe { weak.as_ref() }.upgrade())?;
+    let path = path.borrow().clone();
+    path
+}
+
+fn in_split_tab(cell: &gtk::Widget) -> bool {
+    std::iter::successors(cell.parent(), |w| w.parent())
+        .any(|w| w.has_css_class(crate::ui::tabs::SPLIT_CLASS))
+}
+
 /// Switches off rubber-band selection on the grid view that owns `widget`.
 fn suspend_rubberband(widget: &gtk::Widget) -> bool {
     match owning_grid_view(widget) {
@@ -262,16 +274,22 @@ impl FileItem {
             .actions(gdk::DragAction::COPY | gdk::DragAction::MOVE)
             .build();
 
+        // In a split tab a drop on a file goes to the folder of that side.
+        drop_target.connect_accept(|target, drop| {
+            let takes_format = target
+                .formats()
+                .is_some_and(|formats| formats.match_(&drop.formats()));
+            takes_format
+                && target.widget().is_some_and(|cell| {
+                    !in_split_tab(&cell) || cell_path(&cell).is_some_and(|path| path.is_dir())
+                })
+        });
+
         drop_target.connect_drop(|target, value, _, _| {
             let widget = target.widget().unwrap();
             let sender = crate::infra::SENDER.get();
 
-            let dest_path_opt: Option<PathBuf> = unsafe {
-                widget
-                    .data::<std::rc::Weak<RefCell<Option<PathBuf>>>>("active_path_cell")
-                    .and_then(|weak_ptr| weak_ptr.as_ref().upgrade())
-                    .and_then(|rc| rc.borrow().clone())
-            };
+            let dest_path_opt = cell_path(&widget);
 
             let mut source_paths = Vec::new();
 

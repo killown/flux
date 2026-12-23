@@ -103,9 +103,19 @@ pub struct ShortcutsConfig {
     /// Key combination to toggle between grid and list view.
     #[serde(default)]
     pub toggle_list_mode: Option<String>,
-    /// Key combination to copy the selected items to the clipboard.
+    /// Key combination to put the selected items on the shelf.
     #[serde(default)]
     pub add_to_shelf: Option<String>,
+    /// Key combination to split the tab into two sides, or to go back to one.
+    #[serde(default)]
+    pub toggle_split: Option<String>,
+    /// Key combination to copy the selected items to the other side of a split tab.
+    #[serde(default)]
+    pub copy_to_other_side: Option<String>,
+    /// Key combination to move the selected items to the other side of a split tab.
+    #[serde(default)]
+    pub move_to_other_side: Option<String>,
+    /// Key combination to copy the selected items to the clipboard.
     #[serde(default)]
     pub copy: Option<String>,
     /// Key combination to cut the selected items to the clipboard.

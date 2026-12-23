@@ -301,6 +301,7 @@ impl FluxApp {
         });
         match found {
             Some(position) => self.select_in_column(position, pick.menu),
+            None if last && self.background => {}
             None if last => {
                 // Nothing to select, but the arrow keys still belong here.
                 files.view.grab_focus();
@@ -318,9 +319,14 @@ impl FluxApp {
             model.select_item(position, true);
         }
         let path = self.get_selected_path();
+        let background = self.background;
         // The grid has no rows to focus until its next layout pass.
         glib::idle_add_local_once(move || {
             if position >= view.model().map_or(0, |m| m.n_items()) {
+                return;
+            }
+            if background {
+                view.scroll_to(position, gtk::ListScrollFlags::NONE, None);
                 return;
             }
             view.grab_focus();

@@ -1,9 +1,19 @@
 use super::StateManager;
-use crate::domain::model::{SavedTab, ViewMode};
-use rusqlite::{params, Result};
+use crate::domain::model::{SavedSide, SavedTab, ViewMode};
+use rusqlite::{params, Result, Row};
 use std::ffi::OsString;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::path::PathBuf;
+
+fn path_at(row: &Row, column: usize) -> Result<Option<PathBuf>> {
+    let bytes: Option<Vec<u8>> = row.get(column)?;
+    Ok(bytes.map(|b| PathBuf::from(OsString::from_vec(b))))
+}
+
+fn mode_at(row: &Row, column: usize) -> Result<Option<ViewMode>> {
+    let name: Option<String> = row.get(column)?;
+    Ok(name.as_deref().and_then(ViewMode::from_name))
+}
 
 impl StateManager {
     /// Returns the saved tabs in tab order and the index of the active tab.
@@ -12,15 +22,28 @@ impl StateManager {
         crate::hit!("load_open_tabs");
         let conn = self.conn.lock().unwrap();
         let tabs: Vec<SavedTab> = conn
-            .prepare("SELECT path, mode, selected FROM open_tabs ORDER BY pos")
+            .prepare(
+                "SELECT path, mode, selected, side_path, side_mode, side_selected,
+                        side_percent, side_on_right
+                 FROM open_tabs ORDER BY pos",
+            )
             .and_then(|mut stmt| {
                 stmt.query_map([], |r| {
-                    let mode: Option<String> = r.get(1)?;
-                    let selected: Option<Vec<u8>> = r.get(2)?;
+                    let side = match path_at(r, 3)? {
+                        None => None,
+                        Some(path) => Some(SavedSide {
+                            path,
+                            mode: mode_at(r, 4)?,
+                            selected: path_at(r, 5)?,
+                            percent: r.get::<_, Option<i32>>(6)?.unwrap_or(50).clamp(5, 95),
+                            on_right: r.get::<_, Option<bool>>(7)?.unwrap_or(true),
+                        }),
+                    };
                     Ok(SavedTab {
                         path: PathBuf::from(OsString::from_vec(r.get(0)?)),
-                        mode: mode.as_deref().and_then(ViewMode::from_name),
-                        selected: selected.map(|b| PathBuf::from(OsString::from_vec(b))),
+                        mode: mode_at(r, 1)?,
+                        selected: path_at(r, 2)?,
+                        side,
                     })
                 })
                 .map(|rows| rows.flatten().collect())
@@ -44,14 +67,23 @@ impl StateManager {
         tx.execute("DELETE FROM open_tabs", [])?;
         {
             let mut insert = tx.prepare(
-                "INSERT INTO open_tabs (pos, path, mode, selected) VALUES (?1, ?2, ?3, ?4)",
+                "INSERT INTO open_tabs (pos, path, mode, selected, side_path, side_mode,
+                                        side_selected, side_percent, side_on_right)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
             )?;
             for (pos, tab) in tabs.iter().enumerate() {
+                let side = tab.side.as_ref();
                 insert.execute(params![
                     pos as i64,
                     tab.path.as_os_str().as_bytes(),
                     tab.mode.map(ViewMode::name),
-                    tab.selected.as_ref().map(|p| p.as_os_str().as_bytes())
+                    tab.selected.as_ref().map(|p| p.as_os_str().as_bytes()),
+                    side.map(|s| s.path.as_os_str().as_bytes()),
+                    side.and_then(|s| s.mode).map(ViewMode::name),
+                    side.and_then(|s| s.selected.as_ref())
+                        .map(|p| p.as_os_str().as_bytes()),
+                    side.map(|s| s.percent),
+                    side.map(|s| s.on_right)
                 ])?;
             }
         }

@@ -27,6 +27,7 @@ pub(super) fn handle(
     if matches!(
         msg,
         AppMsg::FileOps(FileOpsMsg::HandleDrop { .. } | FileOpsMsg::HandleExternalDrop { .. })
+            | AppMsg::QuickList(QuickListMsg::MoveFilesToTarget { .. })
     ) {
         app.shelf_bar.drag_over();
     }

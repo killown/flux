@@ -22,11 +22,12 @@ impl FluxApp {
         crate::hit!("attach_tabs_and_header");
         widgets.toolbar_view.add_top_bar(&model.tab_bar);
         widgets.tab_view_container.append(&model.tab_view);
+        crate::ui::tabs::free_keys(&widgets.main_paned);
         model.shelf_bar.attach(&widgets.content_box);
         model.shelf_bar.set_items(model.shelf.items());
         model.check_shelf(sender);
         if let Some(first_tab) = model.tabs.first() {
-            Self::connect_tab_scroller(&first_tab.scroller, sender);
+            Self::connect_tab_scroller(&first_tab.scroller, first_tab.id, sender);
         }
 
         model.header_widget = Some(widgets.header_bar.clone().upcast());

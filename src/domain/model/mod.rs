@@ -59,6 +59,7 @@ pub use shelf::Shelf;
 #[allow(unused_imports)]
 pub use types::ConflictResolver;
 pub use types::{
-    AppInit, BackgroundSlot, PathSegment, RightPanelType, SavedTab, SortBy, ViewMode, WindowOptions,
+    AppInit, BackgroundSlot, PathSegment, RightPanelType, SavedSide, SavedTab, SortBy, ViewMode,
+    WindowOptions,
 };
 pub use undo::{FileOp, TrashedItem};

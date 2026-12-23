@@ -53,6 +53,7 @@ const FIELD_NOTES: &[(&str, &str)] = &[
     ("ui.header_show_filter", "Show the filter button in the header bar. `Ctrl+Shift+F` toggles the filter bar while it is hidden."),
     ("ui.header_show_preview", "Show the preview-panel toggle in the header bar."),
     ("ui.header_show_sort", "Show the sort indicator in the header bar."),
+    ("ui.header_show_split", "Show the button that splits the tab into two sides in the header bar."),
     ("ui.header_show_view", "Show the grid/list/columns button in the header bar. `Ctrl+Shift+,` switches the mode while it is hidden."),
     ("ui.header_visible", "Show the header bar. Persisted across sessions."),
     ("ui.hidden_extensions", "Extensions to hide from grid labels, for example `[\"desktop\", \"AppImage\"]`."),

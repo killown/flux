@@ -54,6 +54,9 @@ pub struct FluxApp {
     pub tabs: Vec<crate::ui::TabState>,
     /// Zero-based index of the currently active tab within `tabs`.
     pub active_tab_index: usize,
+    /// Set while the parked side of a split tab stands in for the active tab. Nothing
+    /// outside its listing may change then.
+    pub background: bool,
     /// Monotonically increasing identifier generator for assigning unique IDs to new tabs.
     pub next_tab_id: u64,
     /// False until startup has restored (or skipped restoring) the saved tabs, so a

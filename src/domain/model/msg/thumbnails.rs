@@ -8,6 +8,7 @@ use std::path::PathBuf;
 pub enum ThumbnailsMsg {
     /// Notifies that the vertical viewport changed with normalized scroll progress values.
     UpdateVisibleThumbnailsViewport {
+        tab_id: u64,
         progress_top: f64,
         progress_bottom: f64,
     },
@@ -37,7 +38,8 @@ pub enum ThumbnailsMsg {
         grid_idx: u32,
         image: Image,
         load_id: u64,
-        tab_index: usize,
+        /// `TabState::id` of the tab, or split side, the thumbnail is for.
+        tab_id: u64,
     },
     /// Requests on-demand thumbnail generation for a single visible item.
     RequestThumbnail {

@@ -289,6 +289,17 @@ impl FluxApp {
         sender: &AsyncComponentSender<Self>,
     ) {
         crate::hit!("handle_move_files_to_target");
+        self.transfer_to_folder(sources, destination, true, sender);
+    }
+
+    /// Moves or copies `sources` into `destination`, asking about names already there.
+    pub(crate) fn transfer_to_folder(
+        &mut self,
+        sources: Vec<PathBuf>,
+        destination: PathBuf,
+        is_cut: bool,
+        sender: &AsyncComponentSender<Self>,
+    ) {
         let mut skipped_dirs = false;
         let resolved: Vec<(PathBuf, String, bool)> = sources
             .into_iter()
@@ -319,7 +330,7 @@ impl FluxApp {
 
         self.run_paste_batch(
             resolved,
-            true,
+            is_cut,
             destination,
             sender.clone(),
             ConflictPolicy::Ask,

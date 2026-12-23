@@ -242,6 +242,7 @@ path = "actions://"
                     header_show_sort: true,
                     header_show_view: true,
                     header_show_preview: true,
+                    header_show_split: true,
                     sidebar_menu_requires_ctrl: false,
                     panel_menu_requires_ctrl: false,
                     auto_mime_body_color: "#e4e4e4".to_string(),

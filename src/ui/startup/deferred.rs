@@ -15,6 +15,10 @@ fn saved_tabs_to_restore(db: &StateManager) -> Option<(Vec<SavedTab>, usize)> {
     let kept: Vec<(usize, SavedTab)> = tabs
         .into_iter()
         .enumerate()
+        .map(|(i, mut tab)| {
+            tab.side = tab.side.filter(|side| side.path.is_dir());
+            (i, tab)
+        })
         .filter(|(_, tab)| tab.path.is_dir())
         .collect();
     if kept.is_empty() {

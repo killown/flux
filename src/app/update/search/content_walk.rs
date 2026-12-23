@@ -2,7 +2,6 @@ use crate::app::state::FluxApp;
 use crate::domain::model::MAX_CONTENT_SEARCH_RESULTS;
 use crate::domain::model::{AppMsg, SearchMsg};
 use crate::infra::search::{forbidden_matcher, scan_file};
-use crate::infra::tasks::NEXT_TASK_ID;
 use crate::utils::search::{parse_size_filter, SizeOp};
 use aho_corasick::AhoCorasick;
 use gtk::gio::prelude::*;
@@ -59,8 +58,7 @@ pub(super) fn start_content_search(
     let cancellable = gtk::gio::Cancellable::new();
     app.search.cancellable = Some(cancellable.clone());
 
-    let session_id = NEXT_TASK_ID.fetch_add(1, Ordering::Relaxed);
-    app.load_id.store(session_id, Ordering::SeqCst);
+    let session_id = app.load_id.fetch_add(1, Ordering::SeqCst) + 1;
 
     let current_dir = app.current_path.clone();
     let term_lc = Arc::new(clean_term.to_lowercase());

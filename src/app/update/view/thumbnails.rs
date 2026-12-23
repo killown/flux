@@ -70,13 +70,13 @@ impl FluxApp {
         grid_idx: u32,
         texture: gdk::Texture,
         load_id: u64,
-        tab_index: usize,
+        tab_id: u64,
     ) {
         crate::hit!("handle_thumbnail_ready");
-        if load_id != self.load_id.load(Ordering::SeqCst) {
+        if !self.is_current_load(load_id) {
             return;
         }
-        let tab = match self.tabs.get_mut(tab_index) {
+        let tab = match self.view_mut(tab_id) {
             Some(t) => t,
             None => return,
         };
@@ -107,10 +107,10 @@ impl FluxApp {
                 model.select_item(grid_idx, false);
             }
 
-            let cache_key = self
-                .current_path
-                .canonicalize()
-                .unwrap_or_else(|_| self.current_path.clone());
+            let Some(folder) = path.parent() else {
+                return;
+            };
+            let cache_key = folder.canonicalize().unwrap_or_else(|_| folder.into());
 
             if let Some(cached) = self.folder_cache.get_mut(&cache_key) {
                 cached.thumbnails.insert(path, texture);

@@ -153,6 +153,7 @@ impl FluxApp {
             tab_bar,
             tabs: vec![initial_tab],
             active_tab_index: 0,
+            background: false,
             next_tab_id: 1,
             open_tabs_persist: false,
             saved_open_tabs: None,

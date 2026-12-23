@@ -28,7 +28,7 @@ pub mod watcher;
 mod window;
 
 impl FluxApp {
-    pub fn handle_update(&mut self, mut message: AppMsg, sender: AsyncComponentSender<Self>) {
+    pub fn handle_update(&mut self, message: AppMsg, sender: AsyncComponentSender<Self>) {
         #[cfg(debug_assertions)]
         let _slow = {
             use std::fmt::Write as _;
@@ -40,11 +40,20 @@ impl FluxApp {
             }
         };
         crate::hit!("handle_update");
+        if let Some(index) = self.parked_side_for(&message) {
+            self.on_parked_side(index, |app| app.dispatch(message, &sender));
+        } else if self.update_parked_file(&message, &sender) {
+            self.dispatch(message, &sender);
+        }
+        self.sync_split(&sender);
+    }
 
+    /// Hands `message` to the first router that knows it.
+    pub(crate) fn dispatch(&mut self, mut message: AppMsg, sender: &AsyncComponentSender<Self>) {
         macro_rules! route {
             ($($m:ident),+ $(,)?) => {
                 $(
-                    match $m::handle(self, message, &sender) {
+                    match $m::handle(self, message, sender) {
                         Ok(()) => return,
                         Err(rest) => message = rest,
                     }

@@ -48,6 +48,9 @@ impl FluxApp {
             return;
         }
 
+        let Some(tab_id) = self.tabs.get(tab_index).map(|tab| tab.id) else {
+            return;
+        };
         let max_threads = self.config.ui.thumbnail_threads.max(1);
         // Clamp against RLIMIT_NOFILE so eager cold loads can't blow the FD
         // ceiling on folders with thousands of images.
@@ -70,7 +73,7 @@ impl FluxApp {
                             grid_idx,
                             image,
                             load_id: current_session,
-                            tab_index,
+                            tab_id,
                         }));
             },
         );
@@ -92,6 +95,9 @@ impl FluxApp {
         semaphore: Arc<Semaphore>,
         sender: AsyncComponentSender<Self>,
     ) {
+        let Some(tab_id) = self.tabs.get(tab_index).map(|tab| tab.id) else {
+            return;
+        };
         spawn_single(
             SingleRequest {
                 grid_idx,
@@ -110,7 +116,7 @@ impl FluxApp {
                             grid_idx,
                             image,
                             load_id: current_session,
-                            tab_index,
+                            tab_id,
                         }));
             },
         );

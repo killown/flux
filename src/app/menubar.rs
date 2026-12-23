@@ -10,7 +10,7 @@
 
 use crate::domain::model::{
     AppMsg, AppSidebarMsg, FileOpsMsg, NavigationMsg, PreviewMsg, SearchMsg, ShortcutsConfig,
-    ViewMode, ViewMsg,
+    TabsMsg, ViewMode, ViewMsg,
 };
 use crate::i18n::tr;
 use crate::ui::keymap::{constants, parse_accel_opt};
@@ -177,6 +177,12 @@ static VIEW_ITEMS_B: &[Item] = &[
         "Show/Hide Sidebar",
         Accel::Cfg(|s| &s.toggle_sidebar, constants::TOGGLE_SIDEBAR),
         Target::Run(|| send(AppMsg::Sidebar(AppSidebarMsg::ToggleSidebar))),
+    ),
+    item(
+        "mb-toggle-split",
+        "Split Tab",
+        Accel::Cfg(|s| &s.toggle_split, constants::TOGGLE_SPLIT),
+        Target::Run(|| send(AppMsg::Tabs(TabsMsg::ToggleSplit))),
     ),
     item(
         "mb-toggle-preview",

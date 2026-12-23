@@ -78,6 +78,19 @@ pub struct SavedTab {
     /// `None` when it was saved before tabs had their own mode.
     pub mode: Option<ViewMode>,
     pub selected: Option<std::path::PathBuf>,
+    /// The other side of a split tab.
+    pub side: Option<SavedSide>,
+}
+
+/// The side of a split tab that did not have the focus.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SavedSide {
+    pub path: std::path::PathBuf,
+    pub mode: Option<ViewMode>,
+    pub selected: Option<std::path::PathBuf>,
+    /// Where the divider is, in percent of the width.
+    pub percent: i32,
+    pub on_right: bool,
 }
 
 /// How a folder is laid out.

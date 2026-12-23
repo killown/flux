@@ -20,7 +20,7 @@ impl FluxApp {
     }
 
     /// Selects the item saved with the active tab as soon as its folder has loaded.
-    fn pick_saved_selection(&mut self) {
+    pub(super) fn pick_saved_selection(&mut self) {
         self.pending_pick = self.tabs[self.active_tab_index]
             .selected
             .clone()
@@ -28,7 +28,7 @@ impl FluxApp {
     }
 
     /// Copies the live state into the active tab. Call it before another tab takes over.
-    fn save_active_tab(&mut self) {
+    pub(super) fn save_active_tab(&mut self) {
         let Some(tab) = self.tabs.get_mut(self.active_tab_index) else {
             return;
         };
@@ -48,7 +48,7 @@ impl FluxApp {
 
     /// The reverse of [`Self::save_active_tab`]. Returns whether the tab still
     /// has to load its folder.
-    fn restore_active_tab(&mut self) -> bool {
+    pub(super) fn restore_active_tab(&mut self) -> bool {
         let tab = &mut self.tabs[self.active_tab_index];
         let needs_load = !tab.is_initialized;
         tab.is_initialized = true;
@@ -85,7 +85,7 @@ impl FluxApp {
         self.wire_tab_signals(&mut new_tab, sender);
 
         let title = new_tab.title.clone();
-        let page = self.tab_view.append(&new_tab.columns.root);
+        let page = self.tab_view.append(&new_tab.page);
         page.set_title(&title);
         unsafe {
             page.set_data("flux_tab_id", tab_id);
@@ -125,7 +125,7 @@ impl FluxApp {
             self.wire_tab_signals(&mut new_tab, sender);
 
             let title = new_tab.title.clone();
-            let page = self.tab_view.append(&new_tab.columns.root);
+            let page = self.tab_view.append(&new_tab.page);
             page.set_title(&title);
             unsafe {
                 page.set_data("flux_tab_id", tab_id);
@@ -159,6 +159,7 @@ impl FluxApp {
             path: first,
             mode,
             selected,
+            side,
         }) = tabs.next()
         {
             // Tab 0 is the active tab. Its path is kept both in `current_path` and in
@@ -176,9 +177,13 @@ impl FluxApp {
                 .unwrap_or_else(|| first.to_string_lossy().to_string());
             self.tabs[0].title = title.clone();
             self.tab_view.nth_page(0).set_title(&title);
+            if let Some(side) = side {
+                self.restore_side(0, side, default_mode, sender);
+            }
             if active == 0 {
                 self.pick_saved_selection();
                 self.load_path(first, sender);
+                self.load_parked_side(sender);
             } else {
                 self.tabs[0].is_initialized = false;
             }
@@ -187,6 +192,7 @@ impl FluxApp {
                 path,
                 mode,
                 selected,
+                side,
             } in tabs
             {
                 self.next_tab_id += 1;
@@ -202,12 +208,15 @@ impl FluxApp {
                 self.wire_tab_signals(&mut new_tab, sender);
 
                 let title = new_tab.title.clone();
-                let page = self.tab_view.append(&new_tab.columns.root);
+                let page = self.tab_view.append(&new_tab.page);
                 page.set_title(&title);
                 unsafe {
                     page.set_data("flux_tab_id", tab_id);
                 }
                 self.tabs.push(new_tab);
+                if let Some(side) = side {
+                    self.restore_side(self.tabs.len() - 1, side, default_mode, sender);
+                }
             }
 
             if active != 0 && active < self.tabs.len() {
@@ -229,13 +238,6 @@ impl FluxApp {
         self.pending_pick = None;
 
         let needs_initial_load = self.restore_active_tab();
-        let target_path = self.current_path.clone();
-        let thumbs_ready = self.tabs[index].thumbs_ready;
-
-        // Global menubar mirrors the active tab.
-        crate::app::menubar::sync_view_mode(self.view_mode());
-        crate::app::menubar::sync_recent_folders(&self.recent_stack);
-
         // Only update the selected page if it's not already active to avoid recursive notification cycles
         if (index as i32) < self.tab_view.n_pages() {
             let page = self.tab_view.nth_page(index as i32);
@@ -244,11 +246,29 @@ impl FluxApp {
             }
         }
 
+        if !needs_initial_load {
+            // The watcher still sits on the folder of the last tab.
+            self.watch_folder(&self.current_path.clone(), sender);
+        }
+        self.show_active_tab(needs_initial_load, sender);
+        self.load_parked_side(sender);
+    }
+
+    /// Shows the state of the active tab in the window, after it took over.
+    pub(super) fn show_active_tab(
+        &mut self,
+        needs_load: bool,
+        sender: &AsyncComponentSender<Self>,
+    ) {
+        // Global menubar mirrors the active tab.
+        crate::app::menubar::sync_view_mode(self.view_mode());
+        crate::app::menubar::sync_recent_folders(&self.recent_stack);
+
         self.update_breadcrumbs();
         self.sync_sidebar_selection();
 
         // If the tab was interrupted or hasn't finished its thumbnails, kick it back into gear!
-        if !thumbs_ready {
+        if !self.tabs[self.active_tab_index].thumbs_ready {
             let sender_clone = sender.clone();
             glib::timeout_add_local_once(std::time::Duration::from_millis(50), move || {
                 sender_clone.input(AppMsg::Thumbnails(ThumbnailsMsg::CheckVisibleThumbnails));
@@ -260,9 +280,9 @@ impl FluxApp {
             entry.set_position(entry.text_length() as i32);
         }
 
-        if needs_initial_load {
+        if needs_load {
             self.pick_saved_selection();
-            self.load_path(target_path, sender);
+            self.load_path(self.current_path.clone(), sender);
         } else {
             // Immediately evaluate visible items and trigger pending thumbnail tasks for the active tab
             self.check_visible_thumbnails(sender);
@@ -315,24 +335,11 @@ impl FluxApp {
                 self.active_tab_index = current_page_pos.min(total_tabs.saturating_sub(1));
 
                 let needs_initial_load = self.restore_active_tab();
-                let target_path = self.current_path.clone();
-
-                // Global menubar mirrors the active tab.
-                crate::app::menubar::sync_view_mode(self.view_mode());
-                crate::app::menubar::sync_recent_folders(&self.recent_stack);
-
-                self.update_breadcrumbs();
-                self.sync_sidebar_selection();
-
-                if let Some(entry) = self.header_path_entry.upgrade() {
-                    entry.set_text(&self.current_path.to_string_lossy());
-                    entry.set_position(entry.text_length() as i32);
+                if !needs_initial_load {
+                    self.watch_folder(&self.current_path.clone(), sender);
                 }
-
-                if needs_initial_load {
-                    self.pick_saved_selection();
-                    self.load_path(target_path, sender);
-                }
+                self.show_active_tab(needs_initial_load, sender);
+                self.load_parked_side(sender);
             }
         }
     }
@@ -342,7 +349,12 @@ impl FluxApp {
     /// `AdwTabView::page-reordered`.
     pub fn handle_tab_reordered(&mut self, moved_id: u64, new_position: usize) {
         crate::hit!("handle_tab_reordered");
-        let Some(old_position) = self.tabs.iter().position(|t| t.id == moved_id) else {
+        let Some(old_position) = self.tabs.iter().position(|t| {
+            t.id == moved_id
+                || t.other
+                    .as_deref()
+                    .is_some_and(|side| side.tab.id == moved_id)
+        }) else {
             return;
         };
         if old_position == new_position || new_position >= self.tabs.len() {

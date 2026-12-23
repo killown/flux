@@ -36,6 +36,7 @@ pub(super) fn handle(
         AppMsg::Thumbnails(ThumbnailsMsg::UpdateVisibleThumbnailsViewport {
             progress_top,
             progress_bottom,
+            ..
         }) => app.handle_update_visible_thumbnails_viewport(progress_top, progress_bottom, sender),
         AppMsg::Thumbnails(ThumbnailsMsg::TriggerVideoPreview(path)) => {
             app.handle_trigger_video_preview(path)
@@ -62,7 +63,10 @@ pub(super) fn handle(
             app.handle_set_thumbnail_type(type_name, enabled, sender)
         }
         AppMsg::Thumbnails(ThumbnailsMsg::CheckVisibleThumbnails) => {
-            app.check_visible_thumbnails(sender)
+            app.check_visible_thumbnails(sender);
+            app.on_parked_side(app.active_tab_index, |app| {
+                app.check_visible_thumbnails(sender)
+            });
         }
         AppMsg::Thumbnails(ThumbnailsMsg::RequestThumbnail { grid_idx, path, .. }) => {
             app.handle_request_thumbnail(grid_idx, path, sender)
@@ -71,10 +75,10 @@ pub(super) fn handle(
             grid_idx,
             image,
             load_id,
-            tab_index,
+            tab_id,
         }) => {
             let texture = crate::utils::media::texture_from_image(&image);
-            app.handle_thumbnail_ready(grid_idx, texture, load_id, tab_index)
+            app.handle_thumbnail_ready(grid_idx, texture, load_id, tab_id)
         }
         AppMsg::Thumbnails(ThumbnailsMsg::SetFfmpegThreads(val)) => {
             app.handle_set_ffmpeg_threads(val)

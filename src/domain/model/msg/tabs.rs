@@ -23,6 +23,20 @@ pub enum TabsMsg {
         tabs: Vec<crate::domain::model::SavedTab>,
         active: usize,
     },
+    /// Shows a second folder next to the first one, or goes back to one.
+    ToggleSplit,
+    /// The user went to the side of the split tab with this id.
+    FocusSide(u64),
+    /// The focus wandered to the other side on its own, take it back.
+    KeepFocus,
+    /// Closes one side of the split tab.
+    CloseSide(u64),
+    /// Copies or moves files to the folder on the other side. Without `sources` it
+    /// takes the selection.
+    SendToOtherSide {
+        is_cut: bool,
+        sources: Option<Vec<PathBuf>>,
+    },
     /// Writes the open tabs to the state DB.
     SaveOpenTabs,
     /// Cycles to the next tab in sequential order.

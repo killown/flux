@@ -1,7 +1,7 @@
 //! Saves the open tabs after each change and restores them at startup.
 
 use crate::app::state::FluxApp;
-use crate::domain::model::{AppMsg, SavedTab, TabsMsg};
+use crate::domain::model::{AppMsg, SavedSide, SavedTab, TabsMsg};
 use std::time::Duration;
 
 const SELECTION_SAVE_DELAY: Duration = Duration::from_millis(500);
@@ -25,6 +25,7 @@ impl FluxApp {
                     path: path.clone(),
                     mode: Some(mode),
                     selected: tab.selected.clone(),
+                    side: Self::saved_side(tab),
                 }
             })
             .collect();
@@ -32,7 +33,7 @@ impl FluxApp {
     }
 
     /// Writes the open tabs to the state DB when they differ from the last write. The
-    /// selection moves with every arrow key, so on its own it is written a bit later.
+    /// selection and the divider move a lot, so on their own they are written a bit later.
     pub fn persist_open_tabs(&mut self) {
         if !self.open_tabs_persist || !self.config.ui.restore_tabs {
             return;
@@ -93,5 +94,12 @@ fn only_selection_differs(a: &(Vec<SavedTab>, usize), b: &(Vec<SavedTab>, usize)
         && a.0
             .iter()
             .zip(&b.0)
-            .all(|(a, b)| a.path == b.path && a.mode == b.mode)
+            .all(|(a, b)| a.path == b.path && a.mode == b.mode && same_side(&a.side, &b.side))
+}
+
+fn same_side(a: &Option<SavedSide>, b: &Option<SavedSide>) -> bool {
+    match (a, b) {
+        (Some(a), Some(b)) => a.path == b.path && a.mode == b.mode && a.on_right == b.on_right,
+        (a, b) => a.is_none() && b.is_none(),
+    }
 }

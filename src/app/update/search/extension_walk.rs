@@ -5,7 +5,6 @@ use crate::infra::constants::{
     SEARCH_BATCH_SIZE as BATCH_SIZE, SEARCH_FLUSH_INTERVAL_MS as FLUSH_INTERVAL_MS,
 };
 use crate::infra::search::forbidden_matcher;
-use crate::infra::tasks::NEXT_TASK_ID;
 use gtk::gio::prelude::*;
 use ignore::{ParallelVisitor, ParallelVisitorBuilder, WalkBuilder, WalkState};
 use regex::bytes::{RegexSet, RegexSetBuilder};
@@ -152,8 +151,7 @@ fn start_walk(
     let cancellable = gtk::gio::Cancellable::new();
     app.search.cancellable = Some(cancellable.clone());
 
-    let session_id = NEXT_TASK_ID.fetch_add(1, Ordering::Relaxed);
-    app.load_id.store(session_id, Ordering::SeqCst);
+    let session_id = app.load_id.fetch_add(1, Ordering::SeqCst) + 1;
 
     let current_dir = app.current_path.clone();
     let load_id = app.load_id.clone();

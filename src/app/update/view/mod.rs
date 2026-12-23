@@ -24,6 +24,9 @@ pub(super) fn handle(
     crate::hit!("handle");
     match msg {
         AppMsg::View(ViewMsg::SelectionChanged { tab_id }) => {
+            if app.is_parked(tab_id) {
+                return Ok(());
+            }
             app.handle_selection_changed(tab_id, sender);
             app.remember_selection(tab_id);
             app.sync_column_child();
@@ -151,6 +154,10 @@ pub(super) fn handle(
         }
         AppMsg::Settings(SettingsMsg::SetHeaderShowPreview(val)) => {
             app.config.ui.header_show_preview = val;
+            crate::utils::save_config_quiet(&app.config);
+        }
+        AppMsg::Settings(SettingsMsg::SetHeaderShowSplit(val)) => {
+            app.config.ui.header_show_split = val;
             crate::utils::save_config_quiet(&app.config);
         }
         AppMsg::Settings(SettingsMsg::SetSidebarMenuRequiresCtrl(val)) => {

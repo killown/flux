@@ -401,6 +401,16 @@ fn header_buttons_group(config: &Config) -> adw::PreferencesGroup {
                     }
                 }
             },
+            add = &adw::SwitchRow {
+                set_title: &crate::i18n::markup_tr("Split Button"),
+                set_subtitle: &crate::i18n::markup_tr("Show the button that splits the tab into two sides"),
+                set_active: config.ui.header_show_split,
+                connect_active_notify => move |switch| {
+                    if let Some(s) = crate::infra::SENDER.get() {
+                        let _ = s.send(AppMsg::Settings(SettingsMsg::SetHeaderShowSplit(switch.is_active())));
+                    }
+                }
+            },
         }
     }
 

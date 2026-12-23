@@ -62,6 +62,10 @@ impl FluxApp {
     /// Updates the collection of path segments for breadcrumb navigation display.
     pub fn update_breadcrumbs(&mut self) {
         crate::hit!("update_breadcrumbs");
+        if self.background {
+            self.sync_columns();
+            return;
+        }
         // Publish the directory for `flux_cwd` / `$FCWD` / `flux_goto`.
         crate::infra::terminal::write_cwd_cache(&self.current_path);
         self.sync_columns();

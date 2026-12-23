@@ -59,6 +59,12 @@ reference page that documents the details.
   in the folder shown in the grid, and the files can also be dragged out of
   the bar. They stay where they are until then, and the shelf is kept when
   Flux closes.
+- **Split tab.** `Ctrl+\` or the button in the header bar shows a second
+  folder next to the first one. The header bar, the sidebar and the shortcuts
+  act on the side with the colored line on top. Drag files from one side to
+  the other, or send the selection with `Shift+F5` (copy) and `Shift+F6`
+  (move). Each side has its own view mode and history, and split tabs come
+  back after a restart.
 - **Conflict resolution.** When a destination exists, a dialog offers
   **Replace**, **Skip**, **Auto-Rename** and **Apply to all**. Auto-Rename
   produces `file (1).txt`, `file (2).txt`, and so on.
@@ -320,6 +326,8 @@ chord is editable from Settings. Highlights:
 | `Ctrl+Z` / `Ctrl+Shift+Z`     | Undo / redo                    |
 | `Ctrl+Shift+A`                | Contextual actions panel       |
 | `Ctrl+Shift+B`                | Put selected items on the shelf |
+| `Ctrl+\`                      | Split the tab into two sides   |
+| `Shift+F5` / `Shift+F6`       | Copy / move to the other side  |
 | `Ctrl+Shift+L`                | Connect to server panel        |
 | `Ctrl+Shift+T`                | Tag panel                      |
 | `Ctrl+Shift+Q`                | Quick List panel               |

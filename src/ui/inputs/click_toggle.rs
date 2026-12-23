@@ -4,25 +4,25 @@ use gtk::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
-/// Returns the grid view of every open tab.
+/// Returns the grid views of every open tab.
 fn tab_grids(tab_view: &adw::TabView) -> Vec<gtk::GridView> {
-    (0..tab_view.n_pages())
-        .filter_map(|i| find_grid(&tab_view.nth_page(i).child()))
-        .collect()
+    let mut grids = Vec::new();
+    for i in 0..tab_view.n_pages() {
+        find_grids(&tab_view.nth_page(i).child(), &mut grids);
+    }
+    grids
 }
 
-fn find_grid(widget: &gtk::Widget) -> Option<gtk::GridView> {
+fn find_grids(widget: &gtk::Widget, grids: &mut Vec<gtk::GridView>) {
     if let Some(grid) = widget.downcast_ref::<gtk::GridView>() {
-        return Some(grid.clone());
+        grids.push(grid.clone());
+        return;
     }
     let mut child = widget.first_child();
     while let Some(c) = child {
-        if let Some(grid) = find_grid(&c) {
-            return Some(grid);
-        }
+        find_grids(&c, grids);
         child = c.next_sibling();
     }
-    None
 }
 
 /// Toggles `single_click_activate` off on every tab's grid while any key is held,

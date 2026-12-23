@@ -59,6 +59,8 @@ impl FluxApp {
 
         crate::ui::inputs::setup_tab_grid_controllers(&tab.files.view, sender);
 
-        Self::connect_tab_scroller(&tab.scroller, sender);
+        Self::connect_tab_scroller(&tab.scroller, tab_id, sender);
+        let s_side = sender.clone();
+        tab.pane.connect(tab_id, move |msg| s_side.input(msg));
     }
 }

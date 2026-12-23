@@ -48,6 +48,18 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
                 &tr("Put selected items on the shelf"),
                 &sc(config, |s| s.add_to_shelf.clone(), "Ctrl + Shift + B"),
             ),
+            row(
+                &tr("Split the tab into two sides"),
+                &sc(config, |s| s.toggle_split.clone(), "Ctrl + \\"),
+            ),
+            row(
+                &tr("Copy selected items to the other side"),
+                &sc(config, |s| s.copy_to_other_side.clone(), "Shift + F5"),
+            ),
+            row(
+                &tr("Move selected items to the other side"),
+                &sc(config, |s| s.move_to_other_side.clone(), "Shift + F6"),
+            ),
             row(&tr("Undo file operation"), "Ctrl + Z"),
             row(&tr("Redo file operation"), "Ctrl + Shift + Z / Ctrl + Y"),
             row(

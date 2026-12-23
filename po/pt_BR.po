@@ -4895,3 +4895,57 @@ msgstr[1] "De {} pastas"
 
 msgid "Select files to put on the shelf"
 msgstr "Selecione arquivos para colocar na prateleira"
+
+msgid "Close this side"
+msgstr "Fechar este lado"
+
+msgid "Split the tab first"
+msgstr "Divida a aba primeiro"
+
+msgid "Select the files to send to the other side"
+msgstr "Selecione os arquivos para enviar ao outro lado"
+
+msgid "This only works between folders on disk"
+msgstr "Isto só funciona entre pastas no disco"
+
+msgid "Both sides show the same folder"
+msgstr "Os dois lados mostram a mesma pasta"
+
+msgid "Split Tab"
+msgstr "Dividir aba"
+
+msgid "Split Button"
+msgstr "Botão de dividir"
+
+msgid "Show the button that splits the tab into two sides"
+msgstr "Mostra o botão que divide a aba em dois lados"
+
+msgid "Show a second folder next to the first one"
+msgstr "Mostra uma segunda pasta ao lado da primeira"
+
+msgid "Copy to Other Side"
+msgstr "Copiar para o outro lado"
+
+msgid "Copy the selected files to the other side of a split tab"
+msgstr "Copia os arquivos selecionados para o outro lado de uma aba dividida"
+
+msgid "Move to Other Side"
+msgstr "Mover para o outro lado"
+
+msgid "Move the selected files to the other side of a split tab"
+msgstr "Move os arquivos selecionados para o outro lado de uma aba dividida"
+
+msgid "Split the tab into two sides"
+msgstr "Dividir a aba em dois lados"
+
+msgid "Copy selected items to the other side"
+msgstr "Copiar os itens selecionados para o outro lado"
+
+msgid "Move selected items to the other side"
+msgstr "Mover os itens selecionados para o outro lado"
+
+msgid "Copy to “{}”"
+msgstr "Copiar para “{}”"
+
+msgid "Move to “{}”"
+msgstr "Mover para “{}”"

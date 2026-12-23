@@ -37,7 +37,9 @@ impl FluxApp {
         if self.load_id.load(Ordering::SeqCst) == load_id {
             self.is_loading = false;
             self.resolve_pending_pick(true);
-            self.sync_save_search_tag_button();
+            if !self.background {
+                self.sync_save_search_tag_button();
+            }
         }
     }
 
@@ -51,7 +53,9 @@ impl FluxApp {
         sender: &AsyncComponentSender<Self>,
     ) {
         crate::hit!("handle_folder_loaded_begin");
-        self.preview.active_video = None;
+        if !self.background {
+            self.preview.active_video = None;
+        }
         self.handle_folder_loaded(path, load_id, items, media_tasks, list_mode, sender);
     }
 
@@ -289,7 +293,9 @@ impl FluxApp {
         // in list mode regardless of the current session mode.
         if list_mode != self.is_list_mode {
             self.is_list_mode = list_mode;
-            crate::app::menubar::sync_view_mode(self.view_mode());
+            if !self.background {
+                crate::app::menubar::sync_view_mode(self.view_mode());
+            }
         }
 
         // WARNING: changing this could cause some bugs:
@@ -373,10 +379,16 @@ impl FluxApp {
             let target_dir = self.current_path.clone();
             let current_load_id = self.load_id.load(Ordering::SeqCst);
             let s_clone = sender.clone();
+            let active = !self.background;
+            if self.background {
+                self.git.in_repo = false;
+            }
 
             relm4::spawn(async move {
                 if let Some(repo_root) = crate::infra::git::find_git_repo_root(&target_dir) {
-                    s_clone.input(AppMsg::Git(GitMsg::SetGitRepoActive(true)));
+                    if active {
+                        s_clone.input(AppMsg::Git(GitMsg::SetGitRepoActive(true)));
+                    }
 
                     if let Ok(raw_status) =
                         crate::infra::git::query_git_status_for_view(&repo_root, &target_dir).await
@@ -387,7 +399,7 @@ impl FluxApp {
                             updates: raw_status,
                         }));
                     }
-                } else {
+                } else if active {
                     s_clone.input(AppMsg::Git(GitMsg::SetGitRepoActive(false)));
                 }
             });
@@ -403,7 +415,7 @@ impl FluxApp {
                 .map(|n| n.to_string_lossy().to_string())
                 .unwrap_or_else(|| self.current_path.to_string_lossy().to_string());
             tab.title = title.clone();
-            if (self.active_tab_index as i32) < self.tab_view.n_pages() {
+            if !self.background && (self.active_tab_index as i32) < self.tab_view.n_pages() {
                 let page = self.tab_view.nth_page(self.active_tab_index as i32);
                 page.set_title(&title);
             }
@@ -468,14 +480,15 @@ impl FluxApp {
         // exclusive: only one is spawned at a time, so only one needs to be
         // respawned here. The full-window terminal is deliberately absent: its
         // shell keeps running (and keeps its own cwd) across navigation.
-        let active_terminal: Option<crate::infra::terminal::Terminal> =
-            if self.panels.terminal.visible {
-                self.panels.terminal.extras.terminal.clone()
-            } else if self.term.visible {
-                Some(self.term.widget.clone())
-            } else {
-                None
-            };
+        let active_terminal: Option<crate::infra::terminal::Terminal> = if self.background {
+            None
+        } else if self.panels.terminal.visible {
+            self.panels.terminal.extras.terminal.clone()
+        } else if self.term.visible {
+            Some(self.term.widget.clone())
+        } else {
+            None
+        };
 
         if let Some(term) = active_terminal {
             let path_str = self.current_path.to_string_lossy();
@@ -510,10 +523,14 @@ impl FluxApp {
         self.selection_status.clear();
 
         // CLI `--preview`: the panel is already open, fill it as soon as the first batch is in.
-        self.schedule_startup_preview_selection();
+        if !self.background {
+            self.schedule_startup_preview_selection();
+        }
 
         // Navigate mode: land on the first item so the arrow keys work at once.
-        self.select_first_for_navigate();
+        if !self.background {
+            self.select_first_for_navigate();
+        }
 
         self.resolve_pending_pick(single_batch);
         self.sync_column_child();

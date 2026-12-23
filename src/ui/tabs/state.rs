@@ -1,3 +1,5 @@
+use super::pane::Pane;
+use super::split::Side;
 use crate::app::state::SearchLayout;
 use crate::domain::model::{SortBy, ViewMode};
 use crate::ui::columns::ColumnStrip;
@@ -32,8 +34,14 @@ pub struct TabState {
     pub scroll_offset: f64,
     pub files: TypedGridView<FileItem, gtk::MultiSelection>,
     pub scroller: gtk::ScrolledWindow,
-    /// The tab page, holds `scroller`.
+    /// Holds `scroller`.
     pub columns: ColumnStrip,
+    /// Holds `columns`.
+    pub pane: Pane,
+    /// The tab page. Holds `pane`, and the pane of the other side while the tab is split.
+    pub page: gtk::Paned,
+    /// The side without the focus while the tab is split.
+    pub other: Option<Box<Side>>,
     #[allow(dead_code)]
     pub load_id: Arc<AtomicU64>,
     pub pending_thumbnails: HashSet<u32>,
@@ -76,6 +84,15 @@ impl TabState {
             .child(&files.view)
             .build();
 
+        let columns = ColumnStrip::new(&scroller);
+        let pane = Pane::new(&columns.root);
+        let page = gtk::Paned::builder()
+            .start_child(&pane.root)
+            .shrink_start_child(false)
+            .shrink_end_child(false)
+            .build();
+        super::pane::free_keys(&page);
+
         Self {
             id,
             title,
@@ -94,7 +111,10 @@ impl TabState {
             is_initialized: false,
             scroll_offset: 0.0,
             files,
-            columns: ColumnStrip::new(&scroller),
+            columns,
+            pane,
+            page,
+            other: None,
             scroller,
             load_id: Arc::new(AtomicU64::new(1)),
             pending_thumbnails: HashSet::new(),

@@ -524,6 +524,45 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
                     ),
                 },
                 add = &adw::ActionRow {
+                    set_title: &crate::i18n::markup_tr("Split Tab"),
+                    set_subtitle: &crate::i18n::markup_tr("Show a second folder next to the first one"),
+                    add_suffix = &ShortcutPicker::new(
+                        config.shortcuts.toggle_split.clone(),
+                        constants::TOGGLE_SPLIT,
+                        move |val| {
+                            if let Some(s) = crate::infra::SENDER.get() {
+                                let _ = s.send(AppMsg::Settings(SettingsMsg::SetShortcut("toggle_split".to_string(), val)));
+                            }
+                        },
+                    ),
+                },
+                add = &adw::ActionRow {
+                    set_title: &crate::i18n::markup_tr("Copy to Other Side"),
+                    set_subtitle: &crate::i18n::markup_tr("Copy the selected files to the other side of a split tab"),
+                    add_suffix = &ShortcutPicker::new(
+                        config.shortcuts.copy_to_other_side.clone(),
+                        constants::COPY_TO_OTHER_SIDE,
+                        move |val| {
+                            if let Some(s) = crate::infra::SENDER.get() {
+                                let _ = s.send(AppMsg::Settings(SettingsMsg::SetShortcut("copy_to_other_side".to_string(), val)));
+                            }
+                        },
+                    ),
+                },
+                add = &adw::ActionRow {
+                    set_title: &crate::i18n::markup_tr("Move to Other Side"),
+                    set_subtitle: &crate::i18n::markup_tr("Move the selected files to the other side of a split tab"),
+                    add_suffix = &ShortcutPicker::new(
+                        config.shortcuts.move_to_other_side.clone(),
+                        constants::MOVE_TO_OTHER_SIDE,
+                        move |val| {
+                            if let Some(s) = crate::infra::SENDER.get() {
+                                let _ = s.send(AppMsg::Settings(SettingsMsg::SetShortcut("move_to_other_side".to_string(), val)));
+                            }
+                        },
+                    ),
+                },
+                add = &adw::ActionRow {
                     set_title: &crate::i18n::markup_tr("Toggle Wide Preview"),
                     set_subtitle: &crate::i18n::markup_tr("Toggle the wide preview layout"),
                     add_suffix = &ShortcutPicker::new(

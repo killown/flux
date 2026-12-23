@@ -82,6 +82,9 @@ pub struct UIConfig {
     /// Show the preview-panel toggle in the header bar.
     #[serde(default = "default_true")]
     pub header_show_preview: bool,
+    /// Show the split-tab button in the header bar.
+    #[serde(default = "default_true")]
+    pub header_show_split: bool,
     /// Sidebar context menus open only on Ctrl+right-click, a plain right-click does nothing.
     #[serde(default)]
     pub sidebar_menu_requires_ctrl: bool,
@@ -360,6 +363,7 @@ impl Default for UIConfig {
             header_show_sort: true,
             header_show_view: true,
             header_show_preview: true,
+            header_show_split: true,
             sidebar_menu_requires_ctrl: false,
             panel_menu_requires_ctrl: false,
             search_panel_width: default_search_panel_width(),

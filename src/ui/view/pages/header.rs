@@ -2,7 +2,7 @@
 
 use crate::app::state::FluxApp;
 use crate::domain::model::{
-    AppMsg, ArchiveMsg, FileOpsMsg, NavigationMsg, PreviewMsg, SearchMsg, ViewMsg,
+    AppMsg, ArchiveMsg, FileOpsMsg, NavigationMsg, PreviewMsg, SearchMsg, TabsMsg, ViewMsg,
 };
 use crate::i18n::tr;
 use crate::ui::constants;
@@ -132,6 +132,19 @@ pub(in crate::ui::view) fn build_filter_toggle(
     button.set_icon_name("flux-view-filter-symbolic");
     let s = sender.clone();
     button.connect_clicked(move |_| s.input(AppMsg::Search(SearchMsg::ToggleFilterBar)));
+    button
+}
+
+pub(in crate::ui::view) fn build_split_toggle(
+    sender: &AsyncComponentSender<FluxApp>,
+) -> gtk::ToggleButton {
+    let button = gtk::ToggleButton::new();
+    button.set_icon_name("flux-view-split-symbolic");
+    button.set_tooltip_text(Some(&crate::i18n::markup_tr("Split Tab")));
+    button.add_css_class("flat");
+    pointer_cursor(&button);
+    let s = sender.clone();
+    button.connect_clicked(move |_| s.input(AppMsg::Tabs(TabsMsg::ToggleSplit)));
     button
 }
 

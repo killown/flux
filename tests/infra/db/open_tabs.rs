@@ -1,4 +1,4 @@
-use flux::domain::model::{SavedTab, ViewMode};
+use flux::domain::model::{SavedSide, SavedTab, ViewMode};
 use flux::infra::db::StateManager;
 use tempfile::tempdir;
 
@@ -7,6 +7,7 @@ fn tab(path: &str, mode: ViewMode) -> SavedTab {
         path: path.into(),
         mode: Some(mode),
         selected: Some(format!("{path}/item").into()),
+        side: None,
     }
 }
 
@@ -56,6 +57,7 @@ fn tabs_saved_by_older_versions_are_kept() {
         path: "/a".into(),
         mode: None,
         selected: None,
+        side: None,
     };
     let db = StateManager::new_with_path(&path).unwrap();
     assert_eq!(db.load_open_tabs(), (vec![old], 0));
@@ -64,5 +66,24 @@ fn tabs_saved_by_older_versions_are_kept() {
     db.save_open_tabs(&tabs, 0).unwrap();
     drop(db);
     let db = StateManager::new_with_path(&path).unwrap();
+    assert_eq!(db.load_open_tabs(), (tabs.to_vec(), 0));
+}
+
+#[test]
+fn split_tabs_keep_their_other_side() {
+    let dir = tempdir().unwrap();
+    let db = StateManager::new_with_path(&dir.path().join("s.db")).unwrap();
+    let split = SavedTab {
+        side: Some(SavedSide {
+            path: "/other".into(),
+            mode: Some(ViewMode::List),
+            selected: None,
+            percent: 35,
+            on_right: false,
+        }),
+        ..tab("/a", ViewMode::Columns)
+    };
+    let tabs = [split, tab("/b", ViewMode::Grid)];
+    db.save_open_tabs(&tabs, 0).unwrap();
     assert_eq!(db.load_open_tabs(), (tabs.to_vec(), 0));
 }

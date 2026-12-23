@@ -112,6 +112,7 @@
     <file alias="scalable/actions/flux-view-restore-symbolic.svg">icons/tabler/minimize.svg</file>
     <file alias="scalable/actions/flux-view-reveal-symbolic.svg">icons/tabler/eye.svg</file>
     <file alias="scalable/actions/flux-view-sort-ascending-symbolic.svg">icons/tabler/sort-ascending.svg</file>
+    <file alias="scalable/actions/flux-view-split-symbolic.svg">icons/tabler/layout-columns.svg</file>
     <file alias="scalable/actions/flux-weather-clear-night-symbolic.svg">icons/tabler/moon.svg</file>
     <file alias="scalable/actions/flux-window-close-symbolic.svg">icons/tabler/x.svg</file>
     <file alias="scalable/actions/flux-window-new-symbolic.svg">icons/tabler/app-window.svg</file>

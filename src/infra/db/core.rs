@@ -60,7 +60,12 @@ const SCHEMA: &str = "
             pos INTEGER PRIMARY KEY,
             path BLOB NOT NULL,
             mode TEXT,
-            selected BLOB
+            selected BLOB,
+            side_path BLOB,
+            side_mode TEXT,
+            side_selected BLOB,
+            side_percent INTEGER,
+            side_on_right INTEGER
         );
         CREATE TABLE IF NOT EXISTS shelf (
             pos INTEGER PRIMARY KEY,
@@ -74,7 +79,15 @@ const SCHEMA: &str = "
 
 /// Adds the columns that older databases lack.
 fn upgrade_open_tabs(conn: &Connection) -> Result<()> {
-    for (column, kind) in [("mode", "TEXT"), ("selected", "BLOB")] {
+    for (column, kind) in [
+        ("mode", "TEXT"),
+        ("selected", "BLOB"),
+        ("side_path", "BLOB"),
+        ("side_mode", "TEXT"),
+        ("side_selected", "BLOB"),
+        ("side_percent", "INTEGER"),
+        ("side_on_right", "INTEGER"),
+    ] {
         if conn
             .prepare(&format!("SELECT {column} FROM open_tabs"))
             .is_err()

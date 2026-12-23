@@ -60,9 +60,13 @@ impl FluxApp {
 
         crate::ui::inputs::setup_tab_grid_controllers(&initial_tab.files.view, sender);
 
-        Self::connect_tab_scroller(&initial_tab.scroller, sender);
+        Self::connect_tab_scroller(&initial_tab.scroller, tab_id, sender);
+        let s_side = sender.clone();
+        initial_tab
+            .pane
+            .connect(tab_id, move |msg| s_side.input(msg));
 
-        let initial_page = tab_view.append(&initial_tab.columns.root);
+        let initial_page = tab_view.append(&initial_tab.page);
         initial_page.set_title(&initial_tab.title);
         unsafe {
             initial_page.set_data("flux_tab_id", tab_id);

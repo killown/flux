@@ -95,6 +95,7 @@ Every key is optional. **Default** below is the value used when a key is missing
 | `header_show_filter` | `true` | Show the filter button in the header bar. `Ctrl+Shift+F` toggles the filter bar while it is hidden. |
 | `header_show_preview` | `true` | Show the preview-panel toggle in the header bar. |
 | `header_show_sort` | `true` | Show the sort indicator in the header bar. |
+| `header_show_split` | `true` | Show the button that splits the tab into two sides in the header bar. |
 | `header_show_view` | `true` | Show the grid/list/columns button in the header bar. `Ctrl+Shift+,` switches the mode while it is hidden. |
 | `header_visible` | `true` | Show the header bar. Persisted across sessions. |
 | `hidden_extensions` | `[]` | Extensions to hide from grid labels, for example `["desktop", "AppImage"]`. |
@@ -218,6 +219,7 @@ header_show_filter = true
 header_show_sort = true
 header_show_view = true
 header_show_preview = true
+header_show_split = true
 sidebar_menu_requires_ctrl = false
 panel_menu_requires_ctrl = false
 auto_mime_body_color = "#e4e4e4"

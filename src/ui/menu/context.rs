@@ -657,6 +657,33 @@ impl FluxApp {
             root_menu.append_item(&item);
         }
 
+        if let Some(other) = self.other_side().filter(|_| !is_in_trash) {
+            let clicked = path.filter(|path| *path != self.current_path);
+            let mut sources = self.get_selection();
+            if let Some(clicked) = clicked.filter(|path| !sources.contains(path)) {
+                sources = vec![clicked];
+            }
+            if !sources.is_empty() {
+                let folder = crate::ui::tabs::folder_name(&other.current_path);
+                let section = gio::Menu::new();
+                for (is_cut, name, label) in [
+                    (false, "copy-to-other-side", tr("Copy to “{}”")),
+                    (true, "move-to-other-side", tr("Move to “{}”")),
+                ] {
+                    let sources = Some(sources.clone());
+                    let (action, _) =
+                        register_simple(&action_group, name, sender, None, move |s, _| {
+                            s.input(AppMsg::Tabs(TabsMsg::SendToOtherSide {
+                                is_cut,
+                                sources: sources.clone(),
+                            }))
+                        });
+                    section.append(Some(&label.replace("{}", &folder)), Some(&action));
+                }
+                root_menu.append_section(None, &section);
+            }
+        }
+
         // Place Quick List Transfer at the very bottom
         if let Some(item) = quick_list_transfer_item {
             root_menu.append_item(&item);

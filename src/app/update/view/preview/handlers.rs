@@ -1,7 +1,7 @@
 use super::compute::compute_preview_guarded;
 use crate::app::state::FluxApp;
 use crate::domain::model::PreviewContent;
-use crate::domain::model::{AppMsg, NavigationMsg, PreviewMsg, RightPanelType, SearchMsg};
+use crate::domain::model::{AppMsg, NavigationMsg, PreviewMsg, RightPanelType, SearchMsg, TabsMsg};
 use crate::ui::panels::preview::registry;
 use adw::prelude::*;
 use gtk::glib;
@@ -176,8 +176,20 @@ impl FluxApp {
                 panes.push((container, self.sidebar.widget().clone().upcast()));
             }
         }
+        // The other side of a split tab takes the focus with a message.
+        let other = self.other_side().map(|tab| {
+            let view: gtk::Widget = tab.files.view.clone().upcast();
+            (view, tab.id)
+        });
+        let other_on_left = self.side_margins().0 > 0;
+        if let Some((view, _)) = other.as_ref().filter(|_| other_on_left) {
+            panes.push((view.clone(), view.clone()));
+        }
         let grid_idx = panes.len();
         panes.push((grid.clone(), grid.clone()));
+        if let Some((view, _)) = other.as_ref().filter(|_| !other_on_left) {
+            panes.push((view.clone(), view.clone()));
+        }
 
         let mut preview_idx = None;
         let right_panels = [
@@ -217,6 +229,12 @@ impl FluxApp {
             }
             let i = idx as usize;
             let (_, target) = &panes[i];
+            if let Some((_, id)) = other.as_ref().filter(|(view, _)| view == target) {
+                if let Some(sender) = crate::infra::SENDER.get() {
+                    let _ = sender.send(AppMsg::Tabs(TabsMsg::FocusSide(*id)));
+                }
+                return;
+            }
             let focused_ok = if i == grid_idx {
                 target.grab_focus()
             } else if Some(i) == preview_idx

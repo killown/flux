@@ -2018,3 +2018,29 @@ dropdown image {
 .flux-shelf-row {
   padding: 0.1em 0.2em;
 }
+
+/* The two sides of a split tab. */
+.flux-side {
+  border-top: 2px solid var(--color-accent);
+}
+
+.flux-side.flux-side-idle {
+  border-top-color: transparent;
+}
+
+.flux-side-idle > scrolledwindow {
+  opacity: 0.8;
+}
+
+.flux-side-bar {
+  padding: 0.25em 0.5em 0.25em 0.9em;
+  background-color: var(--color-card-bg);
+}
+
+.flux-side-idle > .flux-side-bar {
+  opacity: 0.6;
+}
+
+.flux-side:drop(active) {
+  background-color: alpha(var(--color-accent), 0.14);
+}

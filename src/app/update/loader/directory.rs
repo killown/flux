@@ -11,11 +11,70 @@ use gtk::gio;
 use ignore::{ParallelVisitor, ParallelVisitorBuilder, WalkBuilder, WalkState};
 use rayon::prelude::*;
 use relm4::prelude::*;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::sync::mpsc;
 
 impl FluxApp {
+    /// Reports changes in `path` from now on, instead of in the folder watched before.
+    pub(crate) fn watch_folder(&mut self, path: &Path, sender: &AsyncComponentSender<Self>) {
+        let path_str = path.to_string_lossy();
+        if let Some(old_mon) = self.directory_monitor.take() {
+            old_mon.cancel();
+        }
+        if !path.is_absolute() && !path_str.starts_with("trash://") {
+            return;
+        }
+        let root = if path_str.starts_with("trash://") {
+            gio::File::for_uri(&path_str)
+        } else {
+            gio::File::for_path(path)
+        };
+
+        if let Ok(monitor) =
+            root.monitor_directory(gio::FileMonitorFlags::WATCH_MOVES, gio::Cancellable::NONE)
+        {
+            let sender_clone = sender.clone();
+            monitor.connect_changed(move |_, file, other_file, event| {
+                if let Some(path) = file.path() {
+                    match event {
+                        gio::FileMonitorEvent::Deleted | gio::FileMonitorEvent::MovedOut => {
+                            // Deletions are terminal, dispatch immediately.
+                            sender_clone.input(AppMsg::FileOps(FileOpsMsg::FileDeleted(path)));
+                        }
+                        gio::FileMonitorEvent::ChangesDoneHint => {
+                            // Writer closed the file after a batch of writes. This
+                            // is the signal we trust, dispatch without debouncing.
+                            sender_clone.input(AppMsg::FileOps(FileOpsMsg::FileChanged(path)));
+                        }
+                        gio::FileMonitorEvent::Created
+                        | gio::FileMonitorEvent::MovedIn
+                        | gio::FileMonitorEvent::Changed => {
+                            // Writers that do not emit ChangesDoneHint (some editors,
+                            // some network backends) fall back to a debounced Changed
+                            // dispatch. Coalesces the write-flush burst that a 30 MB
+                            // download emits into a single FileChanged after the file
+                            // has stopped growing, so the thumbnail pipeline never runs
+                            // against a truncated source.
+                            crate::app::update::watcher::debounce_path_event(
+                                path,
+                                sender_clone.clone(),
+                            );
+                        }
+                        gio::FileMonitorEvent::Moved | gio::FileMonitorEvent::Renamed => {
+                            sender_clone.input(AppMsg::FileOps(FileOpsMsg::FileDeleted(path)));
+                            if let Some(other) = other_file.and_then(|f| f.path()) {
+                                sender_clone.input(AppMsg::FileOps(FileOpsMsg::FileChanged(other)));
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            });
+            self.directory_monitor = Some(monitor);
+        }
+    }
+
     /// Synchronizes the application view with the filesystem state at the provided path.
     ///
     /// This method orchestrates a multi-phase pipeline designed to saturate available
@@ -90,57 +149,7 @@ impl FluxApp {
         self.sort_ascending = order.ascending;
         self.current_icon_size = order.icon_size;
 
-        if let Some(old_mon) = self.directory_monitor.take() {
-            old_mon.cancel();
-        }
-        let root = if path_str.starts_with("trash://") {
-            gio::File::for_uri(&path_str)
-        } else {
-            gio::File::for_path(&path)
-        };
-
-        if let Ok(monitor) =
-            root.monitor_directory(gio::FileMonitorFlags::WATCH_MOVES, gio::Cancellable::NONE)
-        {
-            let sender_clone = sender.clone();
-            monitor.connect_changed(move |_, file, other_file, event| {
-                if let Some(path) = file.path() {
-                    match event {
-                        gio::FileMonitorEvent::Deleted | gio::FileMonitorEvent::MovedOut => {
-                            // Deletions are terminal, dispatch immediately.
-                            sender_clone.input(AppMsg::FileOps(FileOpsMsg::FileDeleted(path)));
-                        }
-                        gio::FileMonitorEvent::ChangesDoneHint => {
-                            // Writer closed the file after a batch of writes. This
-                            // is the signal we trust, dispatch without debouncing.
-                            sender_clone.input(AppMsg::FileOps(FileOpsMsg::FileChanged(path)));
-                        }
-                        gio::FileMonitorEvent::Created
-                        | gio::FileMonitorEvent::MovedIn
-                        | gio::FileMonitorEvent::Changed => {
-                            // Writers that do not emit ChangesDoneHint (some editors,
-                            // some network backends) fall back to a debounced Changed
-                            // dispatch. Coalesces the write-flush burst that a 30 MB
-                            // download emits into a single FileChanged after the file
-                            // has stopped growing, so the thumbnail pipeline never runs
-                            // against a truncated source.
-                            crate::app::update::watcher::debounce_path_event(
-                                path,
-                                sender_clone.clone(),
-                            );
-                        }
-                        gio::FileMonitorEvent::Moved | gio::FileMonitorEvent::Renamed => {
-                            sender_clone.input(AppMsg::FileOps(FileOpsMsg::FileDeleted(path)));
-                            if let Some(other) = other_file.and_then(|f| f.path()) {
-                                sender_clone.input(AppMsg::FileOps(FileOpsMsg::FileChanged(other)));
-                            }
-                        }
-                        _ => {}
-                    }
-                }
-            });
-            self.directory_monitor = Some(monitor);
-        }
+        self.watch_folder(&path, sender);
 
         let current_session = self.load_id.fetch_add(1, Ordering::SeqCst) + 1;
         self.pending_thumbnails.clear();

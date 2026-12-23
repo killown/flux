@@ -66,6 +66,8 @@ pub enum SettingsMsg {
     SetHeaderShowView(bool),
     /// Shows or hides the preview-panel toggle in the header bar.
     SetHeaderShowPreview(bool),
+    /// Shows or hides the split button in the header bar.
+    SetHeaderShowSplit(bool),
     /// Requires Ctrl to be held for sidebar context menus to open.
     SetSidebarMenuRequiresCtrl(bool),
     /// Requires Ctrl to be held for preview-panel and quick-list context menus to open.

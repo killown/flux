@@ -1,7 +1,7 @@
 use super::pages::header::{
     build_empty_trash_button, build_extract_archive_button, build_filter_toggle,
     build_git_menu_button, build_list_toggle, build_main_menu_button, build_preview_toggle,
-    build_recents_button, build_sort_indicator, icon_row,
+    build_recents_button, build_sort_indicator, build_split_toggle, icon_row,
 };
 use super::pages::panels::{panel_revealer, PANEL_TRANSITION_MS};
 use crate::app::state::FluxApp;
@@ -21,6 +21,7 @@ impl FluxApp {
     /// Connects the vertical scroll adjustment of a tab's ScrolledWindow to the viewport loader.
     pub fn connect_tab_scroller(
         scroller: &gtk::ScrolledWindow,
+        tab_id: u64,
         sender: &AsyncComponentSender<Self>,
     ) {
         crate::hit!("connect_tab_scroller");
@@ -56,6 +57,7 @@ impl FluxApp {
 
                     sender_clone.input(AppMsg::Thumbnails(
                         ThumbnailsMsg::UpdateVisibleThumbnailsViewport {
+                            tab_id,
                             progress_top,
                             progress_bottom,
                         },
@@ -563,6 +565,14 @@ impl SimpleAsyncComponent for FluxApp {
                             set_visible: model.config.ui.header_show_filter,
                         },
 
+                        /// Shows a second folder next to the first one.
+                        pack_end = &build_split_toggle(&sender) -> gtk::ToggleButton {
+                            #[watch]
+                            set_active: model.other_side().is_some(),
+                            #[watch]
+                            set_visible: model.config.ui.header_show_split,
+                        },
+
                         /// Toggle the peek-preview right-side panel.
                         pack_end = &build_preview_toggle(&sender) -> gtk::ToggleButton {
                             #[watch]
@@ -684,8 +694,11 @@ impl SimpleAsyncComponent for FluxApp {
                                         set_halign: gtk::Align::Center,
                                         set_valign: gtk::Align::Center,
                                         set_spacing: 12,
-                                        set_margin_all: 24,
                                         set_can_target: false,
+                                        #[watch]
+                                        set_margin_start: 24 + model.side_margins().0,
+                                        #[watch]
+                                        set_margin_end: 24 + model.side_margins().1,
                                         #[watch]
                                         set_visible: model.archive.locked,
 
@@ -717,6 +730,10 @@ impl SimpleAsyncComponent for FluxApp {
                                         set_valign: gtk::Align::Fill,
                                         set_can_target: false,
                                         #[watch]
+                                        set_margin_start: model.side_margins().0,
+                                        #[watch]
+                                        set_margin_end: model.side_margins().1,
+                                        #[watch]
                                         set_visible: model.tabs.get(model.active_tab_index).map(|t| t.files.is_empty()).unwrap_or(true)
                                             && !model.is_loading
                                             && !model.search.content_searching
@@ -736,6 +753,10 @@ impl SimpleAsyncComponent for FluxApp {
                                         set_valign: gtk::Align::Center,
                                         set_size_request: (48, 48),
                                         set_spinning: true,
+                                        #[watch]
+                                        set_margin_start: model.side_margins().0,
+                                        #[watch]
+                                        set_margin_end: model.side_margins().1,
                                         #[watch]
                                         set_visible: model.is_loading,
                                     },
