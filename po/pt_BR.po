@@ -5046,8 +5046,8 @@ msgstr "Sugerir nomes"
 msgid "Suggest Again"
 msgstr "Sugerir de novo"
 
-msgid "Names can only be suggested for pictures and documents"
-msgstr "Só dá para sugerir nomes para imagens e documentos"
+msgid "Names can only be suggested for pictures, videos and documents"
+msgstr "Só dá para sugerir nomes para imagens, vídeos e documentos"
 
 msgid "Choose a model for this service in Preferences"
 msgstr "Escolha um modelo para este serviço nas Preferências"
@@ -5085,8 +5085,8 @@ msgstr "Nenhum servidor responde em {}"
 msgid "The server took too long"
 msgstr "O servidor demorou demais"
 
-msgid "Select pictures or documents and rename them together to get names from a model. Works with a model on this computer or with an online service."
-msgstr "Selecione imagens ou documentos e renomeie todos juntos para receber nomes de um modelo. Funciona com um modelo neste computador ou com um serviço online."
+msgid "Select pictures, videos or documents and rename them together to get names from a model. Works with a model on this computer or with an online service."
+msgstr "Selecione imagens, vídeos ou documentos e renomeie todos juntos para receber nomes de um modelo. Funciona com um modelo neste computador ou com um serviço online."
 
 msgid "Ollama on this computer"
 msgstr "Ollama neste computador"
@@ -5148,6 +5148,14 @@ msgid "A smaller copy of 1 picture will be sent to {host}."
 msgid_plural "Smaller copies of {} pictures will be sent to {host}."
 msgstr[0] "Uma cópia menor de 1 imagem será enviada para {host}."
 msgstr[1] "Cópias menores de {} imagens serão enviadas para {host}."
+
+msgid "A few frames of 1 video will be sent to {host}."
+msgid_plural "A few frames of each of {} videos will be sent to {host}."
+msgstr[0] "Alguns quadros de 1 vídeo serão enviados para {host}."
+msgstr[1] "Alguns quadros de cada um dos {} vídeos serão enviados para {host}."
+
+msgid "ffmpeg is not installed"
+msgstr "O ffmpeg não está instalado"
 
 msgid "The beginning of 1 document will be sent to {host}."
 msgid_plural "The beginning of {} documents will be sent to {host}."

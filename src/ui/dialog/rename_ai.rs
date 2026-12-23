@@ -30,6 +30,7 @@ pub struct AiTab {
     /// Position and path of every file that can get a name.
     files: Vec<(usize, PathBuf)>,
     pictures: usize,
+    videos: usize,
     others: usize,
     names: RefCell<Vec<Option<String>>>,
     task: RefCell<Option<Task>>,
@@ -48,11 +49,12 @@ impl Drop for AiTab {
 impl AiTab {
     pub fn build(config: AiConfig, items: &[RenameItem]) -> Rc<Self> {
         let mut files = Vec::new();
-        let mut pictures = 0;
+        let (mut pictures, mut videos) = (0, 0);
         for (i, item) in items.iter().enumerate().filter(|(_, item)| !item.is_dir) {
-            let is_picture = crate::utils::media::is_visual_media(&item.path).0;
-            if is_picture || crate::infra::excerpt::is_document(&item.path) {
+            let (is_picture, is_video) = crate::utils::media::is_visual_media(&item.path);
+            if is_picture || is_video || crate::infra::excerpt::is_document(&item.path) {
                 pictures += usize::from(is_picture);
+                videos += usize::from(is_video && !is_picture);
                 files.push((i, item.path.clone()));
             }
         }
@@ -89,6 +91,7 @@ impl AiTab {
             others: items.len() - files.len(),
             files,
             pictures,
+            videos,
             names: RefCell::new(vec![None; items.len()]),
             task: RefCell::default(),
             failures: Cell::new(0),
@@ -229,7 +232,7 @@ impl AiTab {
         let count = self.files.len();
         let mut problem = true;
         let text = if count == 0 {
-            tr("Names can only be suggested for pictures and documents")
+            tr("Names can only be suggested for pictures, videos and documents")
         } else if service.model.trim().is_empty() {
             tr("Choose a model for this service in Preferences")
         } else {
@@ -260,7 +263,14 @@ impl AiTab {
                     self.pictures,
                 ));
             }
-            let documents = self.files.len() - self.pictures;
+            if self.videos > 0 {
+                lines.push(count_text(
+                    "A few frames of 1 video will be sent to {host}.",
+                    "A few frames of each of {} videos will be sent to {host}.",
+                    self.videos,
+                ));
+            }
+            let documents = self.files.len() - self.pictures - self.videos;
             if documents > 0 {
                 lines.push(count_text(
                     "The beginning of 1 document will be sent to {host}.",

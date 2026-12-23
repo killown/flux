@@ -79,13 +79,14 @@ reference page that documents the details.
   back.
 - **Names from a model.** Preferences → **AI Names** adds a model server,
   either on this computer (Ollama, LM Studio) or online. The rename window
-  then gets an **AI** tab that suggests names for pictures and documents:
-  PDF, Word, Excel, PowerPoint, OpenDocument and plain text. It says where
-  the files go before anything is sent, and renames nothing until you press
-  **Rename**. Pictures are sent as a reduced copy without metadata,
-  documents as the first 4000 characters of their text, and scanned PDFs as
-  a picture of the first page. Hidden files are left out. API keys are kept
-  in the system keyring. Needs `curl`. Off until a server is added.
+  then gets an **AI** tab that suggests names for pictures, videos and
+  documents: PDF, Word, Excel, PowerPoint, OpenDocument and plain text. It
+  says where the files go before anything is sent, and renames nothing
+  until you press **Rename**. Pictures are sent as a reduced copy without
+  metadata, videos as four frames (needs `ffmpeg`), documents as the first
+  4000 characters of their text, and scanned PDFs as a picture of the first
+  page. Hidden files are left out. API keys are kept in the system keyring.
+  Needs `curl`. Off until a server is added.
 - **Trash and restore.** `Delete` sends the selection to the system trash.
   `Ctrl+Z` restores exactly the entry the deletion created, so
   delete-recreate-delete sequences undo in the right order.

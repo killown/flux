@@ -65,4 +65,4 @@ Not a panel, but worth seeing: the rename window can ask a model to name your fi
 - **Shortcut:** `F2` with two or more files selected, then the **AI** tab
 - **Set up:** add a service in **Preferences → AI Names**
 
-<video src="https://raw.githubusercontent.com/killown/flux/main/assets/ai_rename.mp4" controls muted playsinline width="100%"></video>
+<video src="https://github.com/user-attachments/assets/c6d56684-f48f-4210-8905-46285e3640dd" controls muted playsinline width="100%"></video>

@@ -41,4 +41,4 @@ pub use video::probe_media_duration;
 // Crate-internal API.
 pub use audio::audio_thumbnail;
 pub(crate) use thumbnail::{generate_thumbnail_sync, may_have_thumbnail};
-pub(crate) use video::extract_video_frame;
+pub(crate) use video::{extract_video_frame, video_frame};

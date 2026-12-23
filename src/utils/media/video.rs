@@ -45,6 +45,30 @@ pub async fn probe_media_duration(path: &Path) -> Option<Duration> {
     Some(Duration::from_secs_f64(secs))
 }
 
+/// Decodes the frame at `seconds`, no bigger than `size` pixels on its longest side.
+/// Dropping the future stops ffmpeg.
+pub(crate) async fn video_frame(
+    path: &Path,
+    seconds: f64,
+    size: u32,
+) -> std::io::Result<Option<image::DynamicImage>> {
+    crate::hit!("video_frame");
+    let output = tokio::process::Command::new("ffmpeg")
+        .args(["-nostdin", "-loglevel", "error", "-ss"])
+        .arg(format!("{seconds:.3}"))
+        .arg("-i")
+        .arg(path)
+        .args(["-an", "-frames:v", "1", "-vf"])
+        .arg(format!(
+            "scale={size}:{size}:force_original_aspect_ratio=decrease"
+        ))
+        .args(["-c:v", "bmp", "-f", "image2pipe", "-"])
+        .kill_on_drop(true)
+        .output()
+        .await?;
+    Ok(image::load_from_memory(&output.stdout).ok())
+}
+
 pub(crate) fn extract_video_frame(
     path: &std::path::Path,
     cache_path: &std::path::Path,

@@ -4885,8 +4885,8 @@ msgstr "名前を提案"
 msgid "Suggest Again"
 msgstr "もう一度提案"
 
-msgid "Names can only be suggested for pictures and documents"
-msgstr "名前を提案できるのは画像と文書だけです"
+msgid "Names can only be suggested for pictures, videos and documents"
+msgstr "名前を提案できるのは画像、動画、文書だけです"
 
 msgid "Choose a model for this service in Preferences"
 msgstr "設定でこのサービスのモデルを選択してください"
@@ -4924,8 +4924,8 @@ msgstr "{} のサーバーが応答しません"
 msgid "The server took too long"
 msgstr "サーバーの応答に時間がかかりすぎました"
 
-msgid "Select pictures or documents and rename them together to get names from a model. Works with a model on this computer or with an online service."
-msgstr "複数の画像や文書を選択して名前の変更を開くと、モデルに名前を提案させることができます。このコンピューター上のモデルでも、オンラインサービスでも使えます。"
+msgid "Select pictures, videos or documents and rename them together to get names from a model. Works with a model on this computer or with an online service."
+msgstr "複数の画像、動画、文書を選択して名前の変更を開くと、モデルに名前を提案させることができます。このコンピューター上のモデルでも、オンラインサービスでも使えます。"
 
 msgid "Ollama on this computer"
 msgstr "このコンピューターの Ollama"
@@ -4985,6 +4985,13 @@ msgstr[0] "{} 個のファイルをこのコンピューターのモデルに渡
 msgid "A smaller copy of 1 picture will be sent to {host}."
 msgid_plural "Smaller copies of {} pictures will be sent to {host}."
 msgstr[0] "{} 枚の画像の縮小コピーを {host} に送信します。"
+
+msgid "A few frames of 1 video will be sent to {host}."
+msgid_plural "A few frames of each of {} videos will be sent to {host}."
+msgstr[0] "{} 本の動画からそれぞれ数フレームを {host} に送信します。"
+
+msgid "ffmpeg is not installed"
+msgstr "ffmpeg がインストールされていません"
 
 msgid "The beginning of 1 document will be sent to {host}."
 msgid_plural "The beginning of {} documents will be sent to {host}."

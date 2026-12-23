@@ -46,6 +46,8 @@ impl AiService {
 pub enum Sample {
     /// A JPEG in base64.
     Picture(String),
+    /// Frames of a video on one JPEG in base64.
+    Video(String),
     /// The beginning of the text.
     Text(String),
 }
@@ -60,6 +62,11 @@ pub fn name_request(config: &AiConfig, model: &str, sample: &Sample) -> Value {
         Sample::Picture(_) => {
             "Suggest a file name for this picture. Use two to six plain words that say what it \
              shows. If it is a screenshot or a document, name what it is about."
+        }
+        Sample::Video(_) => {
+            "This picture shows moments of one video, in order from left to right and top to \
+             bottom. Suggest a file name for the video. Use two to six plain words that say what \
+             happens in it or what it is about. Do not mention frames or a collage."
         }
         Sample::Text(_) => {
             "Suggest a file name for the document below. Use two to eight plain words that say \
@@ -76,7 +83,7 @@ pub fn name_request(config: &AiConfig, model: &str, sample: &Sample) -> Value {
         text.push_str(instruction);
     }
     let content = match sample {
-        Sample::Picture(jpeg) => json!([
+        Sample::Picture(jpeg) | Sample::Video(jpeg) => json!([
             { "type": "text", "text": text },
             {
                 "type": "image_url",
@@ -148,7 +155,7 @@ pub fn name_from_answer(answer: &str, style: NameStyle) -> Option<String> {
 fn is_known_extension(text: &str) -> bool {
     let known = [
         "jpg", "jpeg", "png", "webp", "gif", "avif", "heic", "tiff", "pdf", "txt", "md", "csv",
-        "docx", "xlsx", "pptx", "odt", "ods", "odp",
+        "mp4", "mkv", "webm", "mov", "avi", "docx", "xlsx", "pptx", "odt", "ods", "odp",
     ];
     known.iter().any(|known| text.eq_ignore_ascii_case(known))
 }
