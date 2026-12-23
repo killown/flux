@@ -35,7 +35,7 @@ pub fn build_terminal_panel(
             Some("flux-utilities-terminal-symbolic"),
             &tr("Terminal"),
             &[],
-            move || s.input(AppMsg::Terminal(TerminalMsg::ToggleTerminalPanel)),
+            move || s.input(AppMsg::Terminal(TerminalMsg::ToggleTerminal)),
         );
         panel.append(&header);
     }

@@ -10,8 +10,6 @@ pub enum TerminalMsg {
     /// Sets the terminal position (Bottom / Sidebar / Fullscreen) and persists it.
     /// Emitted by the Settings dropdown.
     SetTerminalPosition(crate::domain::model::TerminalPosition),
-    /// Toggles the visibility of the right-side terminal panel.
-    ToggleTerminalPanel,
     /// Terminal changed directory via OSC 7.
     TerminalCwdChanged(PathBuf),
     /// Sets a custom shell executable path for the embedded terminal (e.g., `Some("/bin/fish".to_string())`).

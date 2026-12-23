@@ -365,7 +365,7 @@ impl FluxApp {
             // restore the sidebar, rather than trying to toggle a sidebar
             // that was intentionally hidden.
             if let Some(s) = crate::infra::SENDER.get() {
-                let _ = s.send(AppMsg::Terminal(TerminalMsg::ToggleTerminalPanel));
+                let _ = s.send(AppMsg::Terminal(TerminalMsg::ToggleTerminal));
             }
             return;
         }
