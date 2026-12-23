@@ -463,3 +463,67 @@ fn test_percent_decode() {
     assert_eq!(percent_decode("%"), "%");
     assert_eq!(percent_decode("%2"), "%");
 }
+
+fn run(cols: usize, rows: usize, input: &str) -> Arc<Mutex<TerminalState>> {
+    let state = Arc::new(Mutex::new(test_state(cols, rows)));
+    feed(&mut test_handler(state.clone()), input);
+    state
+}
+
+/// Which cells of a row have a background, as `#` and `.`.
+fn painted(state: &TerminalState, row: usize) -> String {
+    let mark = |cell: &Cell| if cell.bg.is_some() { '#' } else { '.' };
+    state.grid[row].iter().map(mark).collect()
+}
+
+#[test]
+fn erasing_keeps_the_background() {
+    let state = run(
+        4,
+        3,
+        "\x1b[48;2;26;27;38mab\x1b[K\r\n\x1b[2X\x1b[m\r\n\x1b[K",
+    );
+    let state = state.lock().unwrap();
+    assert_row(&state, 0, "ab  ");
+    assert_eq!(painted(&state, 0), "####");
+    assert_eq!(painted(&state, 1), "##..");
+    assert_eq!(painted(&state, 2), "....");
+}
+
+#[test]
+fn only_the_scroll_region_moves() {
+    let state = run(1, 4, "a\r\nb\r\nc\r\nd\x1b[2;3r\x1b[3;1H\n");
+    let state = state.lock().unwrap();
+    for (row, text) in ["a", "c", " ", "d"].into_iter().enumerate() {
+        assert_row(&state, row, text);
+    }
+    assert!(state.scrollback.is_empty());
+}
+
+#[test]
+fn reverse_index_and_line_shifts_stay_in_the_region() {
+    let state = run(1, 4, "a\r\nb\r\nc\r\nd\x1b[2;3r\x1b[2;1H\x1bM");
+    for (row, text) in ["a", " ", "b", "d"].into_iter().enumerate() {
+        assert_row(&state.lock().unwrap(), row, text);
+    }
+    feed(&mut test_handler(state.clone()), "\x1b[M");
+    for (row, text) in ["a", "b", " ", "d"].into_iter().enumerate() {
+        assert_row(&state.lock().unwrap(), row, text);
+    }
+}
+
+#[test]
+fn private_sequences_are_not_mistaken_for_plain_ones() {
+    let state = run(4, 2, "\x1b[2;2H\x1b[s\x1b[1;1H\x1b[?u\x1b[>4;2m");
+    let state = state.lock().unwrap();
+    assert_eq!((state.cursor_x, state.cursor_y), (0, 0));
+    assert!(!state.underline && !state.dim);
+}
+
+#[test]
+fn colon_colors_and_underline_colors() {
+    let state = run(4, 1, "\x1b[4:3;58:2::1:2:3;48:2::255:0:0m");
+    let state = state.lock().unwrap();
+    assert!(state.underline && !state.bold && !state.dim);
+    assert_eq!(state.current_bg, gtk::gdk::RGBA::new(1.0, 0.0, 0.0, 1.0));
+}

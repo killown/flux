@@ -23,39 +23,21 @@ impl Perform for TerminalHandler {
         if state.pending_wrap {
             state.pending_wrap = false;
             state.cursor_x = 0;
-            state.cursor_y += 1;
-            if state.cursor_y >= state.rows {
-                state.scroll_up();
-                state.cursor_y = state.rows - 1;
-            }
+            state.index();
         }
 
         let y = state.cursor_y;
         let x = state.cursor_x;
         if y < state.grid.len() && x < state.grid[y].len() {
-            // Only store an explicit bg when it differs from the terminal default.
-            // Cells with bg=None are skipped in the draw loop, which prevents the
-            // terminal background colour from overwriting nvim/vim colour schemes
-            // that rely on the default background being transparent.
-            let explicit_bg = if state.current_bg == state.bg_color {
-                None
-            } else {
-                Some(state.current_bg)
-            };
             let explicit_fg = if state.current_fg == state.fg_color {
                 None
             } else {
                 Some(state.current_fg)
             };
-            let (fg, bg) = if state.reverse {
-                (explicit_bg, Some(state.current_fg))
-            } else {
-                (explicit_fg, explicit_bg)
-            };
             state.grid[y][x] = Cell {
                 ch: c,
-                fg,
-                bg,
+                fg: explicit_fg,
+                bg: state.explicit_bg(),
                 bold: state.bold,
                 dim: state.dim,
                 italic: state.italic,
@@ -85,13 +67,7 @@ impl Perform for TerminalHandler {
                 state.cursor_x = 0;
                 state.pending_wrap = false;
             }
-            b'\n' => {
-                state.cursor_y += 1;
-                if state.cursor_y >= state.rows {
-                    state.scroll_up();
-                    state.cursor_y = state.rows - 1;
-                }
-            }
+            b'\n' | b'\x0b' => state.index(),
             b'\t' => {
                 state.cursor_x = ((state.cursor_x / 8) + 1) * 8;
                 if state.cursor_x >= state.cols {
@@ -130,6 +106,8 @@ impl Perform for TerminalHandler {
             }
         }
 
+        // `ESC[?u`, `ESC[>4,2m` and the like share only the letter with the plain ones.
+        let plain = intermediates.is_empty();
         let has_question = intermediates.first().copied() == Some(b'?');
         let has_gt = intermediates.first().copied() == Some(b'>');
 
@@ -189,6 +167,7 @@ impl Perform for TerminalHandler {
                 state.cursor_x = (col - 1).min(state.cols - 1);
             }
             'J' => {
+                let blank = state.erased();
                 let cols = state.cols.min(state.grid.first().map_or(0, |r| r.len()));
                 let rows = state.rows.min(state.grid.len());
                 let cy = state.cursor_y.min(rows.saturating_sub(1));
@@ -200,7 +179,7 @@ impl Perform for TerminalHandler {
                                 if y == cy && x < cx {
                                     continue;
                                 }
-                                state.grid[y][x] = Cell::blank();
+                                state.grid[y][x] = blank.clone();
                             }
                         }
                     }
@@ -210,7 +189,7 @@ impl Perform for TerminalHandler {
                                 if y == cy && x > cx {
                                     continue;
                                 }
-                                state.grid[y][x] = Cell::blank();
+                                state.grid[y][x] = blank.clone();
                             }
                         }
                     }
@@ -219,12 +198,11 @@ impl Perform for TerminalHandler {
                         // user can still scroll up to see previous output, then
                         // blank the grid and home the cursor. This matches the
                         // behaviour of xterm / alacritty for `clear`.
-                        let old_grid: Vec<Vec<Cell>> = std::mem::replace(
-                            &mut state.grid,
-                            (0..rows).map(|_| vec![Cell::blank(); cols]).collect(),
-                        );
+                        let old_grid: Vec<Vec<Cell>> =
+                            std::mem::replace(&mut state.grid, vec![vec![blank; cols]; rows]);
+                        let keep = state.alt_screen.is_none();
                         for row in old_grid {
-                            if row.iter().any(|c| c.ch != ' ' || c.bg.is_some()) {
+                            if keep && row.iter().any(|c| c.ch != ' ' || c.bg.is_some()) {
                                 state.scrollback.push(row);
                                 if state.scrollback.len() > state.scrollback_limit {
                                     state.scrollback.remove(0);
@@ -239,7 +217,7 @@ impl Perform for TerminalHandler {
                         // Erase scrollback and blank the grid (Ps=3 extension).
                         state.scrollback.clear();
                         state.scroll_offset = 0;
-                        state.grid = (0..rows).map(|_| vec![Cell::blank(); cols]).collect();
+                        state.grid = vec![vec![blank; cols]; rows];
                         state.cursor_x = 0;
                         state.cursor_y = 0;
                         state.pending_wrap = false;
@@ -248,6 +226,7 @@ impl Perform for TerminalHandler {
                 }
             }
             'K' => {
+                let blank = state.erased();
                 let row = state.cursor_y;
                 let grid_cols = state.grid.get(row).map_or(0, |r| r.len());
                 let cx = state.cursor_x.min(grid_cols.saturating_sub(1));
@@ -256,49 +235,27 @@ impl Perform for TerminalHandler {
                     match p.first().copied().unwrap_or(0) {
                         0 => {
                             for x in cx..cols {
-                                state.grid[row][x] = Cell::blank();
+                                state.grid[row][x] = blank.clone();
                             }
                         }
                         1 => {
                             for x in 0..=cx {
-                                state.grid[row][x] = Cell::blank();
+                                state.grid[row][x] = blank.clone();
                             }
                         }
                         2 => {
                             for x in 0..cols {
-                                state.grid[row][x] = Cell::blank();
+                                state.grid[row][x] = blank.clone();
                             }
                         }
                         _ => {}
                     }
                 }
             }
-            'L' => {
-                // Insert Ps blank lines at cursor row, scrolling down.
+            // Insert or delete Ps lines at the cursor.
+            'L' | 'M' if plain => {
                 let n = p.first().map(|&v| v as usize).unwrap_or(1).max(1);
-                let cy = state.cursor_y;
-                let rows = state.rows;
-                let cols = state.cols;
-                for _ in 0..n {
-                    if rows > 0 {
-                        state.grid.pop();
-                    }
-                    state.grid.insert(cy, vec![Cell::blank(); cols]);
-                }
-            }
-            'M' => {
-                // Delete Ps lines at cursor row, scrolling up.
-                let n = p.first().map(|&v| v as usize).unwrap_or(1).max(1);
-                let cy = state.cursor_y;
-                let rows = state.rows;
-                let cols = state.cols;
-                for _ in 0..n {
-                    if cy < state.grid.len() {
-                        state.grid.remove(cy);
-                        state.grid.push(vec![Cell::blank(); cols]);
-                    }
-                }
-                let _ = rows;
+                state.shift_lines(n, command == 'L');
             }
             'P' => {
                 // Delete Ps characters at cursor position.
@@ -306,20 +263,39 @@ impl Perform for TerminalHandler {
                 let cy = state.cursor_y;
                 let cx = state.cursor_x;
                 let cols = state.cols;
+                let blank = state.erased();
                 let row = &mut state.grid[cy];
-                for _ in 0..n {
+                for _ in 0..n.min(cols) {
                     if cx < row.len() {
                         row.remove(cx);
-                        row.push(Cell::blank());
+                        row.push(blank.clone());
                     }
                 }
-                let _ = cols;
             }
-            'S' => {
-                // Scroll up Ps lines (content moves up, new blank lines at bottom).
+            // Scroll the region up or down by Ps lines.
+            'S' | 'T' if plain => {
                 let n = p.first().map(|&v| v as usize).unwrap_or(1).max(1);
-                for _ in 0..n {
-                    state.scroll_up();
+                for _ in 0..n.min(state.rows) {
+                    if command == 'S' {
+                        state.scroll_up();
+                    } else {
+                        state.scroll_down();
+                    }
+                }
+            }
+            // DECSTBM: rows Pt to Pb scroll, the others stay.
+            'r' if plain => {
+                let rows = state.rows;
+                let top = p.first().map_or(1, |&v| v as usize).max(1) - 1;
+                let bottom = match p.get(1) {
+                    Some(&v) if v > 0 => (v as usize).min(rows),
+                    _ => rows,
+                };
+                if top + 1 < bottom {
+                    state.scroll_top = top;
+                    state.scroll_bottom = bottom - 1;
+                    state.cursor_x = 0;
+                    state.cursor_y = 0;
                 }
             }
             '@' => {
@@ -328,10 +304,11 @@ impl Perform for TerminalHandler {
                 let cy = state.cursor_y;
                 let cx = state.cursor_x;
                 let cols = state.cols;
+                let blank = state.erased();
                 let row = &mut state.grid[cy];
-                for _ in 0..n {
+                for _ in 0..n.min(cols) {
                     if cx < row.len() {
-                        row.insert(cx, Cell::blank());
+                        row.insert(cx, blank.clone());
                         row.truncate(cols);
                     }
                 }
@@ -341,10 +318,11 @@ impl Perform for TerminalHandler {
                 let n = p.first().map(|&v| v as usize).unwrap_or(1).max(1);
                 let cx = state.cursor_x;
                 let cy = state.cursor_y;
+                let blank = state.erased();
                 if let Some(row) = state.grid.get_mut(cy) {
                     let end = cx.saturating_add(n).min(row.len());
                     if cx < end {
-                        row[cx..end].fill(Cell::blank());
+                        row[cx..end].fill(blank);
                     }
                 }
             }
@@ -374,8 +352,9 @@ impl Perform for TerminalHandler {
                 let row = p.first().map(|&v| v as usize).unwrap_or(1).max(1);
                 state.cursor_y = (row - 1).min(state.rows - 1);
             }
-            'm' => {
+            'm' if plain => {
                 // SGR - Select Graphic Rendition.
+                let p = flatten_sgr(params);
                 if p.is_empty() {
                     state.reset_attrs();
                 } else {
@@ -387,6 +366,7 @@ impl Perform for TerminalHandler {
                             2 => state.dim = true,
                             3 => state.italic = true,
                             4 => state.underline = true,
+                            21 => state.underline = true,
                             7 => state.reverse = true,
                             9 => state.strikethrough = true,
                             22 => {
@@ -433,6 +413,12 @@ impl Perform for TerminalHandler {
                                 }
                                 _ => {}
                             },
+                            // Underline color, not drawn. Its values are no attributes.
+                            58 => match p.get(i + 1).copied() {
+                                Some(5) => i += 2,
+                                Some(2) => i += 4,
+                                _ => {}
+                            },
                             // Reset background to default.
                             49 => state.current_bg = state.bg_color,
                             // Bright foreground colors (90-97).
@@ -462,7 +448,7 @@ impl Perform for TerminalHandler {
                         1 => state.application_cursor_keys = enable,
                         25 => state.cursor_visible = enable,
                         1004 => state.focus_reporting = enable,
-                        1049 => {
+                        47 | 1047 | 1049 => {
                             if enable {
                                 state.enter_alt_screen();
                             } else {
@@ -475,13 +461,13 @@ impl Perform for TerminalHandler {
                     }
                 }
             }
-            's' => {
+            's' if plain => {
                 state.saved_cursor_x = state.cursor_x;
                 state.saved_cursor_y = state.cursor_y;
             }
-            'u' => {
-                state.cursor_x = state.saved_cursor_x;
-                state.cursor_y = state.saved_cursor_y;
+            'u' if plain => {
+                state.cursor_x = state.saved_cursor_x.min(state.cols.saturating_sub(1));
+                state.cursor_y = state.saved_cursor_y.min(state.rows.saturating_sub(1));
             }
             // DECSCUSR - Set cursor style.
             // Ps: 0 = default (reset to Bar), 1/2 = block, 3/4 = underline, 5/6 = bar.
@@ -494,6 +480,32 @@ impl Perform for TerminalHandler {
                 };
             }
             // Ignore unknown sequences per ECMA-48.
+            _ => {}
+        }
+        self.needs_redraw.store(true, Ordering::Release);
+    }
+
+    fn esc_dispatch(&mut self, intermediates: &[u8], _ignore: bool, byte: u8) {
+        if !intermediates.is_empty() {
+            return;
+        }
+        let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        state.pending_wrap = false;
+        match byte {
+            b'7' => {
+                state.saved_cursor_x = state.cursor_x;
+                state.saved_cursor_y = state.cursor_y;
+            }
+            b'8' => {
+                state.cursor_x = state.saved_cursor_x.min(state.cols.saturating_sub(1));
+                state.cursor_y = state.saved_cursor_y.min(state.rows.saturating_sub(1));
+            }
+            b'D' => state.index(),
+            b'E' => {
+                state.cursor_x = 0;
+                state.index();
+            }
+            b'M' => state.reverse_index(),
             _ => {}
         }
         self.needs_redraw.store(true, Ordering::Release);
@@ -561,6 +573,29 @@ impl Perform for TerminalHandler {
             _ => {}
         }
     }
+}
+
+/// Turns the colon forms of SGR (`48:2::r:g:b`, `4:3`) into the plain ones.
+fn flatten_sgr(params: &vte::Params) -> Vec<i64> {
+    let mut out = Vec::new();
+    for param in params.iter() {
+        match param {
+            // `4:0` is no underline, the other styles are all drawn as a line.
+            [4, 0, ..] => out.push(24),
+            [4, ..] => out.push(4),
+            [kind @ (38 | 48 | 58), 2, rest @ ..] if rest.len() >= 3 => {
+                out.extend([i64::from(*kind), 2]);
+                out.extend(
+                    rest[rest.len().min(4) - 3..]
+                        .iter()
+                        .take(3)
+                        .map(|&v| i64::from(v)),
+                );
+            }
+            _ => out.extend(param.iter().map(|&v| i64::from(v))),
+        }
+    }
+    out
 }
 
 /// Decodes percent-encoded URI path components (e.g. `%20` → space).

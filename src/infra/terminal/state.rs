@@ -74,6 +74,9 @@ pub struct TerminalState {
     pub pty_fd: Option<std::os::unix::io::RawFd>,
     pub saved_cursor_x: usize,
     pub saved_cursor_y: usize,
+    /// First and last row that scroll (DECSTBM), the rest stays in place.
+    pub scroll_top: usize,
+    pub scroll_bottom: usize,
     pub current_fg: gtk::gdk::RGBA,
     pub current_bg: gtk::gdk::RGBA,
     pub bold: bool,
@@ -163,6 +166,8 @@ impl TerminalState {
             pty_fd: None,
             saved_cursor_x: 0,
             saved_cursor_y: 0,
+            scroll_top: 0,
+            scroll_bottom: rows.saturating_sub(1),
             current_fg: fg,
             current_bg: bg,
             bold: false,
@@ -231,6 +236,7 @@ impl TerminalState {
         self.grid = new_grid;
         self.cols = cols;
         self.rows = rows;
+        self.reset_scroll_region();
         if self.cursor_x >= cols {
             self.cursor_x = cols - 1;
         }
@@ -255,20 +261,80 @@ impl TerminalState {
     }
 
     pub fn scroll_up(&mut self) {
-        if self.grid.is_empty() {
+        if self.scroll_bottom >= self.grid.len() {
             return;
         }
-        let top_row = self.grid.remove(0);
-        self.scrollback.push(top_row);
+        // Full-screen programs and partial scrolls leave no history.
+        let keep = self.alt_screen.is_none()
+            && self.scroll_top == 0
+            && self.scroll_bottom + 1 == self.grid.len();
+        let row = self.grid.remove(self.scroll_top);
+        self.grid.insert(self.scroll_bottom, self.blank_row());
+        if !keep {
+            return;
+        }
+        self.scrollback.push(row);
         if self.scrollback.len() > self.scrollback_limit {
             self.scrollback.remove(0);
         }
-
-        let empty_row = vec![Cell::blank(); self.cols];
-        self.grid.push(empty_row);
-
         if self.scroll_offset > 0 {
             self.scroll_offset = self.scrollback.len().min(self.scroll_offset + 1);
+        }
+    }
+
+    pub(super) fn scroll_down(&mut self) {
+        if self.scroll_bottom < self.grid.len() {
+            self.grid.remove(self.scroll_bottom);
+            self.grid.insert(self.scroll_top, self.blank_row());
+        }
+    }
+
+    /// Moves the cursor down a row, scrolling at the end of the region.
+    pub(super) fn index(&mut self) {
+        if self.cursor_y == self.scroll_bottom {
+            self.scroll_up();
+        } else if self.cursor_y + 1 < self.rows {
+            self.cursor_y += 1;
+        }
+    }
+
+    pub(super) fn reverse_index(&mut self) {
+        if self.cursor_y == self.scroll_top {
+            self.scroll_down();
+        } else {
+            self.cursor_y = self.cursor_y.saturating_sub(1);
+        }
+    }
+
+    /// Inserts `n` lines at the cursor, or deletes them, inside the scroll region.
+    pub(super) fn shift_lines(&mut self, n: usize, insert: bool) {
+        let (y, bottom) = (self.cursor_y, self.scroll_bottom);
+        if y < self.scroll_top || y > bottom || bottom >= self.grid.len() {
+            return;
+        }
+        for _ in 0..n.min(bottom - y + 1) {
+            let (from, to) = if insert { (bottom, y) } else { (y, bottom) };
+            self.grid.remove(from);
+            self.grid.insert(to, self.blank_row());
+        }
+    }
+
+    pub(super) fn reset_scroll_region(&mut self) {
+        self.scroll_top = 0;
+        self.scroll_bottom = self.rows.saturating_sub(1);
+    }
+
+    /// The current background, `None` when it is the default one.
+    pub(super) fn explicit_bg(&self) -> Option<gtk::gdk::RGBA> {
+        (self.current_bg != self.bg_color).then_some(self.current_bg)
+    }
+
+    /// What erasing leaves behind. `xterm-256color` promises that it keeps the current
+    /// background (`bce`), and nvim paints its empty areas that way.
+    pub(super) fn erased(&self) -> Cell {
+        Cell {
+            bg: self.explicit_bg(),
+            ..Cell::blank()
         }
     }
 
@@ -313,7 +379,7 @@ impl TerminalState {
     }
 
     fn blank_row(&self) -> Vec<Cell> {
-        vec![Cell::blank(); self.cols]
+        vec![self.erased(); self.cols]
     }
 
     pub fn scroll_lines(&mut self, lines: i32) {
@@ -370,14 +436,21 @@ impl TerminalState {
         self.grid = (0..self.rows).map(|_| self.blank_row()).collect();
         self.cursor_x = 0;
         self.cursor_y = 0;
+        self.reset_scroll_region();
     }
 
     /// Restores the primary screen buffer saved by [`enter_alt_screen`].
     pub fn exit_alt_screen(&mut self) {
         if let Some((saved_grid, cx, cy)) = self.alt_screen.take() {
             self.grid = saved_grid;
-            self.cursor_x = cx;
-            self.cursor_y = cy;
+            // The window may have been resized in the meantime.
+            self.grid.resize(self.rows, vec![Cell::blank(); self.cols]);
+            for row in &mut self.grid {
+                row.resize(self.cols, Cell::blank());
+            }
+            self.cursor_x = cx.min(self.cols.saturating_sub(1));
+            self.cursor_y = cy.min(self.rows.saturating_sub(1));
+            self.reset_scroll_region();
         }
         self.application_cursor_keys = false;
     }

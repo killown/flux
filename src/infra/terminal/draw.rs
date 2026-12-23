@@ -78,7 +78,7 @@ pub(super) fn draw_terminal(
         while col < row.len() {
             let cell = &row[col];
 
-            if cell.ch == ' ' && !cell.underline && cell.bg.is_none() {
+            if cell.ch == ' ' && !cell.underline && !cell.reverse && cell.bg.is_none() {
                 col += 1;
                 continue;
             }
@@ -98,6 +98,7 @@ pub(super) fn draw_terminal(
                     && c.italic == first_cell.italic
                     && c.underline == first_cell.underline
                     && c.strikethrough == first_cell.strikethrough
+                    && c.reverse == first_cell.reverse
                     && c.fg == first_cell.fg
                     && c.bg == first_cell.bg;
                 if !same_attrs {
@@ -149,7 +150,20 @@ pub(super) fn draw_terminal(
             let run_width = (col - run_start_col) as f64 * char_width;
             // Snap fills to whole pixels so neighbouring runs leave no seam.
             let fill_x = x_pos.round();
-            let fill_w = (x_pos + run_width).round() - fill_x;
+            // The window is rarely a whole number of cells. The leftover edge takes the color
+            // next to it, or full-screen programs would have a frame around them.
+            let fill_end = if col == row.len() {
+                f64::from(width)
+            } else {
+                (x_pos + run_width).round()
+            };
+            let fill_w = fill_end - fill_x;
+            let last_row = abs_row + 1 == total_scrollback + state.grid.len();
+            let fill_h = if last_row && state.alt_screen.is_some() {
+                (f64::from(height) - y_pos).max(char_height)
+            } else {
+                char_height
+            };
 
             let effective_bg = if first_cell.reverse {
                 first_cell.fg.as_ref().unwrap_or(&state.fg_color)
@@ -163,7 +177,7 @@ pub(super) fn draw_terminal(
                     effective_bg.blue() as f64,
                     effective_bg.alpha() as f64,
                 );
-                cr.rectangle(fill_x, y_pos, fill_w, char_height);
+                cr.rectangle(fill_x, y_pos, fill_w, fill_h);
                 cr.fill().unwrap();
             }
 
