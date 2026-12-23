@@ -203,7 +203,7 @@ fn apply_filter(list: &gtk::ListBox, query: &str) {
 ///
 /// The glyph ends at the first alphanumeric character, `(` or `>`. A label with
 /// no glyph yields an empty prefix.
-fn split_glyph(label: &str) -> (&str, &str) {
+pub(crate) fn split_glyph(label: &str) -> (&str, &str) {
     let idx = label
         .char_indices()
         .find(|(_, c)| c.is_alphanumeric() || *c == '(' || *c == '>')

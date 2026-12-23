@@ -6,6 +6,7 @@ use crate::utils;
 use adw::gio::prelude::*;
 use gtk::gio;
 use gtk::glib;
+use gtk::prelude::SelectionModelExt;
 use relm4::prelude::*;
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
@@ -129,7 +130,7 @@ impl FluxApp {
 
         let file = gio::File::for_path(&path);
         let Ok(info) = file.query_info(
-            "standard::name,standard::display-name,standard::type",
+            "standard::name,standard::display-name,standard::type,standard::size,time::modified",
             gio::FileQueryInfoFlags::NONE,
             gio::Cancellable::NONE,
         ) else {
@@ -194,6 +195,8 @@ impl FluxApp {
             FileItem::builder(display_name, path.clone(), icon)
                 .is_dir(is_dir)
                 .is_empty(is_empty)
+                .size(info.size().max(0) as u64)
+                .mtime(info.modification_date_time().map_or(0, |t| t.to_unix()))
                 .expand_labels(self.config.ui.expand_labels)
                 .icon_size(if self.is_list_mode {
                     self.current_list_icon_size
@@ -223,6 +226,13 @@ impl FluxApp {
                 self.active_tab_index,
                 sender.clone(),
             );
+        }
+
+        // An action of the info column replaced the file, keep it selected.
+        if self.file_action.as_ref() == Some(&path) && self.get_selected_path().is_none() {
+            if let Some(model) = self.tabs[self.active_tab_index].files.view.model() {
+                model.select_item(grid_idx, true);
+            }
         }
 
         sender.input(AppMsg::View(ViewMsg::SelectionChanged { tab_id: None }));

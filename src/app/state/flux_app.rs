@@ -147,6 +147,8 @@ pub struct FluxApp {
     pub is_column_mode: bool,
     /// Item to select once the folder it lives in has loaded (column view).
     pub pending_pick: Option<PendingPick>,
+    /// File an action from the info column is running on.
+    pub file_action: Option<PathBuf>,
     /// Letters typed so far to jump to a name (column view).
     pub type_ahead: Option<TypeAhead>,
     /// Current active header bar state (e.g., "path", "search", "entry").

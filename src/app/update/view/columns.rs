@@ -19,6 +19,9 @@ const TYPE_AHEAD_RESET: Duration = Duration::from_millis(1000);
 /// Above this a side column just loads from disk.
 const MAX_REMEMBERED: u32 = 2000;
 
+/// Lets the folder monitor report what a command did before the folder is read again.
+const SETTLE: Duration = Duration::from_millis(150);
+
 impl FluxApp {
     pub fn view_mode(&self) -> ViewMode {
         if self.is_column_mode {
@@ -138,6 +141,8 @@ impl FluxApp {
         };
         let (path, is_dir) = match selection.as_slice() {
             [(path, is_dir)] => (path.clone(), *is_dir),
+            // Many tools replace the file, it is gone for a moment.
+            [] if self.file_is_coming_back() => return,
             _ => {
                 self.with_strip(|strip, _| strip.clear_child());
                 return;
@@ -154,12 +159,72 @@ impl FluxApp {
         });
     }
 
+    fn file_is_coming_back(&self) -> bool {
+        let picked = self.pending_pick.as_ref().and_then(|p| p.item.as_ref());
+        [self.file_action.as_ref(), picked]
+            .into_iter()
+            .flatten()
+            .any(|path| self.column_item(path).is_none())
+    }
+
     fn column_item(&self, path: &Path) -> Option<FileItem> {
         let files = &self.tabs[self.active_tab_index].files;
         (0..files.len())
             .filter_map(|i| files.get(i))
             .find(|wrapper| wrapper.borrow().path == path)
             .map(|wrapper| wrapper.borrow().clone())
+    }
+
+    /// Runs an action of the info column.
+    pub fn handle_file_action(
+        &mut self,
+        path: PathBuf,
+        command: String,
+        no_command_dialog: bool,
+        sender: &AsyncComponentSender<Self>,
+    ) {
+        crate::hit!("handle_file_action");
+        self.active_item_path = Some(path.clone());
+        self.active_item_line = 0;
+        let before = stamp(&path);
+        let Some(job) = self.handle_execute_command_with(command, Some(no_command_dialog), sender)
+        else {
+            return;
+        };
+        self.file_action = Some(path.clone());
+        let sender = sender.clone();
+        relm4::spawn(async move {
+            let _ = job.await;
+            tokio::time::sleep(SETTLE).await;
+            let changed = stamp(&path) != before;
+            sender.input(AppMsg::Actions(ActionsMsg::FileActionDone {
+                path,
+                changed,
+            }));
+        });
+    }
+
+    pub fn handle_file_action_done(
+        &mut self,
+        path: PathBuf,
+        changed: bool,
+        sender: &AsyncComponentSender<Self>,
+    ) {
+        crate::hit!("handle_file_action_done");
+        if self.file_action.as_ref() == Some(&path) {
+            self.file_action = None;
+        }
+        if !changed || path.parent() != Some(self.current_path.as_path()) {
+            return;
+        }
+        self.preview.cache.clear();
+        self.evict_folder_cache(&path);
+        let selection = self.get_selection_with_meta();
+        if selection.is_empty() || matches!(selection.as_slice(), [(only, _)] if *only == path) {
+            self.pending_pick = Some(PendingPick::new(Some(path), false));
+        }
+        self.with_strip(|strip, _| strip.expire_file());
+        self.handle_refresh_path(sender);
     }
 
     pub fn handle_column_pick(
@@ -293,6 +358,13 @@ impl FluxApp {
         let config = self.config.clone();
         relm4::spawn_blocking(move || crate::utils::save_config_quiet(&config));
     }
+}
+
+/// Changes whenever the file is written or replaced.
+fn stamp(path: &Path) -> Option<(u64, u64, i64, i64)> {
+    use std::os::unix::fs::MetadataExt;
+    let meta = std::fs::metadata(path).ok()?;
+    Some((meta.ino(), meta.size(), meta.mtime(), meta.mtime_nsec()))
 }
 
 fn open_menu_on(view: &gtk::GridView, path: Option<PathBuf>) {

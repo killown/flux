@@ -99,8 +99,13 @@ impl FluxApp {
             item.thumbnail = Some(texture.clone());
             let path = item.path.clone();
 
+            let model = tab.files.view.model();
+            let selected = model.as_ref().is_some_and(|m| m.is_selected(grid_idx));
             tab.files.remove(grid_idx);
             tab.files.insert(grid_idx, item);
+            if let Some(model) = model.filter(|_| selected) {
+                model.select_item(grid_idx, false);
+            }
 
             let cache_key = self
                 .current_path

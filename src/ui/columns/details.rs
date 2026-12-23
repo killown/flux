@@ -1,3 +1,4 @@
+use super::actions;
 use crate::i18n::tr;
 use crate::ui::FileItem;
 use crate::utils::media::{decode_to_pixbuf, get_mime_type};
@@ -14,9 +15,11 @@ struct Loaded {
     kind: String,
     text: Option<String>,
     image: Option<gdk::Texture>,
+    actions: Vec<actions::Entry>,
 }
 
-/// The column shown for a selected file: a small preview and its basic facts.
+/// The column shown for a selected file: a small preview, its basic facts
+/// and the actions of its secondary menu.
 pub fn build(item: &FileItem) -> gtk::Widget {
     let icon = gtk::Image::from_gicon(&item.icon);
     icon.set_pixel_size(96);
@@ -54,14 +57,19 @@ pub fn build(item: &FileItem) -> gtk::Widget {
     let has_thumbnail = item.thumbnail.is_some();
     let path = item.path.clone();
     let (preview, kind) = (preview.downgrade(), kind.downgrade());
+    let parent = content.downgrade();
     glib::spawn_future_local(async move {
-        let Ok(loaded) = gio::spawn_blocking(move || load(&path, !has_thumbnail)).await else {
+        let file = path.clone();
+        let Ok(loaded) = gio::spawn_blocking(move || load(&file, !has_thumbnail)).await else {
             return;
         };
         let (Some(preview), Some(kind)) = (preview.upgrade(), kind.upgrade()) else {
             return;
         };
         kind.set_label(&loaded.kind);
+        if let (Some(parent), false) = (parent.upgrade(), loaded.actions.is_empty()) {
+            parent.append(&actions::build(&path, &loaded.actions));
+        }
         let widget: Option<gtk::Widget> = match (loaded.image, loaded.text) {
             (Some(texture), _) => Some(picture(&texture).upcast()),
             (None, Some(text)) if !has_thumbnail => Some(snippet(&text).upcast()),
@@ -98,6 +106,7 @@ fn load(path: &Path, want_image: bool) -> Loaded {
     };
     Loaded {
         kind: gio::content_type_get_description(&mime).to_string(),
+        actions: actions::load(&mime),
         text,
         image,
     }

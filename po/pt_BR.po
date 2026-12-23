@@ -68,6 +68,10 @@ msgstr "Rótulo"
 msgid "MIME Types"
 msgstr "Tipos MIME"
 
+#: src/ui/columns/actions.rs
+msgid "More…"
+msgstr "Mais…"
+
 #: src/ui/panels/preview.rs:2186 src/ui/panels/search.rs:219 src/ui/properties/sections.rs:121
 msgid "Modified"
 msgstr "Modificado"

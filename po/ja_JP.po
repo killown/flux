@@ -85,6 +85,10 @@ msgstr "ラベル"
 msgid "MIME Types"
 msgstr "MIMEタイプ"
 
+#: src/ui/columns/actions.rs
+msgid "More…"
+msgstr "その他…"
+
 #: src/ui/panels/preview.rs:2186 src/ui/panels/search.rs:219
 #: src/ui/properties/sections.rs:121
 msgid "Modified"

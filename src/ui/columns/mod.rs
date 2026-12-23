@@ -1,6 +1,7 @@
 //! Column view. The tab's own grid is always the active column, the strip adds
 //! its parent folders on the left and the selected item's contents on the right.
 
+mod actions;
 mod details;
 mod pane;
 mod resize;

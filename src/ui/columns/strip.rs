@@ -221,6 +221,13 @@ impl ColumnStrip {
         scroll_to_end(&self.root);
     }
 
+    /// Makes the next [`Self::show_file`] read the file again.
+    pub fn expire_file(&mut self) {
+        if let Child::File(path, _) = &mut self.child {
+            path.clear();
+        }
+    }
+
     pub fn clear_child(&mut self) {
         match std::mem::replace(&mut self.child, Child::None) {
             Child::None => {}

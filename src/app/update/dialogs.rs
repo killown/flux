@@ -61,7 +61,17 @@ pub(super) fn handle(
         AppMsg::Actions(ActionsMsg::ExecuteSecondaryAction {
             command,
             no_command_dialog,
-        }) => app.handle_execute_command_with(command, Some(no_command_dialog), sender),
+        }) => {
+            app.handle_execute_command_with(command, Some(no_command_dialog), sender);
+        }
+        AppMsg::Actions(ActionsMsg::ExecuteFileAction {
+            path,
+            command,
+            no_command_dialog,
+        }) => app.handle_file_action(path, command, no_command_dialog, sender),
+        AppMsg::Actions(ActionsMsg::FileActionDone { path, changed }) => {
+            app.handle_file_action_done(path, changed, sender)
+        }
         AppMsg::Actions(ActionsMsg::PromptNewContextualAction { mime }) => {
             app.show_prompt_new_contextual_action(mime, sender)
         }

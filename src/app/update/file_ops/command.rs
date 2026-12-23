@@ -138,12 +138,13 @@ impl FluxApp {
 
     /// Like [`Self::handle_execute_command`], but lets the caller override the
     /// `no_command_dialog` flag. `None` falls back to the matching `menu_actions` entry.
+    /// Returns the job when a command was started.
     pub fn handle_execute_command_with(
         &self,
         cmd_template: String,
         no_command_dialog_override: Option<bool>,
         sender: &AsyncComponentSender<Self>,
-    ) {
+    ) -> Option<relm4::JoinHandle<()>> {
         crate::hit!("handle_execute_command_with");
         let final_targets = self.resolve_command_targets();
 
@@ -165,7 +166,7 @@ impl FluxApp {
                     }
                 }
             }
-            return;
+            return None;
         }
 
         if cmd_template == "builtin::install_fonts" {
@@ -176,11 +177,11 @@ impl FluxApp {
             if !fonts.is_empty() {
                 sender.input(AppMsg::FileOps(FileOpsMsg::InstallFonts(fonts)));
             }
-            return;
+            return None;
         }
 
         if final_targets.is_empty() {
-            return;
+            return None;
         }
 
         let current_path = self.current_path.clone();
@@ -208,7 +209,7 @@ impl FluxApp {
             sender.input(AppMsg::Window(WindowMsg::ShowToast(
                 "Cannot run command: filename contains unsafe characters".into(),
             )));
-            return;
+            return None;
         }
 
         let no_command_dialog = no_command_dialog_override.unwrap_or_else(|| {
@@ -250,7 +251,7 @@ impl FluxApp {
         let sender_cmd = sender.clone();
         let task_queue = self.task_queue.clone();
 
-        relm4::spawn(async move {
+        Some(relm4::spawn(async move {
             let child = unsafe {
                 Command::new("sh")
                     .arg("-c")
@@ -341,6 +342,6 @@ impl FluxApp {
             if needs_refresh {
                 sender_cmd.input(AppMsg::Navigation(NavigationMsg::Refresh));
             }
-        });
+        }))
     }
 }

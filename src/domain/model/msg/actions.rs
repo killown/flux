@@ -65,6 +65,14 @@ pub enum ActionsMsg {
         command: String,
         no_command_dialog: bool,
     },
+    /// Runs a command on `path`, whatever was right-clicked before.
+    ExecuteFileAction {
+        path: PathBuf,
+        command: String,
+        no_command_dialog: bool,
+    },
+    /// The command of an [`Self::ExecuteFileAction`] ended.
+    FileActionDone { path: PathBuf, changed: bool },
     /// Opens the "New Action" dialog of the contextual-actions panel for `mime`.
     PromptNewContextualAction { mime: String },
     /// Appends one action to the `menu-*.rs` template for `mime` (off the main thread).

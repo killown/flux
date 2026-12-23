@@ -196,6 +196,7 @@ impl FluxApp {
             is_list_mode: config.default_view_mode() != ViewMode::Grid,
             is_column_mode: config.default_column_mode,
             pending_pick: None,
+            file_action: None,
             type_ahead: None,
             header_view: constants::VIEW_PATH.to_string(),
             recent_stack: std::collections::VecDeque::with_capacity(

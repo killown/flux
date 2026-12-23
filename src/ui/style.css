@@ -1946,6 +1946,30 @@ dropdown image {
   padding: 1.2em;
 }
 
+.flux-column-actions {
+  border-radius: 0.6em;
+  background-color: alpha(var(--color-fg), 0.05);
+}
+
+.flux-column-actions button {
+  min-height: 2.4em;
+  padding: 0 0.9em;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-weight: normal;
+}
+
+.flux-column-actions > :not(:first-child) {
+  border-top: 1px solid alpha(var(--color-fg), 0.07);
+}
+
+.flux-column-actions button:hover,
+.flux-column-actions button:checked {
+  background-color: alpha(var(--color-fg), 0.08);
+}
+
 .flux-column-snippet {
   padding: 0.9em;
   border-radius: 0.6em;
