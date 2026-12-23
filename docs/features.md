@@ -53,6 +53,12 @@ reference page that documents the details.
   and drop can be disabled from Settings.
   Hold `Ctrl+Shift` while pressing an item to skip dragging and rubber-band
   select from it instead; the previous selection is cleared first.
+- **Shelf.** Collect files from any folder or tab, then move or copy them
+  together. Drop them on the bar that appears under the grid while you drag,
+  or press `Ctrl+Shift+B`. **Move here** and **Copy here** place everything
+  in the folder shown in the grid, and the files can also be dragged out of
+  the bar. They stay where they are until then, and the shelf is kept when
+  Flux closes.
 - **Conflict resolution.** When a destination exists, a dialog offers
   **Replace**, **Skip**, **Auto-Rename** and **Apply to all**. Auto-Rename
   produces `file (1).txt`, `file (2).txt`, and so on.
@@ -313,6 +319,7 @@ chord is editable from Settings. Highlights:
 | `F11`                         | Toggle wide preview            |
 | `Ctrl+Z` / `Ctrl+Shift+Z`     | Undo / redo                    |
 | `Ctrl+Shift+A`                | Contextual actions panel       |
+| `Ctrl+Shift+B`                | Put selected items on the shelf |
 | `Ctrl+Shift+L`                | Connect to server panel        |
 | `Ctrl+Shift+T`                | Tag panel                      |
 | `Ctrl+Shift+Q`                | Quick List panel               |

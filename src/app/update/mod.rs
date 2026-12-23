@@ -15,6 +15,7 @@ pub mod network;
 pub mod search;
 pub mod session;
 pub mod settings;
+mod shelf;
 pub mod sidebar;
 pub mod tag;
 pub mod task;
@@ -63,6 +64,7 @@ impl FluxApp {
             network,
             git,
             window,
+            shelf,
             sidebar,
         );
 

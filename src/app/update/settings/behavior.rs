@@ -91,6 +91,7 @@ impl FluxApp {
             "toggle_connect_panel" => self.config.shortcuts.toggle_connect_panel = val,
             "toggle_location_panel" => self.config.shortcuts.toggle_location_panel = val,
             "toggle_list_mode" => self.config.shortcuts.toggle_list_mode = val,
+            "add_to_shelf" => self.config.shortcuts.add_to_shelf = val,
             "copy" => self.config.shortcuts.copy = val,
             "cut" => self.config.shortcuts.cut = val,
             "paste" => self.config.shortcuts.paste = val,

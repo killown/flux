@@ -626,7 +626,7 @@ impl SimpleAsyncComponent for FluxApp {
                         set_shrink_start_child: false,
 
                         #[wrap(Some)]
-                        set_start_child = &gtk::Box {
+                        set_start_child: content_box = &gtk::Box {
                             set_orientation: gtk::Orientation::Vertical,
                             set_vexpand: true,
 

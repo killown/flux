@@ -105,6 +105,8 @@ pub struct ShortcutsConfig {
     pub toggle_list_mode: Option<String>,
     /// Key combination to copy the selected items to the clipboard.
     #[serde(default)]
+    pub add_to_shelf: Option<String>,
+    #[serde(default)]
     pub copy: Option<String>,
     /// Key combination to cut the selected items to the clipboard.
     #[serde(default)]

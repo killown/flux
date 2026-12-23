@@ -511,6 +511,19 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
                     ),
                 },
                 add = &adw::ActionRow {
+                    set_title: &crate::i18n::markup_tr("Add to Shelf"),
+                    set_subtitle: &crate::i18n::markup_tr("Put the selected files on the shelf"),
+                    add_suffix = &ShortcutPicker::new(
+                        config.shortcuts.add_to_shelf.clone(),
+                        constants::ADD_TO_SHELF,
+                        move |val| {
+                            if let Some(s) = crate::infra::SENDER.get() {
+                                let _ = s.send(AppMsg::Settings(SettingsMsg::SetShortcut("add_to_shelf".to_string(), val)));
+                            }
+                        },
+                    ),
+                },
+                add = &adw::ActionRow {
                     set_title: &crate::i18n::markup_tr("Toggle Wide Preview"),
                     set_subtitle: &crate::i18n::markup_tr("Toggle the wide preview layout"),
                     add_suffix = &ShortcutPicker::new(

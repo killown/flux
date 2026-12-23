@@ -41,6 +41,7 @@ The following actions are recognised when `command` starts with `builtin::`. The
 | `builtin::new_file` | `directory` | Opens the new file creation prompt. |
 | `builtin::toggle_pin` | `directory` | Pins or unpins the target folder in the sidebar. |
 | `builtin::add_to_quick_list` | `all` | Adds the selected folder or current directory to the Quick List. |
+| `builtin::add_to_shelf` | `all` | Puts the selected items on the shelf, to move or copy them together later. |
 | `builtin::quick_list_transfer` | `all` | Opens a submenu to move or copy items directly to Quick List slots. |
 | `builtin::tagfile` | `file` | Opens the file tag editor popover. |
 | `builtin::inspect_dir` | `directory` | Opens the Directory Inspector with disk usage and largest files. |

@@ -15,6 +15,7 @@ mod properties;
 mod quick_list;
 mod search;
 mod settings;
+mod shelf;
 mod sidebar;
 mod tabs;
 mod tags;
@@ -42,6 +43,7 @@ pub use properties::PropertiesMsg;
 pub use quick_list::QuickListMsg;
 pub use search::SearchMsg;
 pub use settings::SettingsMsg;
+pub use shelf::ShelfMsg;
 pub use sidebar::AppSidebarMsg;
 pub use tabs::TabsMsg;
 pub use tags::TagsMsg;
@@ -87,6 +89,8 @@ pub enum AppMsg {
     Search(SearchMsg),
     /// Persisted configuration setters.
     Settings(SettingsMsg),
+    /// Files collected on the shelf.
+    Shelf(ShelfMsg),
     /// Sidebar sections, places and layout.
     Sidebar(AppSidebarMsg),
     /// Tab lifecycle.

@@ -1,7 +1,7 @@
 use crate::app::state::FluxApp;
 use crate::domain::model::{
     ActionsMsg, AppMsg, AppSidebarMsg, ArchiveMsg, FileOpsMsg, IconsMsg, PropertiesMsg,
-    QuickListMsg, SettingsMsg, TabsMsg, TagsMsg, WindowMsg,
+    QuickListMsg, SettingsMsg, ShelfMsg, TabsMsg, TagsMsg, WindowMsg,
 };
 use crate::i18n::tr;
 use crate::ui::constants;
@@ -480,6 +480,16 @@ impl FluxApp {
                         action_toast.clone(),
                         |s, toast| {
                             s.input(AppMsg::QuickList(QuickListMsg::AddExclusive(None)));
+                            emit_toast(s, toast);
+                        },
+                    ),
+                    "builtin::add_to_shelf" => register_simple(
+                        &action_group,
+                        "add-to-shelf",
+                        sender,
+                        action_toast.clone(),
+                        |s, toast| {
+                            s.input(AppMsg::Shelf(ShelfMsg::AddSelection));
                             emit_toast(s, toast);
                         },
                     ),

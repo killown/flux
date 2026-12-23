@@ -24,6 +24,12 @@ pub(super) fn handle(
     sender: &AsyncComponentSender<FluxApp>,
 ) -> Result<(), AppMsg> {
     crate::hit!("handle");
+    if matches!(
+        msg,
+        AppMsg::FileOps(FileOpsMsg::HandleDrop { .. } | FileOpsMsg::HandleExternalDrop { .. })
+    ) {
+        app.shelf_bar.drag_over();
+    }
     match msg {
         AppMsg::FileOps(FileOpsMsg::CopyPath) => app.handle_copy_path(sender),
         AppMsg::FileOps(FileOpsMsg::CopyPathReady(text)) => {
@@ -102,7 +108,18 @@ pub(super) fn handle(
         AppMsg::FileOps(FileOpsMsg::HandleDrop {
             source_paths,
             dest_path,
+        }) if app.shelf.dragging && dest_path.is_absolute() && dest_path.is_dir() => {
+            app.drop_shelf(source_paths, dest_path, sender)
+        }
+        AppMsg::FileOps(FileOpsMsg::HandleDrop {
+            source_paths,
+            dest_path,
         }) => app.handle_drop_items(source_paths, dest_path, sender),
+        AppMsg::FileOps(FileOpsMsg::HandleExternalDrop { source_paths, .. })
+            if app.shelf.dragging && app.current_path.is_absolute() =>
+        {
+            app.drop_shelf(source_paths, app.current_path.clone(), sender)
+        }
         AppMsg::FileOps(FileOpsMsg::HandleExternalDrop {
             source_paths,
             dest_path,
@@ -173,6 +190,7 @@ pub(super) fn handle(
             app.handle_trigger_rename_selection(sender)
         }
         AppMsg::FileOps(FileOpsMsg::ItemMoved { old_path, new_path }) => {
+            app.shelf_item_moved(&old_path, &new_path, sender);
             app.handle_item_moved(old_path, new_path, sender)
         }
         AppMsg::QuickList(QuickListMsg::PerformQuickTransfer { dest, is_cut }) => {

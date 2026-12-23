@@ -40,6 +40,7 @@ pub const TOGGLE_ACTIONS_PANEL: &str = "<ctrl><shift>a";
 pub const TOGGLE_CONNECT_PANEL: &str = "<ctrl><shift>l";
 pub const TOGGLE_LOCATION_PANEL: &str = "<ctrl>l";
 pub const TOGGLE_LIST_MODE: &str = "<ctrl><shift>comma|<ctrl>less";
+pub const ADD_TO_SHELF: &str = "<ctrl><shift>b";
 pub const COPY: &str = "<ctrl>c";
 pub const CUT: &str = "<ctrl>x";
 pub const PASTE: &str = "<ctrl>v";

@@ -44,6 +44,10 @@ pub fn build(config: &Config) -> adw::PreferencesPage {
                 &tr("Move selected items to trash"),
                 &sc(config, |s| s.delete.clone(), "Delete"),
             ),
+            row(
+                &tr("Put selected items on the shelf"),
+                &sc(config, |s| s.add_to_shelf.clone(), "Ctrl + Shift + B"),
+            ),
             row(&tr("Undo file operation"), "Ctrl + Z"),
             row(&tr("Redo file operation"), "Ctrl + Shift + Z / Ctrl + Y"),
             row(

@@ -1987,3 +1987,34 @@ dropdown image {
   font-family: var(--font-mono);
   font-size: 0.85em;
 }
+
+/* Shelf: files collected to be moved or copied together. */
+.flux-shelf {
+  margin: 0.5em 0.8em 0.6em 0.8em;
+  padding: 0.6em 0.8em;
+  border: 1px solid var(--border-color);
+  border-radius: 0.8em;
+  background-color: var(--color-card-bg);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.flux-shelf.flux-shelf-drop {
+  border-color: var(--color-accent);
+  background-color: alpha(var(--color-accent), 0.18);
+}
+
+.flux-shelf-stack > image {
+  margin-right: 0.3em;
+}
+
+.flux-shelf-list {
+  margin-bottom: 0.6em;
+}
+
+.flux-shelf-folder {
+  margin: 0.5em 0.2em 0.2em 0.2em;
+}
+
+.flux-shelf-row {
+  padding: 0.1em 0.2em;
+}

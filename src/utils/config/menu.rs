@@ -27,6 +27,7 @@ pub fn ensure_config_file() -> PathBuf {
 "󰪶      Send to Quick List" => "all", "builtin::quick_list_transfer"
 "󰱝      Other Application..." => "file", "builtin::open_with_dialog"
 "󰉋      Inspect Directory" => "directory", "builtin::inspect_dir"
+"󰇚      Add to Shelf" => "all", "builtin::add_to_shelf"
 "󰆏      Copy" => "all", "builtin::copy"
 "󰆐      Cut" => "all", "builtin::cut"
 "󰏊      Paste" => "all", "builtin::paste"

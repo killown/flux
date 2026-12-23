@@ -11,11 +11,6 @@ extern "C" {
         codeset: *const libc::c_char,
     ) -> *mut libc::c_char;
     fn textdomain(domainname: *const libc::c_char) -> *mut libc::c_char;
-    fn ngettext(
-        msgid1: *const libc::c_char,
-        msgid2: *const libc::c_char,
-        n: libc::c_ulong,
-    ) -> *mut libc::c_char;
 }
 
 /// Initializes gettext locale bindings for the process.
@@ -48,14 +43,7 @@ pub fn tr(s: &str) -> String {
 #[allow(dead_code)]
 #[inline]
 pub fn ntr(singular: &str, plural: &str, n: u64) -> String {
-    let c_str = unsafe {
-        let s = std::ffi::CString::new(singular).unwrap_or_default();
-        let p = std::ffi::CString::new(plural).unwrap_or_default();
-        ngettext(s.as_ptr(), p.as_ptr(), n as libc::c_ulong)
-    };
-    unsafe { std::ffi::CStr::from_ptr(c_str) }
-        .to_string_lossy()
-        .into_owned()
+    glib::dngettext(Some("flux"), singular, plural, n as libc::c_ulong).to_string()
 }
 
 /// Translate and escape for Pango markup.

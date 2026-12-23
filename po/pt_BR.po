@@ -4840,3 +4840,58 @@ msgstr "Menu global"
 
 msgid "Publish the menu bar to the panel's global menu (applies after restart)"
 msgstr "Publica a barra de menus no menu global do painel (aplica após reiniciar)"
+
+msgid "Shelf"
+msgstr "Prateleira"
+
+msgid "Move here"
+msgstr "Mover para cá"
+
+msgid "Copy here"
+msgstr "Copiar para cá"
+
+msgid "Show the files"
+msgstr "Mostrar os arquivos"
+
+msgid "Empty the shelf"
+msgstr "Esvaziar a prateleira"
+
+msgid "Take off the shelf"
+msgstr "Tirar da prateleira"
+
+msgid "Drop here to keep files on the shelf"
+msgstr "Solte aqui para guardar os arquivos na prateleira"
+
+msgid "Only files on disk can go on the shelf"
+msgstr "Só arquivos do disco podem ir para a prateleira"
+
+msgid "Open a folder to place the files in"
+msgstr "Abra uma pasta para colocar os arquivos"
+
+msgid "The files are already in this folder"
+msgstr "Os arquivos já estão nesta pasta"
+
+msgid "Add to Shelf"
+msgstr "Adicionar à prateleira"
+
+msgid "Put the selected files on the shelf"
+msgstr "Coloca os arquivos selecionados na prateleira"
+
+msgid "Put selected items on the shelf"
+msgstr "Colocar os itens selecionados na prateleira"
+
+msgid "Puts the selected items on the shelf, to move or copy them together later."
+msgstr "Coloca os itens selecionados na prateleira, para mover ou copiar todos juntos depois."
+
+msgid "1 item"
+msgid_plural "{} items"
+msgstr[0] "1 item"
+msgstr[1] "{} itens"
+
+msgid "From 1 folder"
+msgid_plural "From {} folders"
+msgstr[0] "De 1 pasta"
+msgstr[1] "De {} pastas"
+
+msgid "Select files to put on the shelf"
+msgstr "Selecione arquivos para colocar na prateleira"

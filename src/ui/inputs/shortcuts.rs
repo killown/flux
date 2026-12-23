@@ -1,7 +1,7 @@
 use crate::app::state::FluxApp;
 use crate::domain::model::{
-    ActionsMsg, AppMsg, AppSidebarMsg, FileOpsMsg, IconsMsg, NavigationMsg, SearchMsg, TabsMsg,
-    TagsMsg, TerminalMsg, UndoMsg, ViewMsg, WindowMsg,
+    ActionsMsg, AppMsg, AppSidebarMsg, FileOpsMsg, IconsMsg, NavigationMsg, SearchMsg, ShelfMsg,
+    TabsMsg, TagsMsg, TerminalMsg, UndoMsg, ViewMsg, WindowMsg,
 };
 use crate::ui::constants;
 use crate::ui::keymap::KeyMap;
@@ -123,6 +123,10 @@ pub fn setup_global_shortcuts(
     bind_msg!(
         keymap.toggle_actions_panel.clone(),
         AppMsg::Actions(ActionsMsg::ToggleActionsPanel)
+    );
+    bind_msg!(
+        keymap.add_to_shelf.clone(),
+        AppMsg::Shelf(ShelfMsg::AddSelection)
     );
     bind_msg!(keymap.copy.clone(), AppMsg::FileOps(FileOpsMsg::Copy));
     bind_msg!(keymap.cut.clone(), AppMsg::FileOps(FileOpsMsg::Cut));

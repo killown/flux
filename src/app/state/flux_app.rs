@@ -25,6 +25,9 @@ pub struct FluxApp {
     pub term: TerminalState,
     /// The pinned directory list and the named Quick Lists behind it.
     pub quick: QuickState,
+    /// Files collected to be moved or copied together, and the bar that shows them.
+    pub shelf: crate::domain::model::Shelf,
+    pub shelf_bar: crate::ui::shelf::ShelfBar,
     /// Password state for encrypted archives browsed this session.
     pub archive: ArchiveState,
     /// Session-scoped filters applied to every directory load.

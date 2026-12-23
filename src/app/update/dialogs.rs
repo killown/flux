@@ -40,7 +40,10 @@ pub(super) fn handle(
             total_items,
             cancellable,
         }) => app.handle_task_progress(id, label, current, total, total_items, cancellable),
-        AppMsg::Tasks(TasksMsg::TaskCompleted(id)) => app.handle_task_completed(id),
+        AppMsg::Tasks(TasksMsg::TaskCompleted(id)) => {
+            app.handle_task_completed(id);
+            app.check_shelf(sender);
+        }
         AppMsg::Tasks(TasksMsg::CancelTask(id)) => app.handle_cancel_task(id, sender),
         AppMsg::Tasks(TasksMsg::CancelAllTasks) => app.handle_cancel_all_tasks(sender),
         AppMsg::Tasks(TasksMsg::TaskQueueTick) => app.handle_task_queue_tick(sender),

@@ -15,6 +15,7 @@ mod db {
     mod open_tabs;
     mod quick_groups;
     mod quick_list;
+    mod shelf;
     mod state_manager;
 }
 

@@ -8,6 +8,7 @@ mod maintenance;
 mod open_tabs;
 mod quick_groups;
 mod quick_list;
+mod shelf;
 mod tags;
 mod util;
 mod views;

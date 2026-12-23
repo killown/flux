@@ -4681,3 +4681,56 @@ msgstr "グローバルメニュー"
 
 msgid "Publish the menu bar to the panel's global menu (applies after restart)"
 msgstr "メニューバーをパネルのグローバルメニューに公開します(再起動後に反映)"
+
+msgid "Shelf"
+msgstr "シェルフ"
+
+msgid "Move here"
+msgstr "ここに移動"
+
+msgid "Copy here"
+msgstr "ここにコピー"
+
+msgid "Show the files"
+msgstr "ファイルを表示"
+
+msgid "Empty the shelf"
+msgstr "シェルフを空にする"
+
+msgid "Take off the shelf"
+msgstr "シェルフから外す"
+
+msgid "Drop here to keep files on the shelf"
+msgstr "ここにドロップしてシェルフに追加"
+
+msgid "Only files on disk can go on the shelf"
+msgstr "シェルフに追加できるのはディスク上のファイルのみです"
+
+msgid "Open a folder to place the files in"
+msgstr "ファイルを置くフォルダーを開いてください"
+
+msgid "The files are already in this folder"
+msgstr "ファイルはすでにこのフォルダーにあります"
+
+msgid "Add to Shelf"
+msgstr "シェルフに追加"
+
+msgid "Put the selected files on the shelf"
+msgstr "選択したファイルをシェルフに追加します"
+
+msgid "Put selected items on the shelf"
+msgstr "選択した項目をシェルフに追加"
+
+msgid "Puts the selected items on the shelf, to move or copy them together later."
+msgstr "選択した項目をシェルフに追加し、後でまとめて移動またはコピーします。"
+
+msgid "1 item"
+msgid_plural "{} items"
+msgstr[0] "{} 個の項目"
+
+msgid "From 1 folder"
+msgid_plural "From {} folders"
+msgstr[0] "{} 個のフォルダーから"
+
+msgid "Select files to put on the shelf"
+msgstr "シェルフに追加するファイルを選択してください"

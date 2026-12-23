@@ -62,6 +62,10 @@ const SCHEMA: &str = "
             mode TEXT,
             selected BLOB
         );
+        CREATE TABLE IF NOT EXISTS shelf (
+            pos INTEGER PRIMARY KEY,
+            path BLOB NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS open_tabs_state (
             id INTEGER PRIMARY KEY CHECK (id = 1),
             active INTEGER NOT NULL

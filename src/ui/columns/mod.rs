@@ -11,6 +11,7 @@ mod thumbs;
 
 pub use pane::ColumnRow;
 pub use strip::{ColumnStrip, StripLayout};
+pub(crate) use thumbs::Thumbs;
 
 use crate::domain::model::{AppMsg, NavigationMsg};
 use gtk::prelude::*;

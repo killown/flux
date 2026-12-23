@@ -56,6 +56,11 @@ pub(super) const BUILTINS: &[BuiltinDef] = &[
         desc: "Adds the selected folder or current directory to the Quick List.",
     },
     BuiltinDef {
+        name: "builtin::add_to_shelf",
+        scope: "all",
+        desc: "Puts the selected items on the shelf, to move or copy them together later.",
+    },
+    BuiltinDef {
         name: "builtin::quick_list_transfer",
         scope: "all",
         desc: "Opens a submenu to move or copy items directly to Quick List slots.",

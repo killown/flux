@@ -173,6 +173,8 @@ impl FluxApp {
             active_item_path: None,
             directory_monitor: None,
             action_group,
+            shelf: crate::domain::model::Shelf::new(state_db.load_shelf()),
+            shelf_bar: crate::ui::shelf::ShelfBar::build(),
             quick: QuickState {
                 list: initial_exclusive_list,
                 index: initial_exclusive_index,
