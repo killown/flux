@@ -302,6 +302,13 @@ pub fn setup_capture(
             terminal_focused,
         ) {
             use crate::domain::model::quick_list::QuickKey;
+            // In a dialog Tab goes to the next field.
+            let in_dialog = focused_widget
+                .as_ref()
+                .is_some_and(|f| f.ancestor(adw::Dialog::static_type()).is_some());
+            if in_dialog && matches!(chord, QuickKey::Tab) {
+                return glib::Propagation::Proceed;
+            }
             match chord {
                 QuickKey::AddCurrent => {
                     sender.input(AppMsg::QuickList(QuickListMsg::AddCurrentFolderExclusive))
@@ -368,7 +375,7 @@ pub fn setup_capture(
                 glib::Propagation::Proceed
             }
             // F12 toggles the file Properties panel. Fixed like the other panel
-            // F-keys; the shell keeps the key when the terminal has focus.
+            // F-keys, the shell keeps the key when the terminal has focus.
             gdk::Key::F12 if !is_ctrl && !is_shift && !is_alt => {
                 if terminal_focused {
                     return glib::Propagation::Proceed;

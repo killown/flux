@@ -71,6 +71,12 @@ reference page that documents the details.
 - **Rename.** `F2` edits the filename inline. Extension and path
   separators are handled: renaming `a.tar.gz` to `b` keeps `.tar.gz` out
   of the selection.
+- **Rename several files.** With more than one item selected, `F2` or
+  **Rename** opens a window with a preview of every new name. Find and
+  replace text (plain or regular expression), or build names from the old
+  name, a number and the date of the file. Extensions stay as they are,
+  existing files are never replaced, and one `Ctrl+Z` takes the whole batch
+  back.
 - **Trash and restore.** `Delete` sends the selection to the system trash.
   `Ctrl+Z` restores exactly the entry the deletion created, so
   delete-recreate-delete sequences undo in the right order.

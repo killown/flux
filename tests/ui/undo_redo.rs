@@ -328,3 +328,11 @@ fn trash_op_label_singular_uses_file_name() {
     };
     assert!(op.label().contains("notes.md"));
 }
+
+#[test]
+fn redoing_one_operation_keeps_the_next_ones() {
+    let mut history = FileOpHistory::new();
+    history.push_redo(FileOp::BulkRename(vec![("/b".into(), "/c".into())]));
+    history.push_undo_again(FileOp::BulkRename(vec![("/a".into(), "/b".into())]));
+    assert!(history.can_redo() && history.can_undo());
+}

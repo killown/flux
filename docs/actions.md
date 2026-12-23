@@ -35,7 +35,7 @@ The following actions are recognised when `command` starts with `builtin::`. The
 | `builtin::cut` | `all` | Cuts the selected files or folders to the clipboard. |
 | `builtin::paste` | `directory` | Pastes items from the clipboard into the current directory. |
 | `builtin::open_new_tab` | `directory` | Opens the selected folder or current location in a new tab. |
-| `builtin::rename` | `all` | Triggers inline filename renaming on the selected item. |
+| `builtin::rename` | `all` | Renames the selected item inline. With several items selected it opens the rename window. |
 | `builtin::delete` | `all` | Moves the selected files or folders to the system trash. |
 | `builtin::new_folder` | `directory` | Opens the new folder creation prompt. |
 | `builtin::new_file` | `directory` | Opens the new file creation prompt. |

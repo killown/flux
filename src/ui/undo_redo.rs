@@ -17,6 +17,12 @@ impl FileOpHistory {
 
     pub fn push_undo(&mut self, op: FileOp) {
         self.redo_stack.clear();
+        self.push_undo_again(op);
+    }
+
+    /// Puts back an operation that was undone or redone, without losing the ones that
+    /// can still be redone.
+    pub fn push_undo_again(&mut self, op: FileOp) {
         self.undo_stack.push(op);
         if self.undo_stack.len() > HISTORY_LIMIT {
             self.undo_stack.remove(0);

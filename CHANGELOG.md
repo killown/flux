@@ -10,6 +10,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - **Column view:** browse folders side by side, like in the macOS Finder. Selecting a folder opens it in the next column, selecting a file shows a preview and its details. The arrow keys move between columns, typing jumps to a name, column edges can be dragged, and files can be dropped on any visible column. The view button and `Ctrl+Shift+,` now go through grid, list and columns.
 - **Shelf:** collect files from any folder or tab and move or copy them together. Drop them on the bar that appears while dragging, or press `Ctrl+Shift+B`.
 - **Split tab:** `Ctrl+\` or the new header button shows two folders side by side in one tab. Drag files between them, or copy and move the selection to the other side with `Shift+F5` and `Shift+F6`.
+- **Rename several files:** `F2` with more than one item selected opens a window to find and replace text or to build names from the old name, a number and the date. It previews every new name, and `Ctrl+Z` takes the whole batch back.
 
 ### Changed
 - Interface icons now come with Flux ([Tabler Icons](https://tabler.io/icons), MIT), so they look the same in every icon theme. File and folder icons still follow the theme.

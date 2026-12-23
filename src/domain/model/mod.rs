@@ -5,6 +5,7 @@
 //! `app::state`.
 
 mod archive;
+pub mod bulk_rename;
 mod cancel;
 mod config;
 mod conflict;
@@ -27,6 +28,7 @@ mod types;
 mod undo;
 
 pub use archive::{ArchiveEntry, ArchiveError, PendingSaves};
+pub use bulk_rename::{RenameItem, RenameRule};
 pub use cancel::CancelHandle;
 #[allow(unused_imports)]
 pub use config::ContextAction;
@@ -62,4 +64,4 @@ pub use types::{
     AppInit, BackgroundSlot, PathSegment, RightPanelType, SavedSide, SavedTab, SortBy, ViewMode,
     WindowOptions,
 };
-pub use undo::{FileOp, TrashedItem};
+pub use undo::{FileOp, RenameStep, TrashedItem};

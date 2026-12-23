@@ -5,6 +5,7 @@
 
 mod about;
 mod archive;
+pub mod bulk_rename;
 pub mod command;
 pub mod conflict;
 mod create;

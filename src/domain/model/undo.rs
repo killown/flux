@@ -32,6 +32,14 @@ impl TrashedItem {
     }
 }
 
+/// Which way a batch of renames goes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RenameStep {
+    Do,
+    Undo,
+    Redo,
+}
+
 #[derive(Debug, Clone)]
 pub enum FileOp {
     Rename {
@@ -40,6 +48,8 @@ pub enum FileOp {
         old_name: String,
         new_name: String,
     },
+    /// Several renames made together: old and new paths, in the order they were made.
+    BulkRename(Vec<(PathBuf, PathBuf)>),
     Move {
         items: Vec<(PathBuf, PathBuf)>,
         dest_dir: PathBuf,
@@ -62,6 +72,7 @@ impl FileOp {
             } => {
                 format!("Rename \"{}\" → \"{}\"", old_name, new_name)
             }
+            FileOp::BulkRename(pairs) => format!("Rename {} items", pairs.len()),
             FileOp::Move { items, .. } => {
                 if items.len() == 1 {
                     let name = items[0]

@@ -5,6 +5,7 @@ use crate::domain::model::{
 use relm4::prelude::*;
 
 mod archive;
+mod bulk_rename;
 mod clipboard;
 mod command;
 mod dnd;
@@ -186,7 +187,17 @@ pub(super) fn handle(
         AppMsg::FileOps(FileOpsMsg::FileChanged(path)) => {
             app.handle_file_changed_dispatch(path, sender)
         }
-        AppMsg::FileOps(FileOpsMsg::StartRename(path)) => app.handle_start_rename(path),
+        AppMsg::FileOps(FileOpsMsg::StartRename(path)) => {
+            if !app.prompt_bulk_rename(Some(&path), sender) {
+                app.handle_start_rename(path)
+            }
+        }
+        AppMsg::FileOps(FileOpsMsg::BulkRename { pairs, step }) => {
+            app.bulk_rename(pairs, step, sender)
+        }
+        AppMsg::FileOps(FileOpsMsg::BulkRenamed { pairs, step, error }) => {
+            app.handle_bulk_renamed(pairs, step, error, sender)
+        }
         AppMsg::FileOps(FileOpsMsg::TriggerRenameSelection) => {
             app.handle_trigger_rename_selection(sender)
         }

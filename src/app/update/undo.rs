@@ -1,6 +1,6 @@
 use crate::app::state::FluxApp;
 use crate::domain::model::{AppMsg, NavigationMsg, UndoMsg, WindowMsg};
-use crate::domain::model::{FileOp, TrashedItem};
+use crate::domain::model::{FileOp, RenameStep, TrashedItem};
 use crate::infra::trash::tracked::{restore_tracked, trash_tracked_batch};
 use crate::ui::undo_redo::FileOpHistory;
 use gtk::gio;
@@ -137,6 +137,7 @@ impl FluxApp {
                     sender.input(AppMsg::Navigation(NavigationMsg::Refresh));
                 }
             }
+            FileOp::BulkRename(pairs) => self.bulk_rename(pairs, RenameStep::Undo, sender),
             FileOp::Move { items, dest_dir } => {
                 let sender_clone = sender.clone();
                 let move_op = FileOp::Move {
@@ -228,6 +229,7 @@ impl FluxApp {
                     sender.input(AppMsg::Navigation(NavigationMsg::Refresh));
                 }
             }
+            FileOp::BulkRename(pairs) => self.bulk_rename(pairs, RenameStep::Redo, sender),
             FileOp::Move { items, dest_dir } => {
                 let sender_clone = sender.clone();
                 let move_op = FileOp::Move {

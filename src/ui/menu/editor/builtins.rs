@@ -28,7 +28,7 @@ pub(super) const BUILTINS: &[BuiltinDef] = &[
     BuiltinDef {
         name: "builtin::rename",
         scope: "all",
-        desc: "Triggers inline filename renaming on the selected item.",
+        desc: "Renames the selected item inline. With several items selected it opens the rename window.",
     },
     BuiltinDef {
         name: "builtin::delete",

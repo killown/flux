@@ -1,6 +1,6 @@
 //! Clipboard, create/rename/delete, drag and drop and file-change events.
 
-use crate::domain::model::TrashedItem;
+use crate::domain::model::{RenameStep, TrashedItem};
 use std::path::PathBuf;
 
 #[derive(Debug, Clone)]
@@ -72,6 +72,17 @@ pub enum FileOpsMsg {
     PerformPaste { files: Vec<String>, is_cut: bool },
     /// Finalize a file or directory rename operation.
     PerformRename(PathBuf, String),
+    /// Renames several files as one step, or takes that back.
+    BulkRename {
+        pairs: Vec<(PathBuf, PathBuf)>,
+        step: RenameStep,
+    },
+    /// A [`FileOpsMsg::BulkRename`] is done. With `error` nothing was renamed.
+    BulkRenamed {
+        pairs: Vec<(PathBuf, PathBuf)>,
+        step: RenameStep,
+        error: Option<String>,
+    },
     /// Enter inline rename mode for the specified file.
     StartRename(PathBuf),
     /// Trigger the rename state for the currently selected item.

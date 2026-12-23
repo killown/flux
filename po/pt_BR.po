@@ -4949,3 +4949,78 @@ msgstr "Copiar para “{}”"
 
 msgid "Move to “{}”"
 msgstr "Mover para “{}”"
+
+msgid "Rename Files"
+msgstr "Renomear arquivos"
+
+msgid "Find"
+msgstr "Localizar"
+
+msgid "Replace with"
+msgstr "Substituir por"
+
+msgid "Match case"
+msgstr "Diferenciar maiúsculas e minúsculas"
+
+msgid "New name"
+msgstr "Novo nome"
+
+msgid "New Name"
+msgstr "Novo nome"
+
+msgid "Number"
+msgstr "Número"
+
+msgid "Start at"
+msgstr "Começar em"
+
+msgid "Digits"
+msgstr "Dígitos"
+
+msgid "When the file was last changed"
+msgstr "Quando o arquivo foi alterado pela última vez"
+
+msgid "Find and Replace"
+msgstr "Localizar e substituir"
+
+msgid "The regular expression is not valid"
+msgstr "A expressão regular não é válida"
+
+msgid "empty name"
+msgstr "nome vazio"
+
+msgid "a name cannot have a slash"
+msgstr "um nome não pode ter barra"
+
+msgid "too long"
+msgstr "longo demais"
+
+msgid "used twice"
+msgstr "usado duas vezes"
+
+msgid "already exists"
+msgstr "já existe"
+
+msgid "Only files on disk can be renamed together"
+msgstr "Só arquivos no disco podem ser renomeados juntos"
+
+msgid "Nothing was renamed"
+msgstr "Nada foi renomeado"
+
+msgid "Renames the selected item inline. With several items selected it opens the rename window."
+msgstr "Renomeia o item selecionado na própria lista. Com vários itens selecionados, abre a janela de renomear."
+
+msgid "1 name cannot be used, nothing is renamed until it is fixed"
+msgid_plural "{} names cannot be used, nothing is renamed until they are fixed"
+msgstr[0] "1 nome não pode ser usado, nada é renomeado até ele ser corrigido"
+msgstr[1] "{} nomes não podem ser usados, nada é renomeado até eles serem corrigidos"
+
+msgid "1 file gets a new name"
+msgid_plural "{} files get a new name"
+msgstr[0] "1 arquivo recebe um novo nome"
+msgstr[1] "{} arquivos recebem um novo nome"
+
+msgid "1 file renamed"
+msgid_plural "{} files renamed"
+msgstr[0] "1 arquivo renomeado"
+msgstr[1] "{} arquivos renomeados"

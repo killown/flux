@@ -2044,3 +2044,22 @@ dropdown image {
 .flux-side:drop(active) {
   background-color: alpha(var(--color-accent), 0.14);
 }
+
+/* Window to rename several files. */
+.flux-rename-header {
+  padding-top: 0.6em;
+}
+
+.flux-rename-list {
+  border: 1px solid var(--border-color);
+  border-radius: 0.8em;
+  background-color: var(--color-card-bg);
+}
+
+.flux-rename-preview {
+  background-color: transparent;
+}
+
+.flux-rename-problem {
+  color: var(--color-danger);
+}

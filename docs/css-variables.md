@@ -23,12 +23,12 @@ Declared in the built-in stylesheet. **Uses** counts the `var()` reads in that f
 <!-- BEGIN GENERATED: custom-properties -->
 | Variable | Default | Declared in | Uses | Purpose |
 |---|---|---|---|---|
-| `--border-color` | `alpha(var(--color-fg), 0.1)` | `:root` | 19 | Hairline borders on the sidebar, list rows, inputs, tooltips and toasts. |
+| `--border-color` | `alpha(var(--color-fg), 0.1)` | `:root` | 20 | Hairline borders on the sidebar, list rows, inputs, tooltips and toasts. |
 | `--color-accent` | `@accent_bg_color` | `:root` | 29 | Primary accent background for selected and active elements. |
 | `--color-accent-fg` | `@accent_fg_color` | `:root` | 36 | Text and icons drawn on top of `--color-accent`. |
 | `--color-accent-text` | `@accent_color` | `:root` | 54 | Accent color for text, icons and borders on a plain background. |
-| `--color-card-bg` | `@card_bg_color` | `:root` | 4 | Background color of file cards in the grid view. |
-| `--color-danger` | `@red_3` | `:root` | 22 | Errors and destructive actions. |
+| `--color-card-bg` | `@card_bg_color` | `:root` | 5 | Background color of file cards in the grid view. |
+| `--color-danger` | `@red_3` | `:root` | 23 | Errors and destructive actions. |
 | `--color-fg` | `@theme_fg_color` | `:root` | 66 | Default foreground color used across the UI. |
 | `--color-git-mod` | `@blue_3` | `:root` | 2 | Git modified and mixed file states. |
 | `--color-git-staged` | `@purple_3` | `:root` | 2 | Git staged file states. |
