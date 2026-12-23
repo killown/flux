@@ -227,6 +227,10 @@ windowcontrols button.maximize:hover {
   border-radius: inherit;
 }
 
+.sidebar-content {
+  padding-top: 0.75em;
+}
+
 .sidebar ScrolledWindow,
 .sidebar viewport {
   background-color: transparent;

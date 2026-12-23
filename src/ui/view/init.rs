@@ -117,6 +117,7 @@ impl FluxApp {
             .insert_action_group("git", Some(&git_actions));
 
         let sidebar_wrapper = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        sidebar_wrapper.add_css_class("sidebar-content");
         if model.sidebar.widget().parent().is_none() {
             sidebar_wrapper.append(model.sidebar.widget());
         }
