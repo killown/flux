@@ -25,7 +25,7 @@ pub(crate) fn wire_terminal_theme(terminal: &Terminal, config: &TerminalConfig) 
 ///
 /// `f4_msg` is what F4 dispatches. The bottom and sidebar terminals pass
 /// `ToggleTerminal`, which the dispatcher in `update/network.rs` routes by the
-/// configured position; the full-window terminal passes `ToggleTerminalFullscreen`.
+/// configured position, the full-window terminal passes `ToggleTerminalFullscreen`.
 pub(crate) fn attach_terminal_key_controller(
     terminal: &Terminal,
     sender: &AsyncComponentSender<FluxApp>,
@@ -70,13 +70,19 @@ pub(crate) fn attach_terminal_key_controller(
     terminal.add_controller(&term_key_ctrl);
 }
 
-/// Suppresses the right-click menu and pastes the primary selection on middle click.
+/// Suppresses the right-click menu and pastes the primary selection on middle click,
+/// unless the running program uses the mouse itself.
 pub(crate) fn attach_terminal_mouse_controllers(terminal: &Terminal) {
     crate::hit!("attach_terminal_mouse_controllers");
     let right_click = gtk::GestureClick::new();
     right_click.set_button(3);
     right_click.set_propagation_phase(gtk::PropagationPhase::Capture);
-    right_click.connect_pressed(|gesture, _, _, _| {
+    let terminal_ref = terminal.clone();
+    right_click.connect_pressed(move |gesture, _, _, _| {
+        if terminal_ref.mouse_is_reported(gesture.current_event_state()) {
+            gesture.set_state(gtk::EventSequenceState::Denied);
+            return;
+        }
         gesture.set_state(gtk::EventSequenceState::Claimed);
     });
     terminal.add_controller(&right_click);
@@ -86,6 +92,10 @@ pub(crate) fn attach_terminal_mouse_controllers(terminal: &Terminal) {
     middle_click.set_button(2); // BUTTON_MIDDLE
     middle_click.set_propagation_phase(gtk::PropagationPhase::Capture);
     middle_click.connect_pressed(move |gesture, _, _, _| {
+        if terminal_ref.mouse_is_reported(gesture.current_event_state()) {
+            gesture.set_state(gtk::EventSequenceState::Denied);
+            return;
+        }
         gesture.set_state(gtk::EventSequenceState::Claimed);
         terminal_ref.emit_paste_clipboard();
     });

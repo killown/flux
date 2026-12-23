@@ -21,11 +21,11 @@ impl Terminal {
     ///
     /// ```ignore
     /// terminal.set_cwd_callback({
-    ///     let sender = app_sender.clone();
+    ///     let sender = app_sender.clone(),
     ///     move |path| {
-    ///         let _ = sender.send(AppMsg::NavigateTo(path));
+    ///         let _ = sender.send(AppMsg::NavigateTo(path)),
     ///     }
-    /// });
+    /// }),
     /// ```
     pub fn set_cwd_callback<F>(&self, f: F)
     where
@@ -35,6 +35,14 @@ impl Terminal {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .on_cwd_change = Some(Box::new(f));
+    }
+
+    /// True when mouse events go to the running program.
+    pub fn mouse_is_reported(&self, mods: gtk::gdk::ModifierType) -> bool {
+        self.state
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .mouse_is_reported(mods)
     }
 
     /// Moves keyboard focus into the terminal's drawing area.

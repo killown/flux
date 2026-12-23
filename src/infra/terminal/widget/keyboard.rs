@@ -1,3 +1,4 @@
+use super::super::input::navigation_key;
 use super::super::state::pty_is_raw;
 use super::super::Terminal;
 use gtk::gio;
@@ -95,19 +96,26 @@ impl Terminal {
                 }
             }
 
-            let fd_opt = state_for_keys.lock().unwrap().pty_fd;
+            let (fd_opt, application, full_screen) = {
+                let state = state_for_keys.lock().unwrap();
+                (
+                    state.pty_fd,
+                    state.application_cursor_keys,
+                    state.alt_screen.is_some(),
+                )
+            };
             let Some(fd) = fd_opt else {
                 return glib::Propagation::Proceed;
             };
 
             match keyval {
-                // Scrollback
-                gtk::gdk::Key::Page_Up if is_shift => {
+                // Scrollback, which full-screen programs do not have
+                gtk::gdk::Key::Page_Up if is_shift && !full_screen => {
                     state_for_keys.lock().unwrap().scroll_lines(20);
                     drawing_area_for_keys.queue_draw();
                     glib::Propagation::Stop
                 }
-                gtk::gdk::Key::Page_Down if is_shift => {
+                gtk::gdk::Key::Page_Down if is_shift && !full_screen => {
                     state_for_keys.lock().unwrap().scroll_lines(-20);
                     drawing_area_for_keys.queue_draw();
                     glib::Propagation::Stop
@@ -119,14 +127,6 @@ impl Terminal {
                         pty_write(fd, b"\x17");
                     } else {
                         pty_write(fd, b"\x7f");
-                    }
-                    glib::Propagation::Stop
-                }
-                gtk::gdk::Key::Delete => {
-                    if is_ctrl {
-                        pty_write(fd, b"\x1b[3;5~");
-                    } else {
-                        pty_write(fd, b"\x1b[3~");
                     }
                     glib::Propagation::Stop
                 }
@@ -147,106 +147,39 @@ impl Terminal {
                     glib::Propagation::Stop
                 }
 
-                // Line / word navigation
-                gtk::gdk::Key::Home => {
-                    if is_ctrl {
-                        let max = state_for_keys.lock().unwrap().scrollback.len();
-                        state_for_keys.lock().unwrap().scroll_offset = max;
-                        drawing_area_for_keys.queue_draw();
-                    } else {
-                        pty_write(fd, b"\x1b[H");
-                    }
+                gtk::gdk::Key::Home if is_ctrl && !full_screen => {
+                    let max = state_for_keys.lock().unwrap().scrollback.len();
+                    state_for_keys.lock().unwrap().scroll_offset = max;
+                    drawing_area_for_keys.queue_draw();
                     glib::Propagation::Stop
                 }
-                gtk::gdk::Key::End => {
-                    if is_ctrl {
-                        state_for_keys.lock().unwrap().scroll_offset = 0;
-                        drawing_area_for_keys.queue_draw();
-                    } else {
-                        pty_write(fd, b"\x1b[F");
-                    }
+                gtk::gdk::Key::End if is_ctrl && !full_screen => {
+                    state_for_keys.lock().unwrap().scroll_offset = 0;
+                    drawing_area_for_keys.queue_draw();
                     glib::Propagation::Stop
                 }
-                gtk::gdk::Key::Insert => {
-                    if is_shift {
-                        let state_clone = state_for_keys.clone();
-                        if let Some(window) = drawing_area_for_keys.root() {
-                            let display = gtk::prelude::RootExt::display(&window);
-                            display.primary_clipboard().read_text_async(
-                                gio::Cancellable::NONE,
-                                move |result| {
-                                    if let Ok(Some(text)) = result {
-                                        let state = state_clone.lock().unwrap();
-                                        if let Some(fd) = state.pty_fd {
-                                            if state.bracketed_paste {
-                                                pty_write(fd, b"\x1b[200~");
-                                            }
-                                            pty_write(fd, text.as_bytes());
-                                            if state.bracketed_paste {
-                                                pty_write(fd, b"\x1b[201~");
-                                            }
+                gtk::gdk::Key::Insert if is_shift => {
+                    let state_clone = state_for_keys.clone();
+                    if let Some(window) = drawing_area_for_keys.root() {
+                        let display = gtk::prelude::RootExt::display(&window);
+                        display.primary_clipboard().read_text_async(
+                            gio::Cancellable::NONE,
+                            move |result| {
+                                if let Ok(Some(text)) = result {
+                                    let state = state_clone.lock().unwrap();
+                                    if let Some(fd) = state.pty_fd {
+                                        if state.bracketed_paste {
+                                            pty_write(fd, b"\x1b[200~");
+                                        }
+                                        pty_write(fd, text.as_bytes());
+                                        if state.bracketed_paste {
+                                            pty_write(fd, b"\x1b[201~");
                                         }
                                     }
-                                },
-                            );
-                        }
-                    } else {
-                        pty_write(fd, b"\x1b[2~");
+                                }
+                            },
+                        );
                     }
-                    glib::Propagation::Stop
-                }
-
-                // Arrow keys
-                gtk::gdk::Key::Up => {
-                    let app = state_for_keys.lock().unwrap().application_cursor_keys;
-                    let seq: &[u8] = if is_ctrl {
-                        b"\x1b[1;5A"
-                    } else if app {
-                        b"\x1bOA"
-                    } else {
-                        b"\x1b[A"
-                    };
-                    pty_write(fd, seq);
-                    glib::Propagation::Stop
-                }
-                gtk::gdk::Key::Down => {
-                    let app = state_for_keys.lock().unwrap().application_cursor_keys;
-                    let seq: &[u8] = if is_ctrl {
-                        b"\x1b[1;5B"
-                    } else if app {
-                        b"\x1bOB"
-                    } else {
-                        b"\x1b[B"
-                    };
-                    pty_write(fd, seq);
-                    glib::Propagation::Stop
-                }
-                gtk::gdk::Key::Left => {
-                    let app = state_for_keys.lock().unwrap().application_cursor_keys;
-                    let seq: &[u8] = if is_ctrl {
-                        b"\x1b[1;5D"
-                    } else if is_alt {
-                        b"\x1b[1;3D"
-                    } else if app {
-                        b"\x1bOD"
-                    } else {
-                        b"\x1b[D"
-                    };
-                    pty_write(fd, seq);
-                    glib::Propagation::Stop
-                }
-                gtk::gdk::Key::Right => {
-                    let app = state_for_keys.lock().unwrap().application_cursor_keys;
-                    let seq: &[u8] = if is_ctrl {
-                        b"\x1b[1;5C"
-                    } else if is_alt {
-                        b"\x1b[1;3C"
-                    } else if app {
-                        b"\x1bOC"
-                    } else {
-                        b"\x1b[C"
-                    };
-                    pty_write(fd, seq);
                     glib::Propagation::Stop
                 }
 
@@ -301,6 +234,13 @@ impl Terminal {
                 }
                 gtk::gdk::Key::F12 => {
                     pty_write(fd, b"\x1b[24~");
+                    glib::Propagation::Stop
+                }
+
+                _ if navigation_key(keyval, modifiers, application).is_some() => {
+                    if let Some(seq) = navigation_key(keyval, modifiers, application) {
+                        pty_write(fd, &seq);
+                    }
                     glib::Propagation::Stop
                 }
 

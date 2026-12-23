@@ -1,13 +1,29 @@
 use super::super::draw::{cell_size, SCROLLBAR_WIDTH};
+use super::super::input::{navigation_key, MouseEvent, MouseMode, NO_BUTTON, WHEEL_DOWN, WHEEL_UP};
+use super::super::state::TerminalState;
 use super::super::Terminal;
 use gtk::prelude::*;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::Mutex;
 
+/// Lines the wheel moves in full-screen programs that ignore the mouse.
+const WHEEL_LINES: usize = 3;
+
+/// The zero-based cell under a point, kept inside the grid.
+fn cell_at(area: &gtk::DrawingArea, state: &TerminalState, x: f64, y: f64) -> (usize, usize) {
+    let layout = area.create_pango_layout(None);
+    layout.set_font_description(Some(&state.font_desc));
+    let (char_width, char_height) = cell_size(&layout);
+    (
+        ((x / char_width) as usize).min(state.cols.saturating_sub(1)),
+        ((y / char_height) as usize).min(state.rows.saturating_sub(1)),
+    )
+}
+
 impl Terminal {
-    /// Installs the four mouse-related controllers on the drawing area.
+    /// Installs the mouse controllers on the drawing area.
     pub(super) fn setup_mouse(
         drawing_area: &gtk::DrawingArea,
         state: &Arc<Mutex<super::super::state::TerminalState>>,
@@ -18,6 +34,99 @@ impl Terminal {
         Self::setup_click_to_focus(drawing_area, state);
         Self::setup_scroll_wheel(drawing_area, state);
         Self::setup_scrollbar_drag(drawing_area, state);
+        Self::setup_mouse_reporting(drawing_area, state);
+    }
+
+    /// Passes clicks, drags and moves to programs that asked for them.
+    fn setup_mouse_reporting(drawing_area: &gtk::DrawingArea, state: &Arc<Mutex<TerminalState>>) {
+        crate::hit!("setup_mouse_reporting");
+        let last_cell = Rc::new(Cell::new((usize::MAX, usize::MAX)));
+        // Protocol code of the button being held.
+        let held = Rc::new(Cell::new(NO_BUTTON));
+
+        let drag = gtk::GestureDrag::new();
+        drag.set_button(0);
+        drag.set_propagation_phase(gtk::PropagationPhase::Capture);
+        {
+            let (area, state) = (drawing_area.clone(), state.clone());
+            let (last_cell, held) = (last_cell.clone(), held.clone());
+            drag.connect_drag_begin(move |gesture, x, y| {
+                let mods = gesture.current_event_state();
+                let button = gesture.current_button();
+                let mut state = state.lock().unwrap();
+                if !state.mouse_is_reported(mods) || !(1..=3).contains(&button) {
+                    // Denying ends the drag, which takes the lock again.
+                    drop(state);
+                    gesture.set_state(gtk::EventSequenceState::Denied);
+                    return;
+                }
+                let cell = cell_at(&area, &state, x, y);
+                held.set(button as u8 - 1);
+                last_cell.set(cell);
+                state.selection_start = None;
+                state.selection_end = None;
+                state.selection_active = false;
+                state.write_pty(&state.encode_mouse(held.get(), MouseEvent::Press, cell, mods));
+                drop(state);
+                gesture.set_state(gtk::EventSequenceState::Claimed);
+                area.grab_focus();
+            });
+        }
+        {
+            let (area, state) = (drawing_area.clone(), state.clone());
+            let (last_cell, held) = (last_cell.clone(), held.clone());
+            drag.connect_drag_update(move |gesture, _, _| {
+                let Some((x, y)) = gesture.point(None) else {
+                    return;
+                };
+                let state = state.lock().unwrap();
+                let cell = cell_at(&area, &state, x, y);
+                if held.get() == NO_BUTTON
+                    || state.mouse_mode < MouseMode::Drags
+                    || last_cell.replace(cell) == cell
+                {
+                    return;
+                }
+                let mods = gesture.current_event_state();
+                state.write_pty(&state.encode_mouse(held.get(), MouseEvent::Move, cell, mods));
+            });
+        }
+        {
+            let (area, state) = (drawing_area.clone(), state.clone());
+            let (last_cell, held) = (last_cell.clone(), held.clone());
+            drag.connect_drag_end(move |gesture, _, _| {
+                let button = held.replace(NO_BUTTON);
+                let state = state.lock().unwrap();
+                if button == NO_BUTTON || state.mouse_mode == MouseMode::Off {
+                    return;
+                }
+                let cell = match gesture.point(None) {
+                    Some((x, y)) => cell_at(&area, &state, x, y),
+                    None => last_cell.get(),
+                };
+                let mods = gesture.current_event_state();
+                state.write_pty(&state.encode_mouse(button, MouseEvent::Release, cell, mods));
+            });
+        }
+        drawing_area.add_controller(drag);
+
+        let motion = gtk::EventControllerMotion::new();
+        let (area, state) = (drawing_area.clone(), state.clone());
+        motion.connect_motion(move |motion, x, y| {
+            let mods = motion.current_event_state();
+            let state = state.lock().unwrap();
+            if state.mouse_mode != MouseMode::Moves
+                || !state.mouse_is_reported(mods)
+                || held.get() != NO_BUTTON
+            {
+                return;
+            }
+            let cell = cell_at(&area, &state, x, y);
+            if last_cell.replace(cell) != cell {
+                state.write_pty(&state.encode_mouse(NO_BUTTON, MouseEvent::Move, cell, mods));
+            }
+        });
+        drawing_area.add_controller(motion);
     }
 
     fn setup_selection_drag(
@@ -140,8 +249,50 @@ impl Terminal {
         let drawing_area_for_scroll = drawing_area.clone();
         let scroll_controller =
             gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
-        scroll_controller.connect_scroll(move |_controller, _dx, dy| {
+        let pointer = Rc::new(Cell::new((0.0, 0.0)));
+        let motion = gtk::EventControllerMotion::new();
+        {
+            let pointer = pointer.clone();
+            motion.connect_enter(move |_, x, y| pointer.set((x, y)));
+        }
+        {
+            let pointer = pointer.clone();
+            motion.connect_motion(move |_, x, y| pointer.set((x, y)));
+        }
+        drawing_area.add_controller(motion);
+
+        // Touchpads send fractions of a step.
+        let pending = Cell::new(0.0);
+        scroll_controller.connect_scroll(move |controller, _dx, dy| {
             let mut state = state_for_scroll.lock().unwrap();
+            let mods = controller.current_event_state();
+            let reported = state.mouse_is_reported(mods);
+            if reported || state.alt_screen.is_some() {
+                let total: f64 = pending.get() + dy;
+                pending.set(total.fract());
+                let steps = total.trunc().abs() as usize;
+                let up = total < 0.0;
+                let bytes = if reported {
+                    let (x, y) = pointer.get();
+                    let cell = cell_at(&drawing_area_for_scroll, &state, x, y);
+                    let button = if up { WHEEL_UP } else { WHEEL_DOWN };
+                    state
+                        .encode_mouse(button, MouseEvent::Press, cell, mods)
+                        .repeat(steps)
+                } else {
+                    let key = if up {
+                        gtk::gdk::Key::Up
+                    } else {
+                        gtk::gdk::Key::Down
+                    };
+                    let none = gtk::gdk::ModifierType::empty();
+                    navigation_key(key, none, state.application_cursor_keys)
+                        .unwrap_or_default()
+                        .repeat(steps * WHEEL_LINES)
+                };
+                state.write_pty(&bytes);
+                return glib::Propagation::Stop;
+            }
             if state.scrollback.is_empty() && state.scroll_offset == 0 && dy > 0.0 {
                 return glib::Propagation::Proceed;
             }
@@ -177,7 +328,7 @@ impl Terminal {
                 return;
             }
             let sb = state_sb_begin.lock().unwrap();
-            if sb.scrollback.is_empty() {
+            if sb.scrollback.is_empty() || sb.alt_screen.is_some() {
                 gesture.set_state(gtk::EventSequenceState::Denied);
                 return;
             }

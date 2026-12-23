@@ -1,5 +1,6 @@
 //! VT escape sequence handler that mutates the terminal state.
 
+use super::input::MouseMode;
 use super::palette::rgb_color;
 use super::state::{Cell, CursorStyle, TerminalState};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -447,6 +448,15 @@ impl Perform for TerminalHandler {
                     match mode {
                         1 => state.application_cursor_keys = enable,
                         25 => state.cursor_visible = enable,
+                        1000 | 1002 | 1003 => {
+                            state.mouse_mode = match (enable, mode) {
+                                (false, _) => MouseMode::Off,
+                                (true, 1000) => MouseMode::Clicks,
+                                (true, 1002) => MouseMode::Drags,
+                                _ => MouseMode::Moves,
+                            }
+                        }
+                        1006 => state.sgr_mouse = enable,
                         1004 => state.focus_reporting = enable,
                         47 | 1047 | 1049 => {
                             if enable {

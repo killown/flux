@@ -1,4 +1,3 @@
-use super::super::state::Cell;
 use super::super::Terminal;
 use gtk::glib;
 use std::sync::Arc;
@@ -30,15 +29,8 @@ impl Terminal {
         }
         state.pty_fd = None;
 
-        // Clear the grid and scrollback so old output doesn't reappear.
-        let cols = state.cols;
-        let rows = state.rows;
-        state.grid = (0..rows).map(|_| vec![Cell::blank(); cols]).collect();
-        state.scrollback.clear();
-        state.scroll_offset = 0;
-        state.cursor_x = 0;
-        state.cursor_y = 0;
-        state.pending_wrap = false;
+        // Old output must not reappear.
+        state.reset_session();
     }
 
     /// Schedules a shell respawn in the given directory.
@@ -67,14 +59,7 @@ impl Terminal {
                     }
                     state.pty_fd = None;
                     state.shell_pid = None;
-                    let cols = state.cols;
-                    let rows = state.rows;
-                    state.grid = (0..rows).map(|_| vec![Cell::blank(); cols]).collect();
-                    state.scrollback.clear();
-                    state.scroll_offset = 0;
-                    state.cursor_x = 0;
-                    state.cursor_y = 0;
-                    state.pending_wrap = false;
+                    state.reset_session();
                 }
                 term.spawn_async(
                     0,

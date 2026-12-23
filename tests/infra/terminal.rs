@@ -527,3 +527,17 @@ fn colon_colors_and_underline_colors() {
     assert!(state.underline && !state.bold && !state.dim);
     assert_eq!(state.current_bg, gtk::gdk::RGBA::new(1.0, 0.0, 0.0, 1.0));
 }
+
+#[test]
+fn mouse_belongs_to_the_program_only_while_it_asks() {
+    use gtk::gdk::ModifierType;
+    let state = run(4, 1, "\x1b[?1002h\x1b[?1006h");
+    {
+        let state = state.lock().unwrap();
+        assert!(state.sgr_mouse && state.mouse_is_reported(ModifierType::empty()));
+        assert!(!state.mouse_is_reported(ModifierType::SHIFT_MASK));
+    }
+    let state = run(4, 1, "\x1b[?1002h\x1b[?1006h\x1b[?1002l\x1b[?1006l");
+    let state = state.lock().unwrap();
+    assert!(!state.sgr_mouse && !state.mouse_is_reported(ModifierType::empty()));
+}

@@ -1,5 +1,6 @@
 //! Terminal grid state: cells, cursor and screen buffers.
 
+use super::input::MouseMode;
 use super::palette::default_ansi_palette;
 use std::os::unix::io::RawFd;
 
@@ -99,6 +100,9 @@ pub struct TerminalState {
     pub bracketed_paste: bool,
     pub cursor_visible: bool,
     pub focus_reporting: bool,
+    pub mouse_mode: MouseMode,
+    /// Mouse events in the newer form, without a limit on the column (1006).
+    pub sgr_mouse: bool,
     /// When true, the next printed character wraps to the next line first.
     /// Matches DECAWM: printing to the last column sets this flag instead of
     /// immediately advancing cursor_y, so a bare \r cancels the wrap without
@@ -188,6 +192,8 @@ impl TerminalState {
             bracketed_paste: false,
             cursor_visible: true,
             focus_reporting: false,
+            mouse_mode: MouseMode::Off,
+            sgr_mouse: false,
             pending_wrap: false,
             char_height: 0.0,
             application_cursor_keys: false,
@@ -376,6 +382,25 @@ impl TerminalState {
         self.underline = false;
         self.strikethrough = false;
         self.reverse = false;
+    }
+
+    /// Forgets everything the last program left behind, for a new shell.
+    pub(super) fn reset_session(&mut self) {
+        self.reset_attrs();
+        self.alt_screen = None;
+        self.grid = (0..self.rows).map(|_| self.blank_row()).collect();
+        self.scrollback.clear();
+        self.scroll_offset = 0;
+        self.cursor_x = 0;
+        self.cursor_y = 0;
+        self.pending_wrap = false;
+        self.reset_scroll_region();
+        self.cursor_visible = true;
+        self.application_cursor_keys = false;
+        self.bracketed_paste = false;
+        self.focus_reporting = false;
+        self.mouse_mode = MouseMode::Off;
+        self.sgr_mouse = false;
     }
 
     fn blank_row(&self) -> Vec<Cell> {

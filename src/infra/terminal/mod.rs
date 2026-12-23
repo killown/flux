@@ -2,6 +2,7 @@ mod cwd;
 mod draw;
 mod fish_theme;
 mod handler;
+mod input;
 mod palette;
 mod selection;
 mod spawn;
