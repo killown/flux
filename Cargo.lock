@@ -984,7 +984,7 @@ dependencies = [
 
 [[package]]
 name = "flux"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "aho-corasick",
  "bitflags 2.13.1",

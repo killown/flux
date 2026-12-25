@@ -6,6 +6,34 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-25
+
+### Added
+- **Column view:** browse folders side by side. Selecting a folder opens it in the next column, selecting a file shows a preview, its details and actions. The view button and `Ctrl+Shift+,` go through grid, list and columns.
+- **Split tab:** `Ctrl+\` or the header button shows two folders side by side in one tab. Drag files between them, or copy and move the selection with `Shift+F5` and `Shift+F6`.
+- **Shelf:** collect files from any folder or tab and move or copy them together. Drop them on the bar that appears while dragging, or press `Ctrl+Shift+B`.
+- **Rename several files:** `F2` with more than one item selected finds and replaces text, or builds names from the old name, a number and the date. Every new name is previewed, and `Ctrl+Z` takes the whole batch back.
+- **AI names:** the rename window can suggest names for pictures, videos and documents, using a model on this computer or an online service. Songs are named from their tags. Off until a service is added in Preferences → AI Names.
+- **Tabs:** open tabs are restored on startup, each with its view mode and selected item.
+- **Sidebar:** lists the XDG user directories, and can list unmounted volumes and mount them on click.
+- **Global menu:** the menu bar and selection actions are exported over D-Bus.
+- **Terminal:** the mouse and page keys now reach programs such as nvim.
+- Japanese translation, and more of the interface in Portuguese.
+
+### Changed
+- Interface icons now come with Flux ([Tabler Icons](https://tabler.io/icons), MIT), so they look the same in every icon theme. File and folder icons still follow the theme.
+- **Default Layout** in Settings is now a list with grid, list and column view.
+- Changing the view mode or zoom no longer rescans the folder.
+- The sidebar, header bar and status bar hide when the window gets too small for them.
+- Light and dark themes are cleaner, and the header bar is more compact.
+
+### Fixed
+- Terminal: themes in programs such as nvim keep their background, and the panel's close button works.
+- Pasting checks the free space of the destination first.
+- Archives: RAR files are extracted straight into the destination, and more zip compression methods can be read.
+- AppImages without the Qt Wayland plugin are started again with X11.
+
+
 ## [0.8.0] - 2026-11-01
 
 ### Added
