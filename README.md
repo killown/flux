@@ -107,13 +107,13 @@ Fedora:
 
 ```bash
 sudo dnf install gcc make cargo fish pkgconf-pkg-config git gettext desktop-file-utils libadwaita-devel gtk4-devel pango-devel graphene-devel cairo-devel \
-  gdk-pixbuf2-devel poppler-glib-devel ffmpeg ImageMagick icoutils p7zip
+  gdk-pixbuf2-devel poppler-glib-devel ffmpeg-free ImageMagick icoutils p7zip
 ```
 
 Arch:
 
 ```bash
-sudo pacman -S base-devel rust fish git gettext desktop-file-utils libadwaita gtk4 glib2 pango graphene cairo gdk-pixbuf2 poppler-glib \
+sudo pacman -S base-devel rust fish git gettext desktop-file-utils libadwaita gtk4 glib2 glib2-devel pango graphene cairo gdk-pixbuf2 poppler-glib \
   ffmpeg imagemagick icoutils ttf-nerd-fonts-symbols p7zip
 ```
 
@@ -130,9 +130,22 @@ make install
 
 `make install` installs for the current user into `~/.local` (make sure `~/.local/bin` is in your `PATH`), copies the default menus and helper scripts, and downloads community themes (needs `git` and a connection; skipped offline).
 
-Optional extras:
+### Optional extras
 
-- **Network browsing:** `gvfs` plus a backend such as `gvfs-smb` or `gvfs-sftp`.
+Flux runs without these. Each one turns on a feature in the AppImage and in a source install. Package names can differ between distros.
+
+- **Network browsing:** `gvfs` plus a backend such as `gvfs-smb` (`gvfs-backends` on Debian and Ubuntu).
+- **Video thumbnails and AI names for videos:** `ffmpeg`.
+- **Video preview:** GStreamer plugins: `gstreamer1.0-libav` and `libgtk-4-media-gstreamer` on Debian and Ubuntu, `gst-plugins-good` and `gst-libav` on Arch.
+- **Audio preview:** `mpv`.
+- **Office previews:** LibreOffice.
+- **Camera RAW thumbnails:** `exiftool` (`libimage-exiftool-perl` on Debian and Ubuntu, `perl-image-exiftool` on Arch).
+- **Running AppImages from Flux:** `fuse3`. Older AppImages need FUSE 2 instead (`libfuse2` on Debian and Ubuntu, `fuse2` on Arch).
+- **RAR archives:** `unar` (`unarchiver` on Arch) or `unrar`.
+- **DEB packages:** `binutils`.
+- **UDF ISO images and AppImage icons:** `7z`, from `p7zip-full` on Debian and Ubuntu, `p7zip` elsewhere.
+- **Icons of Windows programs:** `icoutils`.
+- **Git status and actions:** `git`.
 - **LUKS:** `cryptsetup` and `udisks2`.
 - **AI names:** `curl`, plus [Ollama](https://ollama.com) or another model server.
 - **Menu editor icons:** the [Nerd Font symbols](https://github.com/ryanoasis/nerd-fonts/raw/HEAD/patched-fonts/NerdFontsSymbolsOnly/SymbolsNerdFont-Regular.ttf) font in `~/.local/share/fonts`, then `fc-cache -f` (Arch gets it from the package above).
