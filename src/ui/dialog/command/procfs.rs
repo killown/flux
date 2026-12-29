@@ -14,8 +14,6 @@ fn clock_tick() -> f64 {
 
 #[derive(Debug, Clone)]
 pub struct ProcStat {
-    pub pid: u32,
-    pub ppid: u32,
     pub state: char,
     pub utime: f64,
     pub stime: f64,
@@ -39,7 +37,6 @@ pub(super) fn parse_stat(pid: u32) -> Option<ProcStat> {
         return None;
     }
     let state = parts[0].chars().next()?;
-    let ppid: u32 = parts[1].parse().ok()?;
     let utime: u64 = parts[11].parse().ok()?;
     let stime: u64 = parts[12].parse().ok()?;
     let nice: i32 = parts[16].parse().ok()?;
@@ -49,8 +46,6 @@ pub(super) fn parse_stat(pid: u32) -> Option<ProcStat> {
     let tick = clock_tick();
     let page_sz = page_size() as u64;
     Some(ProcStat {
-        pid,
-        ppid,
         state,
         utime: utime as f64 / tick,
         stime: stime as f64 / tick,

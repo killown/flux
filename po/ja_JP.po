@@ -750,9 +750,14 @@ msgstr "不明"
 msgid "Command Output"
 msgstr "コマンド出力"
 
-#: src/ui/dialog/command/window.rs:95
-msgid "Suppress dialog"
-msgstr "ダイアログを表示しない"
+msgid "Don't show again"
+msgstr "今後表示しない"
+
+msgid "No output yet"
+msgstr "まだ出力はありません"
+
+msgid "Copy command"
+msgstr "コマンドをコピー"
 
 #: src/ui/dialog/command/window.rs:100
 msgid ""
@@ -761,10 +766,6 @@ msgid ""
 msgstr ""
 "有効にすると、このコマンドは出力ダイアログを再度表示しなくなります。この設定"
 "はメニュー設定に保存されます。"
-
-#: src/ui/dialog/command/window.rs:102
-msgid "Toggle to suppress the dialog for this specific command."
-msgstr "このコマンドについてダイアログを表示しないように切り替えます。"
 
 #: src/ui/dialog/command/window.rs:207
 msgid "Copy all info to clipboard"
@@ -817,25 +818,9 @@ msgstr "I/O:"
 msgid "Command:"
 msgstr "コマンド:"
 
-#: src/ui/dialog/command/window.rs:381
-msgid "State: Completed / Terminated"
-msgstr "状態: 完了 / 終了"
-
-#: src/ui/dialog/command/window.rs:430
-msgid "PPID:"
-msgstr "PPID:"
-
-#: src/ui/dialog/command/window.rs:438
-msgid "user+sys"
-msgstr "user+sys"
-
 #: src/ui/dialog/command/window.rs:442
 msgid "Memory (RSS/VMS):"
 msgstr "メモリー (RSS/VMS):"
-
-#: src/ui/dialog/command/window.rs:453
-msgid "State: (unavailable)"
-msgstr "状態: (利用不可)"
 
 #: src/ui/dialog/conflict/card.rs:45
 msgid "Existing file"

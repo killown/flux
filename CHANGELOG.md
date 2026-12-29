@@ -6,6 +6,9 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The window of a running command is simpler: the command, its folder, the running time and the output. The process numbers are under **Details**.
+
 ### Fixed
 - Context menu: with nothing selected, a right-click on empty space now acts on the open folder. Commands used to get the last used or the first file, and **Delete** could move that file, or the open folder itself, to the trash. **Rename** and **Delete** are no longer listed there.
 

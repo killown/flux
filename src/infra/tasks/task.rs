@@ -28,7 +28,6 @@ pub struct Task {
     /// Cancellation handle, calling `.cancel()` aborts the underlying I/O.
     pub cancellable: CancelHandle,
     /// Wall-clock start time for elapsed display.
-    #[allow(dead_code)]
     pub started_at: Instant,
     /// Sliding-window speed accumulator.
     pub speed: SpeedWindow,

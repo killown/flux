@@ -834,17 +834,18 @@ msgstr "Desconhecido"
 msgid "Command Output"
 msgstr "Saída do Comando"
 
-#: src/ui/dialog/command/window.rs:95
-msgid "Suppress dialog"
-msgstr "Ocultar diálogo"
+msgid "Don't show again"
+msgstr "Não mostrar de novo"
+
+msgid "No output yet"
+msgstr "Nenhuma saída ainda"
+
+msgid "Copy command"
+msgstr "Copiar comando"
 
 #: src/ui/dialog/command/window.rs:100
 msgid "When enabled, this command will not show the output dialog again. This setting is saved in your menu configuration."
 msgstr "Quando ativado, este comando não mostrará mais o diálogo de saída. Esta configuração é salva no seu arquivo de configuração de menu."
-
-#: src/ui/dialog/command/window.rs:102
-msgid "Toggle to suppress the dialog for this specific command."
-msgstr "Alternar para ocultar o diálogo para este comando específico."
 
 #: src/ui/dialog/command/window.rs:207
 msgid "Copy all info to clipboard"
@@ -894,25 +895,9 @@ msgstr "E/S:"
 msgid "Command:"
 msgstr "Comando:"
 
-#: src/ui/dialog/command/window.rs:381
-msgid "State: Completed / Terminated"
-msgstr "Estado: Concluído / Finalizado"
-
-#: src/ui/dialog/command/window.rs:430
-msgid "PPID:"
-msgstr "PPID:"
-
-#: src/ui/dialog/command/window.rs:438
-msgid "user+sys"
-msgstr "usuário+sistema"
-
 #: src/ui/dialog/command/window.rs:442
 msgid "Memory (RSS/VMS):"
 msgstr "Memória (RSS/VMS):"
-
-#: src/ui/dialog/command/window.rs:453
-msgid "State: (unavailable)"
-msgstr "Estado: (indisponível)"
 
 # ============================================================
 # src/ui/dialog/conflict/card.rs

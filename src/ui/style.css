@@ -2045,6 +2045,28 @@ dropdown image {
   background-color: alpha(var(--color-accent), 0.14);
 }
 
+/* Window of a running command. */
+.flux-command-header {
+  padding: 0.6em 0.5em 0.3em;
+}
+
+.flux-command-block {
+  padding: 0.7em 0.9em;
+  border: 1px solid var(--border-color);
+  border-radius: 0.8em;
+  background-color: var(--color-card-bg);
+}
+
+.flux-command-output {
+  padding: 0;
+}
+
+.flux-command-text,
+.flux-command-text text {
+  background-color: transparent;
+  font-family: monospace;
+}
+
 /* Window to rename several files. */
 .flux-rename-header {
   padding-top: 0.6em;
