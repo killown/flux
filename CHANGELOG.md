@@ -6,6 +6,9 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Context menu: with nothing selected, a right-click on empty space now acts on the open folder. Commands used to get the last used or the first file, and **Delete** could move that file, or the open folder itself, to the trash. **Rename** and **Delete** are no longer listed there.
+
 ## [0.9.0] - 2026-12-25
 
 ### Added

@@ -18,10 +18,7 @@ impl FluxApp {
         path: Option<PathBuf>,
         sender: &AsyncComponentSender<Self>,
     ) {
-        self.active_item_path = path
-            .clone()
-            .or_else(|| self.get_selected_path())
-            .or_else(|| Some(self.current_path.clone()));
+        self.active_item_path = path.clone().or_else(|| self.get_selected_path());
 
         if let Some(ref target_path) = path {
             if let Some(model) = self
@@ -56,7 +53,10 @@ impl FluxApp {
         }
 
         let sender_bg = sender.clone();
-        let target_path_bg = self.active_item_path.clone();
+        let target_path_bg = self
+            .active_item_path
+            .clone()
+            .or_else(|| Some(self.current_path.clone()));
 
         relm4::spawn_blocking(move || {
             crate::hit!("secondary_menu::parse_template");
@@ -98,7 +98,8 @@ impl FluxApp {
         }
 
         if path.is_some() {
-            self.active_item_path = path.clone();
+            // The open folder is not an item, Delete would trash it.
+            self.active_item_path = path.clone().filter(|p| *p != self.current_path);
             self.active_item_line = path
                 .as_ref()
                 .and_then(|p| {

@@ -103,7 +103,7 @@ class ShredWindow(Adw.ApplicationWindow):
 
         group = Adw.PreferencesGroup(title="Queue Information")
         count_row = Adw.ActionRow(
-            title="Items to Shred", subtitle=str(len(self.targets))
+            title="Items to Shred", subtitle="\n".join(self.targets), subtitle_lines=6, use_markup=False
         )
         self.iter_row = Adw.ComboRow(title="Security Iterations")
         self.iter_row.set_model(

@@ -79,23 +79,13 @@ impl FluxApp {
         sender: &AsyncComponentSender<Self>,
     ) {
         crate::hit!("context_menu::build_and_show");
-        let resolved_path = path
-            .clone()
-            .or_else(|| self.get_selected_path())
-            .or_else(|| self.active_item_path.clone())
-            .or_else(|| {
-                self.tabs.get(self.active_tab_index).and_then(|t| {
-                    let active_files = &t.files;
-                    if !active_files.is_empty() {
-                        active_files.get(0).map(|w| w.borrow().path.clone())
-                    } else {
-                        None
-                    }
-                })
-            })
-            .or_else(|| Some(self.current_path.clone()));
+        let item_path = path.clone().or_else(|| self.get_selected_path());
+        // Stays empty on the background: commands then use the open folder,
+        // and Delete must not.
+        self.active_item_path = item_path.clone();
+        let on_background = item_path.is_none();
+        let resolved_path = item_path.or_else(|| Some(self.current_path.clone()));
 
-        self.active_item_path = resolved_path.clone();
         self.active_item_line = resolved_path
             .as_ref()
             .and_then(|p| {
@@ -201,6 +191,14 @@ impl FluxApp {
             }
 
             if matches {
+                if on_background
+                    && matches!(
+                        action.command.as_str(),
+                        "builtin::rename" | "builtin::delete"
+                    )
+                {
+                    continue;
+                }
                 if action.command.contains("%l") && self.active_item_line == 0 {
                     continue;
                 }
