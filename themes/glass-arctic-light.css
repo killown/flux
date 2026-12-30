@@ -1,0 +1,355 @@
+/* Glass Arctic: icy, light glass for Flux.
+   Best with background blur turned on in the compositor. */
+
+:root {
+  /* Change these to make another glass theme. */
+  --glass-window: rgba(238, 247, 253, 0.4);
+  --glass-panel: rgba(245, 251, 255, 0.7);
+  --glass-solid: rgba(245, 251, 255, 0.98);
+  --glass-edge: rgba(255, 255, 255, 0.72);
+  --glass-shine: rgba(255, 255, 255, 0.85);
+  --glass-picked: rgba(31, 111, 181, 0.2);
+  --glass-active: rgba(31, 111, 181, 0.65);
+  --glass-button: rgba(255, 255, 255, 0.55);
+  --glass-card-edge: rgba(255, 255, 255, 0.62);
+  --glass-card-shine: rgba(255, 255, 255, 0.7);
+  --glass-hover: rgba(255, 255, 255, 0.72);
+  --glass-hover-edge: rgba(31, 111, 181, 0.45);
+  --glass-frame: rgba(255, 255, 255, 0.85);
+  --glass-frame-edge: rgba(0, 0, 0, 0.05);
+  --glass-text-soft: rgba(27, 47, 66, 0.78);
+
+  --color-fg: #1b2f42;
+  --color-window-bg: #f5fbff;
+  --color-window-fg: #1b2f42;
+  --color-card-bg: rgba(255, 255, 255, 0.46);
+  --color-sidebar-bg: rgba(245, 251, 255, 0.7);
+  --color-popover-bg: rgba(245, 251, 255, 0.98);
+  --color-popover-fg: #1b2f42;
+  --color-headerbar-bg: transparent;
+  --color-headerbar-fg: #1b2f42;
+  --color-accent: #1f6fb5;
+  --color-accent-fg: #ffffff;
+  --color-accent-text: #1a62a1;
+  --border-color: rgba(27, 47, 66, 0.14);
+  --shadow: rgba(0, 0, 0, 0.08);
+  --shadow-hover: rgba(0, 0, 0, 0.14);
+}
+
+@define-color accent_bg_color #1f6fb5;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #1a62a1;
+@define-color window_bg_color #f5fbff;
+@define-color window_fg_color #1b2f42;
+@define-color theme_fg_color #1b2f42;
+@define-color view_bg_color #f5fbff;
+@define-color view_fg_color #1b2f42;
+@define-color popover_bg_color #f5fbff;
+@define-color popover_fg_color #1b2f42;
+@define-color dialog_bg_color #f5fbff;
+@define-color dialog_fg_color #1b2f42;
+@define-color headerbar_fg_color #1b2f42;
+@define-color sidebar_fg_color #1b2f42;
+@define-color card_fg_color #1b2f42;
+@define-color card_bg_color rgba(255, 255, 255, 0.46);
+
+/* The window is clear, the panels on top are the glass. */
+window.background {
+  background-color: var(--glass-window);
+}
+
+window.background > stack,
+window.background > box {
+  background-color: transparent;
+}
+
+window.settings-window {
+  background-color: var(--glass-solid);
+}
+
+.sidebar,
+.flux-sidebar-root {
+  margin: 10px 0 10px 10px;
+  background-color: var(--glass-panel);
+  border: 1px solid var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 var(--glass-shine);
+}
+
+/* Side panels on the right. */
+revealer .sidebar {
+  margin: 10px 10px 10px 0;
+}
+
+stack toolbarview headerbar {
+  margin: 7px 10px 0 10px;
+  padding: 0.35em 0.1em;
+  background-color: var(--glass-panel);
+  border: 1px solid var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 var(--glass-shine);
+}
+
+/* A tab is one sheet of glass, a split tab is two with a gap between. */
+tabview paned {
+  margin: 7px 10px 10px 10px;
+}
+
+tabview paned > box {
+  background-color: var(--glass-panel);
+  border: 1px solid var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 var(--glass-shine);
+}
+
+tabview paned > separator {
+  min-width: 10px;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+gridview,
+listview {
+  background-color: transparent;
+  padding: 0.4em 0.9em 0.9em 0.9em;
+}
+
+.flux-card {
+  border: 1px solid var(--glass-card-edge);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 var(--glass-card-shine);
+}
+
+.flux-card:hover {
+  background-color: var(--glass-hover);
+  border-color: var(--glass-hover-edge);
+  box-shadow: inset 0 1px 0 var(--glass-shine);
+}
+
+gridview child:selected .flux-card {
+  background-color: var(--glass-picked);
+  border-color: var(--color-accent);
+  box-shadow: inset 0 1px 0 var(--glass-shine);
+}
+
+/* A frame around each picture and icon, so wide pictures don't float in an empty card. */
+.thumbnail {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.flux-card.vertical .thumbnail {
+  margin: 1px 1px 4px 1px;
+  padding: 5px;
+  background-color: var(--glass-frame);
+  box-shadow: 0 0 0 1px var(--glass-frame-edge), 0 3px 10px var(--shadow);
+}
+
+.sidebar-row:not(.sidebar-section) {
+  margin: 0.1em 0.7em;
+  border-radius: 11px;
+}
+
+.sidebar-row:not(.sidebar-section):selected {
+  box-shadow: none;
+}
+
+.sidebar-row:not(.sidebar-section):selected image {
+  color: var(--color-accent-fg);
+}
+
+.sidebar-section-label {
+  margin-left: 1.3em;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+button.breadcrumb-btn {
+  background: var(--glass-button);
+}
+
+button.breadcrumb-btn:last-child,
+button.breadcrumb-btn:last-child:hover {
+  background: var(--color-accent);
+  box-shadow: none;
+}
+
+.sort-label {
+  background-color: var(--glass-button);
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+tabbar tab {
+  border-radius: 11px;
+}
+
+tabbar tab:checked,
+tabbar tab:selected,
+tabbar tab.selected {
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+tabbar tab:checked label,
+tabbar tab:selected label,
+tabbar tab.selected label,
+.quick-panel button:active label,
+.quick-panel button:checked label,
+.quick-panel button.suggested-action label {
+  text-shadow: none;
+}
+
+.selection-status {
+  margin: 0 10px 10px 10px;
+  background-color: var(--glass-panel);
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+}
+
+/* The scroll shadows are straight and would stick out of the round corners. */
+stack toolbarview undershoot,
+stack toolbarview overshoot {
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+window:backdrop .selection-status {
+  background-color: var(--glass-panel);
+}
+
+entry text,
+searchentry text,
+passwordentry text {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+entry placeholder,
+searchentry placeholder,
+passwordentry placeholder,
+.subtitle,
+.dim-label {
+  opacity: 1;
+  color: var(--glass-text-soft);
+}
+
+/* Things that open on top stay solid, so text behind never shows through. */
+popover.menu contents,
+popover.background contents {
+  background-color: var(--glass-solid);
+  border-color: var(--glass-edge);
+  border-radius: 16px;
+}
+
+.quick-panel {
+  border-radius: 18px;
+}
+
+toast {
+  background-color: var(--glass-solid);
+}
+
+gridview child,
+gridview child:hover,
+gridview child:selected {
+  background-color: transparent;
+  border-radius: 16px;
+}
+
+.flux-header-separator {
+  margin: 0.7em 0.1em;
+}
+
+.flux-list-info,
+.selection-status label.caption,
+.selection-status label.dim-label {
+  color: var(--glass-text-soft);
+}
+
+/* Flux already dims this one. */
+.flux-list-info,
+gridview child:hover .flux-list-info,
+gridview child:selected .flux-list-info {
+  color: var(--color-fg);
+}
+
+/* Tabs and split tabs. */
+stack toolbarview tabbar {
+  margin: 4px 10px 0 10px;
+}
+
+tabview paned > .flux-side {
+  border-top: 1px solid var(--glass-edge);
+}
+
+tabview paned > .flux-side:not(.flux-side-idle) {
+  border-color: var(--glass-active);
+}
+
+.flux-side-bar {
+  padding: 0.35em 0.6em 0.35em 1.2em;
+  background: none;
+  border-bottom: 1px solid var(--glass-edge);
+}
+
+.flux-shelf {
+  background-color: var(--glass-panel);
+  border-color: var(--glass-edge);
+  border-radius: 16px;
+}
+
+headerbar button,
+headerbar menubutton,
+headerbar togglebutton {
+  border-radius: 999px;
+}
+
+headerbar .linked > button.breadcrumb-btn {
+  border-radius: 0;
+}
+
+headerbar .linked > button.breadcrumb-btn:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+headerbar .linked > button.breadcrumb-btn:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+headerbar .linked > button.breadcrumb-btn:only-child {
+  border-radius: 10px;
+}
+
+/* Column view keeps its plain rows. */
+.flux-columns gridview,
+.flux-columns listview {
+  padding: 0.4em 0.35em;
+}
+
+.flux-columns .flux-card,
+.flux-columns .flux-card:hover {
+  border-color: transparent;
+  border-radius: 9px;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.flux-columns gridview child .flux-card:hover {
+  background-color: var(--glass-hover);
+}
+
+.flux-columns gridview child:selected .flux-card {
+  background-color: var(--color-accent);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.flux-columns gridview child:selected .flux-label,
+.flux-columns gridview child:selected .flux-list-info {
+  color: var(--color-accent-fg);
+}

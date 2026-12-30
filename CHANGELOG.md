@@ -6,6 +6,9 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Glass themes:** see-through panels, dark in Midnight and light in Arctic. They look best with background blur turned on in the compositor.
+
 ### Changed
 - Header bar: grid, list and columns each have their own button, joined into one in narrow windows. Back and forward share a rounded group, the sort arrow is part of its icon, and the window buttons are flat. The menu always stays next to the window buttons, and the header bar no longer disappears in windows that are only half a screen wide.
 - Sidebar: rows no longer slide sideways when hovered or selected, devices are as tall as the other rows, and sections have more space between them. The "new tag" and "wallpaper" icons now match the rest.
