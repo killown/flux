@@ -24,6 +24,8 @@ pub fn bundled_icon(name: &str) -> Cow<'_, str> {
         _ if base.starts_with("drive-removable") => own("drive-removable-media"),
         _ if base.starts_with("media-optical") => own("media-optical"),
         _ if base.starts_with("media-flash") => own("media-flash"),
+        "tag-new" => own("tag"),
+        "preferences-desktop-wallpaper" => own("folder-pictures"),
         _ => None,
     };
     own(base)

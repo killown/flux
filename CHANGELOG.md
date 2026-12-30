@@ -8,6 +8,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - Header bar: grid, list and columns each have their own button, joined into one in narrow windows. Back and forward share a rounded group, the sort arrow is part of its icon, and the window buttons are flat. The menu always stays next to the window buttons, and the header bar no longer disappears in windows that are only half a screen wide.
+- Sidebar: rows no longer slide sideways when hovered or selected, devices are as tall as the other rows, and sections have more space between them. The "new tag" and "wallpaper" icons now match the rest.
 - The window of a running command is simpler: the command, its folder, the running time and the output. The process numbers are under **Details**.
 
 ### Fixed
