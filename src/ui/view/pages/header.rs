@@ -2,7 +2,8 @@
 
 use crate::app::state::FluxApp;
 use crate::domain::model::{
-    AppMsg, ArchiveMsg, FileOpsMsg, NavigationMsg, PreviewMsg, SearchMsg, TabsMsg, ViewMsg,
+    AppMsg, ArchiveMsg, FileOpsMsg, NavigationMsg, PreviewMsg, SearchMsg, TabsMsg, ViewMode,
+    ViewMsg,
 };
 use crate::i18n::tr;
 use crate::ui::constants;
@@ -41,11 +42,6 @@ pub(in crate::ui::view) fn build_sort_indicator(
         s.input(AppMsg::View(ViewMsg::CycleSort));
     });
     container.add_controller(click);
-
-    let icon = gtk::Image::from_icon_name(constants::ICON_SORT_INDICATOR);
-    icon.set_pixel_size(constants::STATUS_ICON_SIZE);
-    icon.add_css_class("dimmed");
-    container.append(&icon);
     container
 }
 
@@ -108,6 +104,86 @@ pub(in crate::ui::view) fn build_recents_button(
     let s = sender.clone();
     button.connect_clicked(move |_| s.input(AppMsg::Navigation(NavigationMsg::ClearRecents)));
     button
+}
+
+/// One of the grid, list and columns buttons.
+pub(in crate::ui::view) fn build_view_button(
+    sender: &AsyncComponentSender<FluxApp>,
+    mode: ViewMode,
+) -> gtk::ToggleButton {
+    let (icon, tooltip) = match mode {
+        ViewMode::Grid => ("flux-view-grid-symbolic", "Grid View"),
+        ViewMode::List => ("flux-view-list-symbolic", "List View"),
+        ViewMode::Columns => ("flux-view-dual-symbolic", "Column View"),
+    };
+    let button = gtk::ToggleButton::new();
+    button.set_icon_name(icon);
+    button.set_tooltip_text(Some(&crate::i18n::markup_tr(tooltip)));
+    pointer_cursor(&button);
+    let s = sender.clone();
+    button.connect_clicked(move |_| s.input(AppMsg::View(ViewMsg::SetViewMode(mode))));
+    button
+}
+
+/// Holds the view buttons but asks for the width of one, so they never count
+/// in the smallest window size.
+pub(in crate::ui::view) fn build_view_slot() -> gtk::ScrolledWindow {
+    gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::External)
+        .vscrollbar_policy(gtk::PolicyType::Never)
+        .propagate_natural_width(true)
+        .propagate_natural_height(true)
+        .build()
+}
+
+/// Extra width the path gets before the view buttons do.
+const PATH_ROOM: i32 = 200;
+
+/// Shows `button` instead of the view buttons in `slot` when they do not fit,
+/// and the sort icon without its name.
+pub(in crate::ui::view) fn fit_view_switch(
+    header: &adw::HeaderBar,
+    slot: &gtk::ScrolledWindow,
+    button: &gtk::ToggleButton,
+    sort_label: &gtk::Label,
+) {
+    let (slot, button, sort_label) = (slot.clone(), button.clone(), sort_label.clone());
+    let attach = move |header: &adw::HeaderBar| {
+        let Some(clock) = header.frame_clock() else {
+            return;
+        };
+        let header = header.downgrade();
+        let (slot, button, sort_label) = (slot.clone(), button.clone(), sort_label.clone());
+        clock.connect_layout(move |_| {
+            let Some(header) = header.upgrade().filter(|header| header.width() > 0) else {
+                return;
+            };
+            let Some(switch) = slot.child() else { return };
+            let measure = |w: &gtk::Widget| w.measure(gtk::Orientation::Horizontal, -1);
+            let current: &gtk::Widget = if slot.get_visible() {
+                slot.upcast_ref()
+            } else {
+                button.upcast_ref()
+            };
+            // Room left once everything else has its smallest size.
+            let room = header.width() - measure(header.upcast_ref()).0 + measure(current).0;
+            let fits = room >= measure(&switch).1 + PATH_ROOM;
+            if fits == slot.get_visible() {
+                return;
+            }
+            // Not during the layout itself.
+            let (slot, button, sort_label) = (slot.clone(), button.clone(), sort_label.clone());
+            gtk::glib::idle_add_local_once(move || {
+                slot.set_visible(fits);
+                button.set_visible(!fits);
+                sort_label.set_visible(fits);
+            });
+        });
+    };
+    if header.is_realized() {
+        attach(header);
+    }
+    header.connect_realize(attach);
 }
 
 pub(in crate::ui::view) fn build_list_toggle(

@@ -66,7 +66,7 @@ pub mod constants {
     pub const FILTER_BAR_CSS_CLASS: &str = "flux-filter-bar";
 
     // Layout Constraints
-    pub const SCROLLED_WINDOW_MIN_WIDTH: i32 = 480;
+    pub const SCROLLED_WINDOW_MIN_WIDTH: i32 = 160;
     pub const LOCATION_ENTRY_WIDTH_REQUEST: i32 = 450;
     pub const SEARCH_ENTRY_WIDTH_REQUEST: i32 = 450;
     pub const RECENT_STACK_CAPACITY: usize = 10;
@@ -100,7 +100,8 @@ pub mod constants {
     pub const ICON_BACK: &str = "flux-go-previous-symbolic";
     pub const ICON_FORWARD: &str = "flux-go-next-symbolic";
     pub const ICON_TRASH: &str = "flux-user-trash-full-symbolic";
-    pub const ICON_SORT_INDICATOR: &str = "flux-view-sort-ascending-symbolic";
+    pub const ICON_SORT_ASCENDING: &str = "flux-view-sort-ascending-symbolic";
+    pub const ICON_SORT_DESCENDING: &str = "flux-view-sort-descending-symbolic";
     pub use crate::infra::trash::TRASH_URI;
 
     // Mouse Buttons

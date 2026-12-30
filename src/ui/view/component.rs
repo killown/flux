@@ -1,13 +1,14 @@
 use super::pages::header::{
     build_empty_trash_button, build_extract_archive_button, build_filter_toggle,
     build_git_menu_button, build_list_toggle, build_main_menu_button, build_preview_toggle,
-    build_recents_button, build_sort_indicator, build_split_toggle, icon_row,
+    build_recents_button, build_sort_indicator, build_split_toggle, build_view_button,
+    build_view_slot, fit_view_switch, icon_row,
 };
 use super::pages::panels::{panel_revealer, PANEL_TRANSITION_MS};
 use crate::app::state::FluxApp;
 use crate::domain::model::{
     ActionsMsg, AppMsg, FileOpsMsg, NavigationMsg, SearchMsg, TasksMsg, ThumbnailsMsg, TransferMsg,
-    ViewMsg,
+    ViewMode, ViewMsg,
 };
 use crate::i18n::tr;
 use crate::ui::constants;
@@ -166,17 +167,22 @@ impl SimpleAsyncComponent for FluxApp {
                         #[watch]
                         set_show_end_title_buttons: false,
 
-                        pack_start = &gtk::Button {
-                            set_icon_name: constants::ICON_BACK,
-                            connect_clicked => AppMsg::Navigation(NavigationMsg::GoBack),
-                            #[watch] set_sensitive: !model.history.is_empty(),
-                            connect_realize => |w| FluxApp::set_cursor_pointer(w.as_ref(), true),
-                        },
-                        pack_start = &gtk::Button {
-                            set_icon_name: constants::ICON_FORWARD,
-                            connect_clicked => AppMsg::Navigation(NavigationMsg::GoForward),
-                            #[watch] set_sensitive: !model.forward_stack.is_empty(),
-                            connect_realize => |w| FluxApp::set_cursor_pointer(w.as_ref(), true),
+                        pack_start = &gtk::Box {
+                            add_css_class: "flux-header-group",
+                            set_valign: gtk::Align::Center,
+
+                            gtk::Button {
+                                set_icon_name: constants::ICON_BACK,
+                                connect_clicked => AppMsg::Navigation(NavigationMsg::GoBack),
+                                #[watch] set_sensitive: !model.history.is_empty(),
+                                connect_realize => |w| FluxApp::set_cursor_pointer(w.as_ref(), true),
+                            },
+                            gtk::Button {
+                                set_icon_name: constants::ICON_FORWARD,
+                                connect_clicked => AppMsg::Navigation(NavigationMsg::GoForward),
+                                #[watch] set_sensitive: !model.forward_stack.is_empty(),
+                                connect_realize => |w| FluxApp::set_cursor_pointer(w.as_ref(), true),
+                            },
                         },
 
                         // WARNING: If you remove #[watch] here, Ctrl+F and double-click
@@ -189,7 +195,6 @@ impl SimpleAsyncComponent for FluxApp {
                             // breadcrumbs can show as many segments as fit.
                             set_halign: gtk::Align::Fill,
                             set_hexpand: true,
-                            set_width_request: constants::LOCATION_ENTRY_WIDTH_REQUEST,
                             set_transition_type: gtk::StackTransitionType::Crossfade,
 
                             /// Interactive breadcrumb container for directory parent navigation.
@@ -315,166 +320,174 @@ impl SimpleAsyncComponent for FluxApp {
                             } -> { set_name: "preview-switcher" },
 
                             /// Direct path entry field for manual location input.
-                            #[name = "header_path_entry"]
-                            add_child = &gtk::Entry {
-                                set_hexpand: false,
-                                set_halign: gtk::Align::Center,
-                                set_width_request: constants::LOCATION_ENTRY_WIDTH_REQUEST,
-                                set_max_width_chars: constants::BREADCRUMB_MAX_WIDTH_CHARS as i32,
+                            add_child = &adw::Clamp {
+                                set_maximum_size: constants::LOCATION_ENTRY_WIDTH_REQUEST,
+                                set_tightening_threshold: constants::LOCATION_ENTRY_WIDTH_REQUEST,
+                                #[name = "header_path_entry"]
+                                #[wrap(Some)]
+                                set_child = &gtk::Entry {
+                                    set_hexpand: true,
+                                    set_max_width_chars: constants::BREADCRUMB_MAX_WIDTH_CHARS as i32,
 
-                                connect_map => |entry| {
-                                    let pos = entry.text_length() as i32;
-                                    entry.set_position(pos);
-                                    entry.grab_focus();
-                                },
-                                add_controller = gtk::EventControllerKey {
-                                    connect_key_pressed[sender] => move |_, keyval, _, _| {
-                                        if keyval == gdk::Key::Escape {
-                                            sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_PATH.to_string())));
-                                            return glib::Propagation::Stop;
-                                        }
-                                        glib::Propagation::Proceed
-                                    }
-                                },
-                                connect_activate[sender] => move |entry| {
-                                    let path_str = entry.text().to_string();
-                                    if !path_str.is_empty() {
-                                        let normalized_path = Self::expand_path(&path_str);
-                                        sender.input(AppMsg::Navigation(NavigationMsg::Navigate(normalized_path)));
-                                    }
-                                    sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_PATH.to_string())));
-                                },
-                            } -> { set_name: constants::VIEW_ENTRY },
-
-                            /// Content search layout container
-                            add_child = &gtk::Box {
-                                set_orientation: gtk::Orientation::Horizontal,
-                                set_spacing: constants::HEADER_BTN_SPACING,
-                                set_halign: gtk::Align::Center,
-
-                                /// Filtering and search input field.
-                                append = &gtk::SearchEntry {
-                                    set_hexpand: false,
-                                    set_width_request: constants::SEARCH_ENTRY_WIDTH_REQUEST,
-                                    #[track = "model.search.just_opened"]
-                                    set_text: &model.filter,
+                                    connect_map => |entry| {
+                                        let pos = entry.text_length() as i32;
+                                        entry.set_position(pos);
+                                        entry.grab_focus();
+                                    },
                                     add_controller = gtk::EventControllerKey {
                                         connect_key_pressed[sender] => move |_, keyval, _, _| {
                                             if keyval == gdk::Key::Escape {
-                                                sender.input(AppMsg::Search(SearchMsg::CancelContentSearch));
                                                 sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_PATH.to_string())));
                                                 return glib::Propagation::Stop;
                                             }
                                             glib::Propagation::Proceed
                                         }
                                     },
-                                    // Enter key triggers content search if it's a ':' query
                                     connect_activate[sender] => move |entry| {
-                                        let raw_text = entry.text().to_string();
-                                        if raw_text.starts_with(':') {
-                                            if let Some((term, ext_filter)) = crate::utils::search::parse_content_search_query(&raw_text) {
-                                                sender.input(AppMsg::Search(SearchMsg::StartContentSearch(term, ext_filter)));
-                                            }
-                                        } else {
-                                            sender.input(AppMsg::Search(SearchMsg::UpdateFilter(raw_text)));
+                                        let path_str = entry.text().to_string();
+                                        if !path_str.is_empty() {
+                                            let normalized_path = Self::expand_path(&path_str);
+                                            sender.input(AppMsg::Navigation(NavigationMsg::Navigate(normalized_path)));
                                         }
-                                    },
-                                    // Live search for standard filters (size, time, filenames)
-                                    connect_search_changed[sender] => move |entry| {
-                                        let text = entry.text().to_string();
-                                        if !text.starts_with(':') {
-                                            sender.input(AppMsg::Search(SearchMsg::UpdateFilter(text)));
-                                        }
-                                    },
-                                    connect_map[sender] => move |e| {
-                                        e.grab_focus();
-                                        let e_ptr = e.clone();
-                                        let s_clone = sender.clone();
-                                        glib::idle_add_local_once(move || {
-                                            let pos = e_ptr.text().chars().count() as i32;
-                                            e_ptr.set_position(pos);
-                                            e_ptr.select_region(pos, pos);
-                                            s_clone.input(AppMsg::Search(SearchMsg::CloseSearchSync));
-                                        });
-                                    },
-                                    connect_stop_search[sender] => move |_| {
-                                        sender.input(AppMsg::Search(SearchMsg::CancelContentSearch));
                                         sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_PATH.to_string())));
                                     },
-                                    add_controller = gtk::GestureClick {
-                                        connect_pressed[sender] => move |_, _, _, _| {
-                                            sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_ENTRY.to_string())));
-                                        }
-                                    },
                                 },
-                                /// Activity indicator for content search.
-                                append = &gtk::Spinner {
-                                    #[watch]
-                                    set_spinning: model.is_loading || model.search.content_searching,
-                                    #[watch]
-                                    set_visible: model.is_loading || model.search.content_searching,
-                                },
+                            } -> { set_name: constants::VIEW_ENTRY },
 
-                                /// Cancellation button for content search operations.
-                                append = &gtk::Button {
-                                    set_icon_name: "flux-process-stop-symbolic",
-                                    add_css_class: constants::DESTRUCTIVE_ACTION_CLASS,
-                                    #[watch]
-                                    set_visible: model.search.content_searching,
-                                    connect_clicked => AppMsg::Search(SearchMsg::CancelContentSearch),
+                            /// Content search layout container
+                            add_child = &adw::Clamp {
+                                set_maximum_size: constants::SEARCH_ENTRY_WIDTH_REQUEST,
+                                set_tightening_threshold: constants::SEARCH_ENTRY_WIDTH_REQUEST,
+                                #[wrap(Some)]
+                                set_child = &gtk::Box {
+                                    set_orientation: gtk::Orientation::Horizontal,
+                                    set_spacing: constants::HEADER_BTN_SPACING,
+
+                                    /// Filtering and search input field.
+                                    append = &gtk::SearchEntry {
+                                        set_hexpand: true,
+                                        #[track = "model.search.just_opened"]
+                                        set_text: &model.filter,
+                                        add_controller = gtk::EventControllerKey {
+                                            connect_key_pressed[sender] => move |_, keyval, _, _| {
+                                                if keyval == gdk::Key::Escape {
+                                                    sender.input(AppMsg::Search(SearchMsg::CancelContentSearch));
+                                                    sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_PATH.to_string())));
+                                                    return glib::Propagation::Stop;
+                                                }
+                                                glib::Propagation::Proceed
+                                            }
+                                        },
+                                        // Enter key triggers content search if it's a ':' query
+                                        connect_activate[sender] => move |entry| {
+                                            let raw_text = entry.text().to_string();
+                                            if raw_text.starts_with(':') {
+                                                if let Some((term, ext_filter)) = crate::utils::search::parse_content_search_query(&raw_text) {
+                                                    sender.input(AppMsg::Search(SearchMsg::StartContentSearch(term, ext_filter)));
+                                                }
+                                            } else {
+                                                sender.input(AppMsg::Search(SearchMsg::UpdateFilter(raw_text)));
+                                            }
+                                        },
+                                        // Live search for standard filters (size, time, filenames)
+                                        connect_search_changed[sender] => move |entry| {
+                                            let text = entry.text().to_string();
+                                            if !text.starts_with(':') {
+                                                sender.input(AppMsg::Search(SearchMsg::UpdateFilter(text)));
+                                            }
+                                        },
+                                        connect_map[sender] => move |e| {
+                                            e.grab_focus();
+                                            let e_ptr = e.clone();
+                                            let s_clone = sender.clone();
+                                            glib::idle_add_local_once(move || {
+                                                let pos = e_ptr.text().chars().count() as i32;
+                                                e_ptr.set_position(pos);
+                                                e_ptr.select_region(pos, pos);
+                                                s_clone.input(AppMsg::Search(SearchMsg::CloseSearchSync));
+                                            });
+                                        },
+                                        connect_stop_search[sender] => move |_| {
+                                            sender.input(AppMsg::Search(SearchMsg::CancelContentSearch));
+                                            sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_PATH.to_string())));
+                                        },
+                                        add_controller = gtk::GestureClick {
+                                            connect_pressed[sender] => move |_, _, _, _| {
+                                                sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_ENTRY.to_string())));
+                                            }
+                                        },
+                                    },
+                                    /// Activity indicator for content search.
+                                    append = &gtk::Spinner {
+                                        #[watch]
+                                        set_spinning: model.is_loading || model.search.content_searching,
+                                        #[watch]
+                                        set_visible: model.is_loading || model.search.content_searching,
+                                    },
+
+                                    /// Cancellation button for content search operations.
+                                    append = &gtk::Button {
+                                        set_icon_name: "flux-process-stop-symbolic",
+                                        add_css_class: constants::DESTRUCTIVE_ACTION_CLASS,
+                                        #[watch]
+                                        set_visible: model.search.content_searching,
+                                        connect_clicked => AppMsg::Search(SearchMsg::CancelContentSearch),
+                                    },
                                 },
                             } -> { set_name: constants::VIEW_SEARCH },
 
                             // Filter entry child, user types one or more glob patterns separated by comma.
                             // Committing (Enter) or pressing Escape exits back to VIEW_PATH.
-                            add_child = &gtk::Box {
-                                set_orientation: gtk::Orientation::Horizontal,
-                                set_spacing: constants::HEADER_BTN_SPACING,
-                                set_halign: gtk::Align::Center,
+                            add_child = &adw::Clamp {
+                                set_maximum_size: constants::SEARCH_ENTRY_WIDTH_REQUEST,
+                                set_tightening_threshold: constants::SEARCH_ENTRY_WIDTH_REQUEST,
+                                #[wrap(Some)]
+                                set_child = &gtk::Box {
+                                    set_orientation: gtk::Orientation::Horizontal,
+                                    set_spacing: constants::HEADER_BTN_SPACING,
 
-                                append = &gtk::Entry {
-                                    set_hexpand: false,
-                                    set_halign: gtk::Align::Center,
-                                    set_width_request: constants::SEARCH_ENTRY_WIDTH_REQUEST,
-                                    set_placeholder_text: Some(&tr("Patterns: *.py, image/*, audio/*")),
-                                    set_secondary_icon_name: Some("flux-edit-clear-symbolic"),
-                                    set_secondary_icon_tooltip_text: Some(&tr("Clear filter")),
+                                    append = &gtk::Entry {
+                                        set_hexpand: true,
+                                        set_placeholder_text: Some(&tr("Patterns: *.py, image/*, audio/*")),
+                                        set_secondary_icon_name: Some("flux-edit-clear-symbolic"),
+                                        set_secondary_icon_tooltip_text: Some(&tr("Clear filter")),
 
-                                    connect_map => |e| { e.grab_focus(); },
+                                        connect_map => |e| { e.grab_focus(); },
 
-                                    connect_icon_press[sender] => move |_, pos| {
-                                        if pos == gtk::EntryIconPosition::Secondary {
-                                            sender.input(AppMsg::Search(SearchMsg::ClearExtensionFilter));
-                                            sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_PATH.to_string())));
-                                        }
-                                    },
-
-                                    connect_activate[sender] => move |entry| {
-                                        let raw = entry.text().to_string();
-                                        let patterns: Vec<String> = raw
-                                            .split(',')
-                                            .map(|p| p.trim().to_lowercase())
-                                            .filter(|p| !p.is_empty())
-                                            .collect();
-                                        if patterns.is_empty() {
-                                            sender.input(AppMsg::Search(SearchMsg::ClearExtensionFilter));
-                                            sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_PATH.to_string())));
-                                        } else {
-                                            // Recursive search: walk the current directory tree and
-                                            // present every file whose name matches the glob pattern(s).
-                                            sender.input(AppMsg::Search(SearchMsg::SetExtensionFilter(patterns)));
-                                            sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_PATH.to_string())));
-                                        }
-                                    },
-
-                                    add_controller = gtk::EventControllerKey {
-                                        connect_key_pressed[sender] => move |_, keyval, _, _| {
-                                            if keyval == gdk::Key::Escape {
+                                        connect_icon_press[sender] => move |_, pos| {
+                                            if pos == gtk::EntryIconPosition::Secondary {
+                                                sender.input(AppMsg::Search(SearchMsg::ClearExtensionFilter));
                                                 sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_PATH.to_string())));
-                                                return glib::Propagation::Stop;
                                             }
-                                            glib::Propagation::Proceed
-                                        }
+                                        },
+
+                                        connect_activate[sender] => move |entry| {
+                                            let raw = entry.text().to_string();
+                                            let patterns: Vec<String> = raw
+                                                .split(',')
+                                                .map(|p| p.trim().to_lowercase())
+                                                .filter(|p| !p.is_empty())
+                                                .collect();
+                                            if patterns.is_empty() {
+                                                sender.input(AppMsg::Search(SearchMsg::ClearExtensionFilter));
+                                                sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_PATH.to_string())));
+                                            } else {
+                                                // Recursive search: walk the current directory tree and
+                                                // present every file whose name matches the glob pattern(s).
+                                                sender.input(AppMsg::Search(SearchMsg::SetExtensionFilter(patterns)));
+                                                sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_PATH.to_string())));
+                                            }
+                                        },
+
+                                        add_controller = gtk::EventControllerKey {
+                                            connect_key_pressed[sender] => move |_, keyval, _, _| {
+                                                if keyval == gdk::Key::Escape {
+                                                    sender.input(AppMsg::Search(SearchMsg::SwitchHeader(constants::VIEW_PATH.to_string())));
+                                                    return glib::Propagation::Stop;
+                                                }
+                                                glib::Propagation::Proceed
+                                            }
+                                        },
                                     },
                                 },
                             } -> { set_name: constants::VIEW_FILTER },
@@ -487,13 +500,104 @@ impl SimpleAsyncComponent for FluxApp {
                             set_visible_child_name: &model.header_view,
                         },
 
-                        pack_end = &gtk::WindowControls {
+                        pack_end = &gtk::Box {
                             #[watch]
                             set_visible: model.config.ui.show_csd && !model.config.ui.window_controls_left,
-                            set_side: gtk::PackType::End,
-                            set_decoration_layout: Some("maximize,minimize,close"),
+
+                            #[name = "controls_separator"]
+                            gtk::Separator {
+                                set_visible: false,
+                                add_css_class: "flux-header-separator",
+                            },
+                            gtk::WindowControls {
+                                set_side: gtk::PackType::End,
+                                set_decoration_layout: Some(":maximize,minimize,close"),
+                                // Empty when the desktop shows no buttons.
+                                connect_empty_notify[controls_separator] => move |controls| {
+                                    controls_separator.set_visible(!controls.is_empty());
+                                },
+                            },
                         },
 
+                        pack_end = &build_main_menu_button() -> gtk::MenuButton {
+                            #[wrap(Some)]
+                            set_popover: main_menu_popover = &gtk::PopoverMenu::from_model(
+                                Option::<&gtk::gio::MenuModel>::None,
+                            ) {
+                                set_has_arrow: false,
+                            }
+                        },
+
+                        /// Switches between grid, list and columns.
+                        pack_end = &gtk::Box {
+                            set_valign: gtk::Align::Center,
+                            #[watch]
+                            set_visible: model.config.ui.header_show_view,
+
+                            #[name = "view_slot"]
+                            append = &build_view_slot() -> gtk::ScrolledWindow {
+                                #[wrap(Some)]
+                                set_child = &gtk::Box {
+                                    add_css_class: "flux-header-group",
+
+                                    #[name = "grid_button"]
+                                    append = &build_view_button(&sender, ViewMode::Grid) -> gtk::ToggleButton {
+                                        #[watch]
+                                        set_active: model.view_mode() == ViewMode::Grid,
+                                    },
+                                    append = &build_view_button(&sender, ViewMode::List) -> gtk::ToggleButton {
+                                        set_group: Some(&grid_button),
+                                        #[watch]
+                                        set_active: model.view_mode() == ViewMode::List,
+                                    },
+                                    append = &build_view_button(&sender, ViewMode::Columns) -> gtk::ToggleButton {
+                                        set_group: Some(&grid_button),
+                                        #[watch]
+                                        set_active: model.view_mode() == ViewMode::Columns,
+                                    },
+                                },
+                            },
+
+                            #[name = "view_button"]
+                            append = &build_list_toggle(&sender) -> gtk::ToggleButton {
+                                set_visible: false,
+                                #[watch]
+                                set_icon_name: if model.is_column_mode {
+                                    "flux-view-dual-symbolic"
+                                } else {
+                                    "flux-view-list-symbolic"
+                                },
+                                #[watch]
+                                set_active: model.is_list_mode,
+                            },
+                        },
+
+                        // Filter toggle button, opens the VIEW_FILTER stack child.
+                        // Active state tracks whether any patterns are set.
+                        pack_end = &build_filter_toggle(&sender) -> gtk::ToggleButton {
+                            #[watch]
+                            set_active: model.filters.extension.is_some(),
+                            #[watch]
+                            set_visible: model.config.ui.header_show_filter,
+                        },
+
+                        /// Shows a second folder next to the first one.
+                        pack_end = &build_split_toggle(&sender) -> gtk::ToggleButton {
+                            #[watch]
+                            set_active: model.other_side().is_some(),
+                            #[watch]
+                            set_visible: model.config.ui.header_show_split,
+                        },
+
+                        /// Toggle the peek-preview right-side panel.
+                        pack_end = &build_preview_toggle(&sender) -> gtk::ToggleButton {
+                            #[watch]
+                            set_active: model.panels.preview.visible,
+                            #[watch]
+                            set_visible: model.config.ui.header_show_preview,
+                        },
+
+                        // Buttons that come and go sit here, so the menu never moves.
                         /// Destructive action button to purge the Trash directory.
                         pack_end = &build_empty_trash_button(&sender) -> gtk::Button {
                             #[watch]
@@ -533,64 +637,28 @@ impl SimpleAsyncComponent for FluxApp {
                             },
                         },
 
-                        pack_end = &build_main_menu_button() -> gtk::MenuButton {
-                            #[wrap(Some)]
-                            set_popover: main_menu_popover = &gtk::PopoverMenu::from_model(
-                                Option::<&gtk::gio::MenuModel>::None,
-                            ) {
-                                set_has_arrow: false,
-                            }
-                        },
-
-                        /// Switches between grid, list and columns.
-                        pack_end = &build_list_toggle(&sender) -> gtk::ToggleButton {
-                            #[watch]
-                            set_icon_name: if model.is_column_mode {
-                                "flux-view-dual-symbolic"
-                            } else {
-                                "flux-view-list-symbolic"
-                            },
-                            #[watch]
-                            set_active: model.is_list_mode,
-                            #[watch]
-                            set_visible: model.config.ui.header_show_view,
-                        },
-
-                        // Filter toggle button, opens the VIEW_FILTER stack child.
-                        // Active state tracks whether any patterns are set.
-                        pack_end = &build_filter_toggle(&sender) -> gtk::ToggleButton {
-                            #[watch]
-                            set_active: model.filters.extension.is_some(),
-                            #[watch]
-                            set_visible: model.config.ui.header_show_filter,
-                        },
-
-                        /// Shows a second folder next to the first one.
-                        pack_end = &build_split_toggle(&sender) -> gtk::ToggleButton {
-                            #[watch]
-                            set_active: model.other_side().is_some(),
-                            #[watch]
-                            set_visible: model.config.ui.header_show_split,
-                        },
-
-                        /// Toggle the peek-preview right-side panel.
-                        pack_end = &build_preview_toggle(&sender) -> gtk::ToggleButton {
-                            #[watch]
-                            set_active: model.panels.preview.visible,
-                            #[watch]
-                            set_visible: model.config.ui.header_show_preview,
-                        },
-
                         /// Visual indicator of the current active sorting mode.
                         pack_end = &build_sort_indicator(&sender) -> gtk::Box {
                             #[watch]
                             set_visible: model.config.ui.header_show_sort,
 
+                            gtk::Image {
+                                add_css_class: "dimmed",
+                                set_pixel_size: constants::STATUS_ICON_SIZE,
+                                #[watch]
+                                set_icon_name: Some(if model.sort_ascending {
+                                    constants::ICON_SORT_ASCENDING
+                                } else {
+                                    constants::ICON_SORT_DESCENDING
+                                }),
+                            },
+                            #[name = "sort_label"]
                             gtk::Label {
+                                set_ellipsize: gtk::pango::EllipsizeMode::End,
                                 add_css_class: constants::SORT_LABEL_CLASS,
                                 add_css_class: "dimmed",
                                 #[watch]
-                                set_label: &model.sort_status(),
+                                set_label: &model.sort_name(),
                             }
                         },
                     },
@@ -1024,6 +1092,12 @@ impl SimpleAsyncComponent for FluxApp {
             Self::store_widget_refs(&mut model, &widgets, &sender);
             Self::setup_input_controllers(&model, &widgets, &root, &sender);
             Self::setup_window(&model, &widgets, &root);
+            fit_view_switch(
+                &widgets.header_bar,
+                &widgets.view_slot,
+                &widgets.view_button,
+                &widgets.sort_label,
+            );
             Self::setup_resize_guard(&model, &widgets, &root, &sender);
             Self::schedule_startup_tasks(&model, &sender, open_archive);
         }

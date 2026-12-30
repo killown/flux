@@ -7,6 +7,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- Header bar: grid, list and columns each have their own button, joined into one in narrow windows. Back and forward share a rounded group, the sort arrow is part of its icon, and the window buttons are flat. The menu always stays next to the window buttons, and the header bar no longer disappears in windows that are only half a screen wide.
 - The window of a running command is simpler: the command, its folder, the running time and the output. The process numbers are under **Details**.
 
 ### Fixed

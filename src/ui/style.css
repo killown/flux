@@ -83,7 +83,7 @@ headerbar menubutton {
   border-radius: 0.45em;
   min-height: 2em;
   min-width: 2em;
-  padding: 0.3em 0.6em;
+  padding: 0.3em 0.45em;
   margin-top: 0;
   margin-bottom: 0;
 }
@@ -116,12 +116,49 @@ headerbar .suggested-action {
   padding: 0.3em 1em;
 }
 
+headerbar box.end > button,
+headerbar box.end > menubutton {
+  margin-left: -2px;
+  margin-right: -2px;
+}
+
+/* The button inside has its own padding. */
+headerbar menubutton {
+  padding: 0;
+  min-width: 0;
+}
+
+/* Rounded groups: back and forward, and the view buttons. */
+.flux-header-group {
+  background-color: alpha(var(--color-headerbar-fg), 0.06);
+  border-radius: 9999px;
+}
+
+headerbar .flux-header-group button {
+  border-radius: 9999px;
+  min-height: 1.7em;
+}
+
+headerbar .flux-header-group button:checked {
+  background-color: alpha(var(--color-headerbar-fg), 0.16);
+}
+
+.flux-header-separator {
+  margin: 0.7em 0.4em;
+  min-width: 1px;
+  background-color: alpha(var(--color-headerbar-fg), 0.15);
+}
+
 .sort-container image {
   color: var(--color-headerbar-fg);
 }
 
 .dimmed {
   opacity: 0.6;
+}
+
+.sort-container .dimmed {
+  opacity: 0.85;
 }
 
 .sort-label {
@@ -187,6 +224,8 @@ windowcontrols button image.icon,
 windowcontrols button > * {
   margin: 0;
   padding: 0;
+  background: none;
+  box-shadow: none;
   -gtk-icon-size: 1.15em;
   min-width: 1.15em;
   min-height: 1.15em;

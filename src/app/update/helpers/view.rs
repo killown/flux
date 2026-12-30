@@ -12,16 +12,16 @@ impl FluxApp {
     /// Returns the display-friendly string for the current sorting state.
     pub fn sort_status(&self) -> String {
         let arrow = if self.sort_ascending { " ↑" } else { " ↓" };
-        format!(
-            "{}{}",
-            match self.sort_by {
-                SortBy::Name => crate::i18n::tr("Name"),
-                SortBy::Date => crate::i18n::tr("Date"),
-                SortBy::Size => crate::i18n::tr("Size"),
-                SortBy::Type => crate::i18n::tr("Type"),
-            },
-            arrow
-        )
+        format!("{}{arrow}", self.sort_name())
+    }
+
+    pub fn sort_name(&self) -> String {
+        match self.sort_by {
+            SortBy::Name => crate::i18n::tr("Name"),
+            SortBy::Date => crate::i18n::tr("Date"),
+            SortBy::Size => crate::i18n::tr("Size"),
+            SortBy::Type => crate::i18n::tr("Type"),
+        }
     }
 
     /// Returns the `GVariant` string state for the stateful `app.sort-direction` radio action.
