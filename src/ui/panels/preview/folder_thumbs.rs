@@ -283,6 +283,9 @@ impl Inner {
         if let Some(image) = cell {
             image.set_pixel_size(icon_size);
             image.set_paintable(Some(&done.texture));
+            if let Some(card) = image.ancestor(gtk::Box::static_type()) {
+                card.add_css_class(crate::ui::components::CLASS_PICTURE);
+            }
         }
     }
 }

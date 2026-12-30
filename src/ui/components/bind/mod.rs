@@ -35,6 +35,8 @@ const CLASS_COPY: &str = "flux-card--copy";
 const CLASS_SYMLINK: &str = "flux-card--symlink";
 const CLASS_BROKEN_SYMLINK: &str = "flux-card--broken-symlink";
 const CLASS_EMPTY: &str = "flux-card--empty";
+/// The card shows a thumbnail, not an icon. Themes use it to frame pictures.
+pub const CLASS_PICTURE: &str = "flux-card--picture";
 
 thread_local! {
     /// Grid icon size of a Ctrl+scroll zoom burst that is still being applied, or
@@ -105,6 +107,8 @@ impl FileItem {
 
         set_class(root, &widgets.card_box, CLASS_CUT, self.is_cut);
         set_class(root, &widgets.card_box, CLASS_COPY, self.is_copy);
+        let is_picture = self.thumbnail.is_some() && !self.is_dir;
+        set_class(root, &widgets.card_box, CLASS_PICTURE, is_picture);
 
         if self.is_list_mode {
             list_layout::apply(self, widgets, root);
@@ -343,6 +347,7 @@ fn clear_state_classes(widgets: &FileWidgets, root: &gtk::Overlay) {
         CLASS_SYMLINK,
         CLASS_BROKEN_SYMLINK,
         CLASS_EMPTY,
+        CLASS_PICTURE,
     ] {
         set_class(root, &widgets.card_box, class, false);
     }

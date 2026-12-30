@@ -8,6 +8,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 - **Glass themes:** see-through panels, dark in Midnight and light in Arctic. They look best with background blur turned on in the compositor.
+- Themes can tell pictures from icons: cards that show a thumbnail have the class `flux-card--picture`.
 
 ### Changed
 - Header bar: grid, list and columns each have their own button, joined into one in narrow windows. Back and forward share a rounded group, the sort arrow is part of its icon, and the window buttons are flat. The menu always stays next to the window buttons, and the header bar no longer disappears in windows that are only half a screen wide.
