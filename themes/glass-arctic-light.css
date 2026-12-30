@@ -134,7 +134,8 @@ gridview child:selected .flux-card {
 }
 
 /* A frame around pictures, so wide ones don't float in an empty card. Folders and file
-   icons have a shape of their own: they take the same room, closer to the name. */
+   icons have a shape of their own: they sit closer to the name and are
+   a little bigger, to look the same size as the framed pictures. */
 .thumbnail {
   border-radius: 10px;
   box-shadow: none;
@@ -143,11 +144,14 @@ gridview child:selected .flux-card {
 .flux-card.vertical .thumbnail {
   margin: 7px 1px -2px 1px;
   padding: 10px 5px 0 5px;
+  transform-origin: 50% 92%;
+  transform: scale(1.12);
 }
 
 .flux-card.vertical.flux-card--picture .thumbnail {
   margin: 1px 1px 4px 1px;
   padding: 5px;
+  transform: none;
   background-color: var(--glass-frame);
   box-shadow: 0 0 0 1px var(--glass-frame-edge), 0 3px 10px var(--shadow);
 }
